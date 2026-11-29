@@ -18903,4 +18903,54 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get creationChatImageReady => 'Image created';
+
+  @override
+  String get periodReminderTitle => 'Period reminder';
+
+  @override
+  String get periodReminderReadHealth => 'Read Apple Health';
+
+  @override
+  String get periodReminderNoEstimate =>
+      'No reliable estimate yet. You can choose a date yourself.';
+
+  @override
+  String periodReminderEstimate(String date) {
+    return 'Estimated next start $date';
+  }
+
+  @override
+  String periodReminderRecorded(String dates) {
+    return 'Recent recorded starts $dates';
+  }
+
+  @override
+  String get periodReminderDefaultNote =>
+      'Gently remind me to prepare in case my period starts soon.';
+
+  @override
+  String get periodReminderNote => 'Reminder note';
+
+  @override
+  String get periodReminderNoteRequired => 'Enter a short reminder note.';
+
+  @override
+  String get periodReminderSharing =>
+      'Saving sends the time and note to Nianlun. When due, the note goes to the assistant’s wake model.';
+
+  @override
+  String periodReminderScheduled(String date, String time) {
+    return 'Scheduled for $date at $time';
+  }
+
+  @override
+  String get periodReminderRemove => 'Cancel reminder';
+
+  @override
+  String get periodReminderRequestFailed =>
+      'Could not update the reminder. Check the Nianlun connection and try again.';
+
+  @override
+  String get periodReminderHealthFailed =>
+      'Could not read Apple Health. Check access or choose a date yourself.';
 }

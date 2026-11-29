@@ -6730,5 +6730,18 @@
   "creationFailureCategory": "{kind, select, network{网络连接} rateLimited{请求频率限制} server{供应商错误} rejected{请求被拒绝} login{需要登录} unavailable{模型或接口不可用} parameters{参数无效} referenceTooLarge{参考图过大} download{下载失败} invalidResponse{响应无效} other{生成错误}}",
   "creationInterruptedHelp": "这个任务在应用关闭时还没有完成，提示词和参数都保留着。",
   "creationCancelledHelp": "提示词和参数都保留着，可以随时重新生成。",
-  "creationChatImageReady": "图像已生成"
+  "creationChatImageReady": "图像已生成",
+  "periodReminderTitle": "经期提醒",
+  "periodReminderReadHealth": "读取苹果健康",
+  "periodReminderNoEstimate": "暂时算不出可靠的日期，可以自己选择。",
+  "periodReminderEstimate": "预计下次开始于 {date}",
+  "periodReminderRecorded": "最近记录的开始日期 {dates}",
+  "periodReminderDefaultNote": "经期可能快到了，提醒我提前准备一下。",
+  "periodReminderNote": "提醒备注",
+  "periodReminderNoteRequired": "请填写一句提醒备注。",
+  "periodReminderSharing": "保存会把时间和备注交给年轮。到点后，备注会发给唤醒模型，小狗根据它写提醒。",
+  "periodReminderScheduled": "已安排在 {date} {time}",
+  "periodReminderRemove": "取消提醒",
+  "periodReminderRequestFailed": "提醒操作失败，请检查年轮连接后重试。",
+  "periodReminderHealthFailed": "读取苹果健康失败，可以检查授权或自己选日期。"
 }

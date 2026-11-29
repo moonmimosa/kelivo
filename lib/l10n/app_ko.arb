@@ -5473,5 +5473,18 @@
   "creationFailureCategory": "{kind, select, network{네트워크 연결} rateLimited{요청 빈도 제한} server{공급자 오류} rejected{요청 거부됨} login{로그인 필요} unavailable{모델 또는 엔드포인트 사용 불가} parameters{잘못된 매개변수} referenceTooLarge{참조 이미지 너무 큼} download{다운로드 실패} invalidResponse{잘못된 응답} other{생성 오류}}",
   "creationInterruptedHelp": "이 요청이 완료되기 전에 앱이 종료되었습니다. 프롬프트와 설정은 저장되어 있습니다.",
   "creationCancelledHelp": "프롬프트와 설정은 저장되어 있습니다. 언제든지 다시 생성할 수 있습니다.",
-  "creationChatImageReady": "이미지가 생성되었습니다"
+  "creationChatImageReady": "이미지가 생성되었습니다",
+  "periodReminderTitle": "생리 알림",
+  "periodReminderReadHealth": "Apple 건강에서 읽기",
+  "periodReminderNoEstimate": "아직 날짜를 추정하기 어려워요. 직접 날짜를 선택할 수 있어요.",
+  "periodReminderEstimate": "다음 시작 예상일 {date}",
+  "periodReminderRecorded": "최근 기록한 시작일 {dates}",
+  "periodReminderDefaultNote": "생리가 곧 시작될 수 있으니 미리 준비하라고 알려 줘.",
+  "periodReminderNote": "알림 메모",
+  "periodReminderNoteRequired": "짧은 알림 메모를 입력해 주세요.",
+  "periodReminderSharing": "저장하면 시간과 메모가 Nianlun에 전송돼요. 시간이 되면 메모가 어시스턴트의 깨우기 모델에 전달돼요.",
+  "periodReminderScheduled": "{date} {time}에 예약됨",
+  "periodReminderRemove": "알림 취소",
+  "periodReminderRequestFailed": "알림을 업데이트할 수 없어요. Nianlun 연결을 확인하고 다시 시도해 주세요.",
+  "periodReminderHealthFailed": "Apple 건강에서 읽을 수 없어요. 접근 권한을 확인하거나 날짜를 직접 선택하세요."
 }

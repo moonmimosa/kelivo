@@ -18319,4 +18319,52 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get creationChatImageReady => '이미지가 생성되었습니다';
+
+  @override
+  String get periodReminderTitle => '생리 알림';
+
+  @override
+  String get periodReminderReadHealth => 'Apple 건강에서 읽기';
+
+  @override
+  String get periodReminderNoEstimate => '아직 날짜를 추정하기 어려워요. 직접 날짜를 선택할 수 있어요.';
+
+  @override
+  String periodReminderEstimate(String date) {
+    return '다음 시작 예상일 $date';
+  }
+
+  @override
+  String periodReminderRecorded(String dates) {
+    return '최근 기록한 시작일 $dates';
+  }
+
+  @override
+  String get periodReminderDefaultNote => '생리가 곧 시작될 수 있으니 미리 준비하라고 알려 줘.';
+
+  @override
+  String get periodReminderNote => '알림 메모';
+
+  @override
+  String get periodReminderNoteRequired => '짧은 알림 메모를 입력해 주세요.';
+
+  @override
+  String get periodReminderSharing =>
+      '저장하면 시간과 메모가 Nianlun에 전송돼요. 시간이 되면 메모가 어시스턴트의 깨우기 모델에 전달돼요.';
+
+  @override
+  String periodReminderScheduled(String date, String time) {
+    return '$date $time에 예약됨';
+  }
+
+  @override
+  String get periodReminderRemove => '알림 취소';
+
+  @override
+  String get periodReminderRequestFailed =>
+      '알림을 업데이트할 수 없어요. Nianlun 연결을 확인하고 다시 시도해 주세요.';
+
+  @override
+  String get periodReminderHealthFailed =>
+      'Apple 건강에서 읽을 수 없어요. 접근 권한을 확인하거나 날짜를 직접 선택하세요.';
 }

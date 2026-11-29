@@ -5473,5 +5473,18 @@
   "creationFailureCategory": "{kind, select, network{Ağ bağlantısı} rateLimited{İstek sınırı} server{Sağlayıcı hatası} rejected{İstek reddedildi} login{Oturum açma gerekli} unavailable{Model veya uç nokta kullanılamıyor} parameters{Geçersiz parametreler} referenceTooLarge{Referans çok büyük} download{İndirme başarısız} invalidResponse{Geçersiz yanıt} other{Oluşturma hatası}}",
   "creationInterruptedHelp": "Bu istek tamamlanmadan uygulama kapandı. İstem ve ayarlarınız kaydedildi.",
   "creationCancelledHelp": "İstem ve ayarlarınız kaydedildi. İstediğiniz zaman yeniden oluşturabilirsiniz.",
-  "creationChatImageReady": "Görsel oluşturuldu"
+  "creationChatImageReady": "Görsel oluşturuldu",
+  "periodReminderTitle": "Adet hatırlatıcısı",
+  "periodReminderReadHealth": "Apple Sağlık verilerini oku",
+  "periodReminderNoEstimate": "Henüz güvenilir bir tahmin yok. Tarihi kendiniz seçebilirsiniz.",
+  "periodReminderEstimate": "Tahmini başlangıç {date}",
+  "periodReminderRecorded": "Son kaydedilen başlangıç tarihleri {dates}",
+  "periodReminderDefaultNote": "Adetim yaklaşıyor olabilir. Önceden hazırlanmamı nazikçe hatırlat.",
+  "periodReminderNote": "Hatırlatma notu",
+  "periodReminderNoteRequired": "Kısa bir hatırlatma notu yazın.",
+  "periodReminderSharing": "Kaydedildiğinde saat ve not Nianlun’a gönderilir. Zamanı geldiğinde not, hatırlatmayı yazan modele iletilir.",
+  "periodReminderScheduled": "{date}, saat {time} için planlandı",
+  "periodReminderRemove": "Hatırlatmayı iptal et",
+  "periodReminderRequestFailed": "Hatırlatma güncellenemedi. Nianlun bağlantısını kontrol edip tekrar deneyin.",
+  "periodReminderHealthFailed": "Apple Sağlık verileri okunamadı. Erişimi kontrol edin veya tarihi kendiniz seçin."
 }

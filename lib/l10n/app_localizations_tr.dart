@@ -19011,4 +19011,54 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get creationChatImageReady => 'Görsel oluşturuldu';
+
+  @override
+  String get periodReminderTitle => 'Adet hatırlatıcısı';
+
+  @override
+  String get periodReminderReadHealth => 'Apple Sağlık verilerini oku';
+
+  @override
+  String get periodReminderNoEstimate =>
+      'Henüz güvenilir bir tahmin yok. Tarihi kendiniz seçebilirsiniz.';
+
+  @override
+  String periodReminderEstimate(String date) {
+    return 'Tahmini başlangıç $date';
+  }
+
+  @override
+  String periodReminderRecorded(String dates) {
+    return 'Son kaydedilen başlangıç tarihleri $dates';
+  }
+
+  @override
+  String get periodReminderDefaultNote =>
+      'Adetim yaklaşıyor olabilir. Önceden hazırlanmamı nazikçe hatırlat.';
+
+  @override
+  String get periodReminderNote => 'Hatırlatma notu';
+
+  @override
+  String get periodReminderNoteRequired => 'Kısa bir hatırlatma notu yazın.';
+
+  @override
+  String get periodReminderSharing =>
+      'Kaydedildiğinde saat ve not Nianlun’a gönderilir. Zamanı geldiğinde not, hatırlatmayı yazan modele iletilir.';
+
+  @override
+  String periodReminderScheduled(String date, String time) {
+    return '$date, saat $time için planlandı';
+  }
+
+  @override
+  String get periodReminderRemove => 'Hatırlatmayı iptal et';
+
+  @override
+  String get periodReminderRequestFailed =>
+      'Hatırlatma güncellenemedi. Nianlun bağlantısını kontrol edip tekrar deneyin.';
+
+  @override
+  String get periodReminderHealthFailed =>
+      'Apple Sağlık verileri okunamadı. Erişimi kontrol edin veya tarihi kendiniz seçin.';
 }

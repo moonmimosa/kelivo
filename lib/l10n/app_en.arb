@@ -24517,5 +24517,75 @@
   "creationChatImageReady": "Image created",
   "@creationChatImageReady": {
     "description": "Status line above a chat image while the waiting game shows its completion banner before revealing the finished image."
+  },
+  "periodReminderTitle": "Period reminder",
+  "@periodReminderTitle": {
+    "description": "Title of the iOS period reminder page and its settings entry."
+  },
+  "periodReminderReadHealth": "Read Apple Health",
+  "@periodReminderReadHealth": {
+    "description": "Button requesting access to menstrual cycle records on the device."
+  },
+  "periodReminderNoEstimate": "No reliable estimate yet. You can choose a date yourself.",
+  "@periodReminderNoEstimate": {
+    "description": "Status when cycle history does not support a current estimate."
+  },
+  "periodReminderEstimate": "Estimated next start {date}",
+  "@periodReminderEstimate": {
+    "description": "Estimated date in the period reminder page. Date is preformatted.",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "periodReminderRecorded": "Recent recorded starts {dates}",
+  "@periodReminderRecorded": {
+    "description": "Recent recorded cycle start dates. Dates is a preformatted list.",
+    "placeholders": {
+      "dates": {
+        "type": "String"
+      }
+    }
+  },
+  "periodReminderDefaultNote": "Gently remind me to prepare in case my period starts soon.",
+  "@periodReminderDefaultNote": {
+    "description": "Editable default note that asks the chosen assistant to send a reminder."
+  },
+  "periodReminderNote": "Reminder note",
+  "@periodReminderNote": {
+    "description": "Label of the note sent to the wake server and assistant."
+  },
+  "periodReminderNoteRequired": "Enter a short reminder note.",
+  "@periodReminderNoteRequired": {
+    "description": "Validation shown when saving with an empty note."
+  },
+  "periodReminderSharing": "Saving sends the time and note to Nianlun. When due, the note goes to the assistant’s wake model.",
+  "@periodReminderSharing": {
+    "description": "Disclosure before saving a scheduled assistant reminder. Nianlun is the server name."
+  },
+  "periodReminderScheduled": "Scheduled for {date} at {time}",
+  "@periodReminderScheduled": {
+    "description": "Status for a pending reminder. Date and time are preformatted.",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "periodReminderRemove": "Cancel reminder",
+  "@periodReminderRemove": {
+    "description": "Button cancelling the pending period reminder on the wake server."
+  },
+  "periodReminderRequestFailed": "Could not update the reminder. Check the Nianlun connection and try again.",
+  "@periodReminderRequestFailed": {
+    "description": "Error when loading, saving, or cancelling on the wake server."
+  },
+  "periodReminderHealthFailed": "Could not read Apple Health. Check access or choose a date yourself.",
+  "@periodReminderHealthFailed": {
+    "description": "Error when the on-device Apple Health query fails."
   }
 }

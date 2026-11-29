@@ -90,7 +90,7 @@ jobs:
           set -o pipefail
           flutter pub get
           test_log="$RUNNER_TEMP/nianlun-unit-test.log"
-          if ! flutter test test/core/services/nianlun_client_test.dart --reporter expanded 2>&1 | tee "$test_log"; then
+          if ! flutter test test/core/services/nianlun_client_test.dart test/features/assistant/services/period_estimate_test.dart --reporter expanded 2>&1 | tee "$test_log"; then
             {
               echo '### 年轮单元测试失败详情'
               echo '```text'

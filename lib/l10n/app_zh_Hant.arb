@@ -5473,5 +5473,18 @@
   "creationFailureCategory": "{kind, select, network{網路連線} rateLimited{請求頻率限制} server{供應商錯誤} rejected{請求遭拒} login{需要登入} unavailable{模型或端點無法使用} parameters{參數無效} referenceTooLarge{參考圖過大} download{下載失敗} invalidResponse{回應無效} other{生成錯誤}}",
   "creationInterruptedHelp": "這個任務在應用程式關閉時尚未完成，提示詞和設定都保留著。",
   "creationCancelledHelp": "提示詞和設定都保留著，可以隨時重新生成。",
-  "creationChatImageReady": "圖像已建立"
+  "creationChatImageReady": "圖像已建立",
+  "periodReminderTitle": "經期提醒",
+  "periodReminderReadHealth": "讀取 Apple 健康",
+  "periodReminderNoEstimate": "暫時無法可靠推估，可以自行選擇日期。",
+  "periodReminderEstimate": "預計下次開始於 {date}",
+  "periodReminderRecorded": "最近記錄的開始日期 {dates}",
+  "periodReminderDefaultNote": "月經可能快來了，提醒我提前準備一下。",
+  "periodReminderNote": "提醒備註",
+  "periodReminderNoteRequired": "請填寫一句提醒備註。",
+  "periodReminderSharing": "儲存會將時間和備註傳給年輪。到點後，備註會傳給喚醒模型，助理會據此撰寫提醒。",
+  "periodReminderScheduled": "已安排在 {date} {time}",
+  "periodReminderRemove": "取消提醒",
+  "periodReminderRequestFailed": "提醒操作失敗，請檢查年輪連線後重試。",
+  "periodReminderHealthFailed": "無法讀取 Apple 健康，可以檢查授權或自行選擇日期。"
 }

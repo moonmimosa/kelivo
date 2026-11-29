@@ -589,6 +589,22 @@ class _NianlunCardState extends State<_NianlunCard> {
                   padding: const EdgeInsets.only(top: 4),
                   child: Text(_testResult!, style: muted),
                 ),
+              if (!kIsWeb &&
+                  Theme.of(context).platform == TargetPlatform.iOS &&
+                  a.nianlunWindowId.isNotEmpty &&
+                  a.nianlunBaseUrl.trim().isNotEmpty &&
+                  a.nianlunToken.trim().isNotEmpty)
+                TextButton.icon(
+                  icon: const Icon(Lucide.Calendar, size: 17),
+                  label: Text(
+                    AppLocalizations.of(context)!.periodReminderTitle,
+                  ),
+                  onPressed: () => Navigator.of(context).push(
+                    MaterialPageRoute<void>(
+                      builder: (_) => PeriodReminderPage(assistant: a),
+                    ),
+                  ),
+                ),
             ],
           ],
         ),

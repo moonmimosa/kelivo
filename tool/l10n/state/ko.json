@@ -5473,5 +5473,18 @@
   "creationFailureCategory": "b6775575fb65e17d33453b942c7af22a9c6ae6a67a86fc8915c0942865d9173d",
   "creationInterruptedHelp": "f7ca86e129b7daf1321d1fb0778872569f5e15ed32e4171641010fce75481157",
   "creationCancelledHelp": "8b95eaa141bf68e5e614b4ccf75675a2b4a0580c85b674db7970bb641b3d32ef",
-  "creationChatImageReady": "1cf4edd0dab604ba920a111a3a082c065f2f1d475a35a99ef771c60e83d33eac"
+  "creationChatImageReady": "1cf4edd0dab604ba920a111a3a082c065f2f1d475a35a99ef771c60e83d33eac",
+  "periodReminderTitle": "7a20b61d40aa77d8b40cdfe841da1dc7fcc3a416b7439df22a89bd8c33d9312a",
+  "periodReminderReadHealth": "60b6a7837ea142a9315af8ad8a33655cb2d2a7e91910c39abd6f8200277c3a7c",
+  "periodReminderNoEstimate": "5bf08cb36e2d6b6290ea16c0f5fe75ca3f239f4c27ab69784d59bedfbb6fda4d",
+  "periodReminderEstimate": "34d50a058047ea4defa2f7d07d55d18988698cd0fff766f7b60f9eea54d05a4b",
+  "periodReminderRecorded": "297383bde6b7c9ea706d987d6ea54c1bbbf4384b9a38ce90e75c673380da836d",
+  "periodReminderDefaultNote": "aa7bc57b984c8e69adc418b883b740beb2d783d14b4e03e971983e0b176dd740",
+  "periodReminderNote": "d5c9ae7aca70c04841844525f513d8a2c2b3640e01efeea2a7bdd9c100521304",
+  "periodReminderNoteRequired": "68b2530c35fd50a149ab2524a05d68c41694ba400a3327c0030ea401fc1e52b3",
+  "periodReminderSharing": "59cbbd747ea9ab026235296fccb9461f1ea3269ec8d5b55eb28cebe9d9dc84ff",
+  "periodReminderScheduled": "d14e33c91e48fdde585c87efe6d1f0a33343b4c1d62d9fdf8a9c0efea93c13f0",
+  "periodReminderRemove": "9a0536e235aa7d0db18af2d2d1e102ec1b1f852aa8ab264bc3d584dffe30be82",
+  "periodReminderRequestFailed": "0df43266ba2a8be7a24db68e4ae16b9eeeb8c96800a51dfd43d3921a56a163c3",
+  "periodReminderHealthFailed": "0e05ec2f9ac0f3fc62bb9c8a4b87cd73f1b70b6cd228e2095e9eb375d67d6d3f"
 }

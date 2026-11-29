@@ -19241,4 +19241,55 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get creationChatImageReady => 'Изображение создано';
+
+  @override
+  String get periodReminderTitle => 'Напоминание о менструации';
+
+  @override
+  String get periodReminderReadHealth => 'Прочитать данные Apple «Здоровье»';
+
+  @override
+  String get periodReminderNoEstimate =>
+      'Пока нет надёжного прогноза. Вы можете выбрать дату вручную.';
+
+  @override
+  String periodReminderEstimate(String date) {
+    return 'Ожидаемая дата начала $date';
+  }
+
+  @override
+  String periodReminderRecorded(String dates) {
+    return 'Недавние отмеченные даты начала $dates';
+  }
+
+  @override
+  String get periodReminderDefaultNote =>
+      'Мягко напомни мне подготовиться к возможному скорому началу менструации.';
+
+  @override
+  String get periodReminderNote => 'Заметка к напоминанию';
+
+  @override
+  String get periodReminderNoteRequired =>
+      'Введите короткую заметку к напоминанию.';
+
+  @override
+  String get periodReminderSharing =>
+      'При сохранении время и заметка передаются в Nianlun. В назначенное время заметка отправляется модели, которая пишет напоминание.';
+
+  @override
+  String periodReminderScheduled(String date, String time) {
+    return 'Запланировано на $date в $time';
+  }
+
+  @override
+  String get periodReminderRemove => 'Отменить напоминание';
+
+  @override
+  String get periodReminderRequestFailed =>
+      'Не удалось обновить напоминание. Проверьте подключение к Nianlun и попробуйте снова.';
+
+  @override
+  String get periodReminderHealthFailed =>
+      'Не удалось прочитать данные Apple «Здоровье». Проверьте разрешения или выберите дату вручную.';
 }

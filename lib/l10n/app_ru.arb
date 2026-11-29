@@ -5473,5 +5473,18 @@
   "creationFailureCategory": "{kind, select, network{Сетевое подключение} rateLimited{Превышен лимит запросов} server{Ошибка провайдера} rejected{Запрос отклонён} login{Требуется вход} unavailable{Модель или эндпоинт недоступны} parameters{Неверные параметры} referenceTooLarge{Слишком большой референс} download{Ошибка загрузки} invalidResponse{Неверный ответ} other{Ошибка генерации}}",
   "creationInterruptedHelp": "Приложение закрылось до завершения этого запроса. Ваш промпт и настройки сохранены.",
   "creationCancelledHelp": "Ваш промпт и настройки сохранены. Вы можете сгенерировать снова в любое время.",
-  "creationChatImageReady": "Изображение создано"
+  "creationChatImageReady": "Изображение создано",
+  "periodReminderTitle": "Напоминание о менструации",
+  "periodReminderReadHealth": "Прочитать данные Apple «Здоровье»",
+  "periodReminderNoEstimate": "Пока нет надёжного прогноза. Вы можете выбрать дату вручную.",
+  "periodReminderEstimate": "Ожидаемая дата начала {date}",
+  "periodReminderRecorded": "Недавние отмеченные даты начала {dates}",
+  "periodReminderDefaultNote": "Мягко напомни мне подготовиться к возможному скорому началу менструации.",
+  "periodReminderNote": "Заметка к напоминанию",
+  "periodReminderNoteRequired": "Введите короткую заметку к напоминанию.",
+  "periodReminderSharing": "При сохранении время и заметка передаются в Nianlun. В назначенное время заметка отправляется модели, которая пишет напоминание.",
+  "periodReminderScheduled": "Запланировано на {date} в {time}",
+  "periodReminderRemove": "Отменить напоминание",
+  "periodReminderRequestFailed": "Не удалось обновить напоминание. Проверьте подключение к Nianlun и попробуйте снова.",
+  "periodReminderHealthFailed": "Не удалось прочитать данные Apple «Здоровье». Проверьте разрешения или выберите дату вручную."
 }

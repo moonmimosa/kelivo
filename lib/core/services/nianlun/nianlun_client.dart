@@ -110,6 +110,56 @@ class NianlunClient {
     return r.statusCode == 200;
   });
 
+  Uri _periodReminderUri(String windowId) => _uri(
+    '/api/client/windows/${Uri.encodeComponent(windowId)}/period-reminder',
+  );
+
+  Future<NianlunPeriodReminder?> fetchPeriodReminder(String windowId) =>
+      _withClient((client) async {
+        final response = await client
+            .get(_periodReminderUri(windowId), headers: _headers)
+            .timeout(timeout);
+        return _readPeriodReminder(response);
+      });
+
+  Future<NianlunPeriodReminder> savePeriodReminder(
+    String windowId, {
+    required DateTime wakeAt,
+    required String note,
+  }) => _withClient((client) async {
+    final response = await client
+        .put(
+          _periodReminderUri(windowId),
+          headers: _headers,
+          body: jsonEncode({
+            'wake_at': wakeAt.toUtc().toIso8601String(),
+            'note': note,
+          }),
+        )
+        .timeout(timeout);
+    return _readPeriodReminder(response) ??
+        (throw const FormatException('Missing period reminder'));
+  });
+
+  Future<void> cancelPeriodReminder(String windowId) =>
+      _withClient((client) async {
+        final response = await client
+            .delete(_periodReminderUri(windowId), headers: _headers)
+            .timeout(timeout);
+        _readPeriodReminder(response);
+      });
+
+  NianlunPeriodReminder? _readPeriodReminder(http.Response response) {
+    if (response.statusCode != 200) {
+      throw NianlunHttpException(response.statusCode, response.body);
+    }
+    final data = jsonDecode(response.body) as Map<String, dynamic>;
+    final reminder = data['reminder'] as Map<String, dynamic>?;
+    if (reminder == null) return null;
+    final wakeAt = DateTime.parse(reminder['wake_at'] as String).toLocal();
+    return NianlunPeriodReminder(wakeAt, reminder['note'] as String);
+  }
+
   /// 替换式同步：服务器只保留最后一次送去的副本。
   Future<void> syncWindow(String windowId, Map<String, dynamic> payload) =>
       _withClient((client) async {
@@ -219,6 +269,13 @@ class NianlunClient {
       throw NianlunHttpException(r.statusCode, r.body);
     }
   });
+}
+
+class NianlunPeriodReminder {
+  const NianlunPeriodReminder(this.wakeAt, this.note);
+
+  final DateTime wakeAt;
+  final String note;
 }
 
 class NianlunDelivery {

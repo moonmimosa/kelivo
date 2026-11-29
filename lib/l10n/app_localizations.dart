@@ -32975,6 +32975,84 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Image created'**
   String get creationChatImageReady;
+
+  /// Title of the iOS period reminder page and its settings entry.
+  ///
+  /// In en, this message translates to:
+  /// **'Period reminder'**
+  String get periodReminderTitle;
+
+  /// Button requesting access to menstrual cycle records on the device.
+  ///
+  /// In en, this message translates to:
+  /// **'Read Apple Health'**
+  String get periodReminderReadHealth;
+
+  /// Status when cycle history does not support a current estimate.
+  ///
+  /// In en, this message translates to:
+  /// **'No reliable estimate yet. You can choose a date yourself.'**
+  String get periodReminderNoEstimate;
+
+  /// Estimated date in the period reminder page. Date is preformatted.
+  ///
+  /// In en, this message translates to:
+  /// **'Estimated next start {date}'**
+  String periodReminderEstimate(String date);
+
+  /// Recent recorded cycle start dates. Dates is a preformatted list.
+  ///
+  /// In en, this message translates to:
+  /// **'Recent recorded starts {dates}'**
+  String periodReminderRecorded(String dates);
+
+  /// Editable default note that asks the chosen assistant to send a reminder.
+  ///
+  /// In en, this message translates to:
+  /// **'Gently remind me to prepare in case my period starts soon.'**
+  String get periodReminderDefaultNote;
+
+  /// Label of the note sent to the wake server and assistant.
+  ///
+  /// In en, this message translates to:
+  /// **'Reminder note'**
+  String get periodReminderNote;
+
+  /// Validation shown when saving with an empty note.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a short reminder note.'**
+  String get periodReminderNoteRequired;
+
+  /// Disclosure before saving a scheduled assistant reminder. Nianlun is the server name.
+  ///
+  /// In en, this message translates to:
+  /// **'Saving sends the time and note to Nianlun. When due, the note goes to the assistant’s wake model.'**
+  String get periodReminderSharing;
+
+  /// Status for a pending reminder. Date and time are preformatted.
+  ///
+  /// In en, this message translates to:
+  /// **'Scheduled for {date} at {time}'**
+  String periodReminderScheduled(String date, String time);
+
+  /// Button cancelling the pending period reminder on the wake server.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel reminder'**
+  String get periodReminderRemove;
+
+  /// Error when loading, saving, or cancelling on the wake server.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not update the reminder. Check the Nianlun connection and try again.'**
+  String get periodReminderRequestFailed;
+
+  /// Error when the on-device Apple Health query fails.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not read Apple Health. Check access or choose a date yourself.'**
+  String get periodReminderHealthFailed;
 }
 
 class _AppLocalizationsDelegate

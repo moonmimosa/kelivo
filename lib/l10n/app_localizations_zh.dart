@@ -17828,6 +17828,51 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get creationChatImageReady => '图像已生成';
+
+  @override
+  String get periodReminderTitle => '经期提醒';
+
+  @override
+  String get periodReminderReadHealth => '读取苹果健康';
+
+  @override
+  String get periodReminderNoEstimate => '暂时算不出可靠的日期，可以自己选择。';
+
+  @override
+  String periodReminderEstimate(String date) {
+    return '预计下次开始于 $date';
+  }
+
+  @override
+  String periodReminderRecorded(String dates) {
+    return '最近记录的开始日期 $dates';
+  }
+
+  @override
+  String get periodReminderDefaultNote => '经期可能快到了，提醒我提前准备一下。';
+
+  @override
+  String get periodReminderNote => '提醒备注';
+
+  @override
+  String get periodReminderNoteRequired => '请填写一句提醒备注。';
+
+  @override
+  String get periodReminderSharing => '保存会把时间和备注交给年轮。到点后，备注会发给唤醒模型，小狗根据它写提醒。';
+
+  @override
+  String periodReminderScheduled(String date, String time) {
+    return '已安排在 $date $time';
+  }
+
+  @override
+  String get periodReminderRemove => '取消提醒';
+
+  @override
+  String get periodReminderRequestFailed => '提醒操作失败，请检查年轮连接后重试。';
+
+  @override
+  String get periodReminderHealthFailed => '读取苹果健康失败，可以检查授权或自己选日期。';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hans`).
@@ -35654,6 +35699,51 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get creationChatImageReady => '图像已生成';
+
+  @override
+  String get periodReminderTitle => '经期提醒';
+
+  @override
+  String get periodReminderReadHealth => '读取苹果健康';
+
+  @override
+  String get periodReminderNoEstimate => '暂时算不出可靠的日期，可以自己选择。';
+
+  @override
+  String periodReminderEstimate(String date) {
+    return '预计下次开始于 $date';
+  }
+
+  @override
+  String periodReminderRecorded(String dates) {
+    return '最近记录的开始日期 $dates';
+  }
+
+  @override
+  String get periodReminderDefaultNote => '经期可能快到了，提醒我提前准备一下。';
+
+  @override
+  String get periodReminderNote => '提醒备注';
+
+  @override
+  String get periodReminderNoteRequired => '请填写一句提醒备注。';
+
+  @override
+  String get periodReminderSharing => '保存会把时间和备注交给年轮。到点后，备注会发给唤醒模型，小狗根据它写提醒。';
+
+  @override
+  String periodReminderScheduled(String date, String time) {
+    return '已安排在 $date $time';
+  }
+
+  @override
+  String get periodReminderRemove => '取消提醒';
+
+  @override
+  String get periodReminderRequestFailed => '提醒操作失败，请检查年轮连接后重试。';
+
+  @override
+  String get periodReminderHealthFailed => '读取苹果健康失败，可以检查授权或自己选日期。';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hant`).
@@ -53542,4 +53632,49 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get creationChatImageReady => '圖像已建立';
+
+  @override
+  String get periodReminderTitle => '經期提醒';
+
+  @override
+  String get periodReminderReadHealth => '讀取 Apple 健康';
+
+  @override
+  String get periodReminderNoEstimate => '暫時無法可靠推估，可以自行選擇日期。';
+
+  @override
+  String periodReminderEstimate(String date) {
+    return '預計下次開始於 $date';
+  }
+
+  @override
+  String periodReminderRecorded(String dates) {
+    return '最近記錄的開始日期 $dates';
+  }
+
+  @override
+  String get periodReminderDefaultNote => '月經可能快來了，提醒我提前準備一下。';
+
+  @override
+  String get periodReminderNote => '提醒備註';
+
+  @override
+  String get periodReminderNoteRequired => '請填寫一句提醒備註。';
+
+  @override
+  String get periodReminderSharing => '儲存會將時間和備註傳給年輪。到點後，備註會傳給喚醒模型，助理會據此撰寫提醒。';
+
+  @override
+  String periodReminderScheduled(String date, String time) {
+    return '已安排在 $date $time';
+  }
+
+  @override
+  String get periodReminderRemove => '取消提醒';
+
+  @override
+  String get periodReminderRequestFailed => '提醒操作失敗，請檢查年輪連線後重試。';
+
+  @override
+  String get periodReminderHealthFailed => '無法讀取 Apple 健康，可以檢查授權或自行選擇日期。';
 }
