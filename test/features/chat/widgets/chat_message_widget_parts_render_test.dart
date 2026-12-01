@@ -15,6 +15,7 @@ import 'package:Kelivo/features/chat/widgets/chat_message_widget.dart';
 import 'package:Kelivo/features/chat/services/conversation_find_service.dart';
 import 'package:Kelivo/shared/markdown/markdown_with_code_highlight.dart';
 import 'package:Kelivo/shared/widgets/app_selection_area.dart';
+import 'package:Kelivo/shared/widgets/custom_bottom_sheet.dart';
 import 'package:Kelivo/features/chat/widgets/quote_source_anchor.dart';
 import 'package:markstream/markstream.dart' show MarkstreamSelectionScope;
 import 'package:Kelivo/features/chat/widgets/timeline_projection.dart';
@@ -73,6 +74,48 @@ void expectAbove(WidgetTester tester, Object upper, Object lower) {
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
+
+  testWidgets('iOS hides thinking until opened from the message header', (
+    tester,
+  ) async {
+    final message = ChatMessage(
+      id: 'hidden-thinking',
+      role: 'assistant',
+      conversationId: 'c',
+      parts: const [
+        ReasoningPart(' reasoning before the answer '),
+        TextPart('Here is the answer'),
+      ],
+    );
+    await tester.pumpWidget(
+      _buildHarness(
+        child: ChatMessageWidget(
+          message: message,
+          useAssistantName: true,
+          assistantName: 'Puppi',
+          showModelIcon: false,
+          onMore: () {},
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    final reasoning = find.text(' reasoning before the answer ');
+    expect(renderedParagraphsWith('Here is the answer'), isNotEmpty);
+    expect(reasoning, findsNothing);
+    final title = find.byTooltip('Deep Thinking');
+    expect(title, findsOneWidget);
+
+    await tester.tap(title);
+    await tester.pumpAndSettle();
+    expect(reasoning, findsOneWidget);
+    await tester.tap(find.byKey(CustomBottomSheet.closeButtonKey));
+    await tester.pumpAndSettle();
+    expect(reasoning, findsNothing);
+
+    await tester.longPress(find.text('Puppi'));
+    await tester.pumpAndSettle();
+    expect(reasoning, findsOneWidget);
+  }, variant: const TargetPlatformVariant({TargetPlatform.iOS}));
 
   testWidgets(
     'multiple generated images follow their calls and unlinked copies stay below the reply',

@@ -1132,7 +1132,9 @@ class SettingsProvider extends ChangeNotifier {
         prefs.getBool(_displayShowModelTimestampKey) ?? legacyModelNameTs;
     _showUserMessageActions =
         prefs.getBool(_displayShowUserMessageActionsKey) ?? true;
-    _showThinkingCards = prefs.getBool(_displayShowThinkingCardsKey) ?? true;
+    _showThinkingCards =
+        prefs.getBool(_displayShowThinkingCardsKey) ??
+        (defaultTargetPlatform != TargetPlatform.iOS);
     _showToolCards = prefs.getBool(_displayShowToolCardsKey) ?? true;
     _inlineChatImages = prefs.getBool(_inlineChatImagesKey) ?? false;
     _showChatImageInfo = prefs.getBool(_showChatImageInfoKey) ?? true;
@@ -5390,8 +5392,8 @@ Requirements:
     await _preferences.setBool(_displayShowTotalTokensKey, v);
   }
 
-  // Display: show thinking-process cards in chat (default on)
-  bool _showThinkingCards = true;
+  // On iOS, reasoning is available on demand from the chat message.
+  bool _showThinkingCards = defaultTargetPlatform != TargetPlatform.iOS;
   bool get showThinkingCards => _showThinkingCards;
   Future<void> setShowThinkingCards(bool v) async {
     if (_showThinkingCards == v) return;

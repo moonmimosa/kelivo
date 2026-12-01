@@ -3314,6 +3314,47 @@ class _ChatMessageWidgetState extends State<ChatMessageWidget> {
     ];
   }
 
+  void _showMessageReasoning(List<String> segments, String title) {
+    Widget contents(BuildContext context, [ScrollController? scroll]) =>
+        ListView.separated(
+          controller: scroll,
+          padding: const EdgeInsets.fromLTRB(18, 12, 18, 24),
+          itemCount: segments.length,
+          separatorBuilder: (_, _) => const SizedBox(height: 16),
+          itemBuilder: (_, index) => SelectableText(
+            segments[index],
+            style: Theme.of(
+              context,
+            ).textTheme.bodyMedium?.copyWith(height: 1.6),
+          ),
+        );
+
+    if (PlatformUtils.isDesktopTarget) {
+      unawaited(
+        showDialog<void>(
+          context: context,
+          builder: (context) => AlertDialog(
+            title: Text(title),
+            content: SizedBox(
+              width: 480,
+              height: MediaQuery.sizeOf(context).height * 0.52,
+              child: contents(context),
+            ),
+          ),
+        ),
+      );
+      return;
+    }
+    unawaited(
+      showCustomBottomSheet<void>(
+        context: context,
+        title: title,
+        closeSemanticLabel: AppLocalizations.of(context)!.mcpPageClose,
+        builder: (context, scroll) => contents(context, scroll),
+      ),
+    );
+  }
+
   Widget _buildAssistantMessage() {
     final cs = Theme.of(context).colorScheme;
     final fg = computeChatSurfaceForegroundPalette(context);
@@ -3385,6 +3426,25 @@ class _ChatMessageWidgetState extends State<ChatMessageWidget> {
       reasoningSegments: effectiveReasoningSegments,
       sourceMap: mappedVisual.sourceMap,
     );
+    final showInlineThinking =
+        widget.showThinkingCards ?? showThinkingCardsSetting;
+    final hiddenReasoning =
+        !showInlineThinking &&
+            widget.onMore != null &&
+            !widget.message.isStreaming
+        ? [
+            for (final block in timelineProjection.blocks)
+              for (final step in block.steps)
+                if (step.reasoning case final reasoning?)
+                  if (reasoning.text.trim().isNotEmpty) reasoning.text,
+          ]
+        : const <String>[];
+    final VoidCallback? revealReasoning = hiddenReasoning.isEmpty
+        ? null
+        : () => _showMessageReasoning(
+            hiddenReasoning,
+            l10n.chatMessageWidgetDeepThinking,
+          );
     final inlineChatImages = context.select<SettingsProvider, bool>(
       (s) => s.inlineChatImages,
     );
@@ -3427,54 +3487,73 @@ class _ChatMessageWidgetState extends State<ChatMessageWidget> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             // Header: Model info and time
-            Row(
-              children: [
-                if (widget.useAssistantAvatar) ...[
-                  _buildAssistantAvatar(cs),
-                  const SizedBox(width: 8),
-                ] else if (widget.showModelIcon) ...[
-                  widget.modelIcon ??
-                      Container(
-                        width: 32,
-                        height: 32,
-                        decoration: BoxDecoration(
-                          color: cs.secondary.withValues(alpha: 0.1),
-                          shape: BoxShape.circle,
-                        ),
-                        child: Icon(Lucide.Bot, size: 18, color: cs.secondary),
-                      ),
-                  const SizedBox(width: 8),
-                ],
-                Flexible(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      if (showModelName)
-                        Text(
-                          widget.useAssistantName
-                              ? (widget.assistantName?.trim().isNotEmpty == true
-                                    ? widget.assistantName!.trim()
-                                    : _assistantNameFallback())
-                              : modelDisplayName,
-                          overflow: TextOverflow.ellipsis,
-                          style: TextStyle(
-                            fontSize: 13,
-                            fontWeight: AppFontWeights.medium,
-                            color: cs.onSurface.withValues(alpha: 0.7),
+            GestureDetector(
+              onLongPress: revealReasoning,
+              behavior: HitTestBehavior.translucent,
+              child: Row(
+                children: [
+                  if (widget.useAssistantAvatar) ...[
+                    _buildAssistantAvatar(cs),
+                    const SizedBox(width: 8),
+                  ] else if (widget.showModelIcon) ...[
+                    widget.modelIcon ??
+                        Container(
+                          width: 32,
+                          height: 32,
+                          decoration: BoxDecoration(
+                            color: cs.secondary.withValues(alpha: 0.1),
+                            shape: BoxShape.circle,
+                          ),
+                          child: Icon(
+                            Lucide.Bot,
+                            size: 18,
+                            color: cs.secondary,
                           ),
                         ),
-                      if (showModelTimestamp)
-                        Text(
-                          _dateFormat.format(widget.message.timestamp),
-                          style: TextStyle(
-                            fontSize: 11,
-                            color: cs.onSurface.withValues(alpha: 0.5),
+                    const SizedBox(width: 8),
+                  ],
+                  Flexible(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        if (showModelName)
+                          Text(
+                            widget.useAssistantName
+                                ? (widget.assistantName?.trim().isNotEmpty ==
+                                          true
+                                      ? widget.assistantName!.trim()
+                                      : _assistantNameFallback())
+                                : modelDisplayName,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                              fontSize: 13,
+                              fontWeight: AppFontWeights.medium,
+                              color: cs.onSurface.withValues(alpha: 0.7),
+                            ),
                           ),
-                        ),
-                    ],
+                        if (showModelTimestamp)
+                          Text(
+                            _dateFormat.format(widget.message.timestamp),
+                            style: TextStyle(
+                              fontSize: 11,
+                              color: cs.onSurface.withValues(alpha: 0.5),
+                            ),
+                          ),
+                      ],
+                    ),
                   ),
-                ),
-              ],
+                  if (revealReasoning != null)
+                    IosIconButton(
+                      icon: Lucide.Sparkles,
+                      color: fg.muted,
+                      size: 15,
+                      minSize: 44,
+                      visualSize: 28,
+                      tooltip: l10n.chatMessageWidgetDeepThinking,
+                      onTap: revealReasoning,
+                    ),
+                ],
+              ),
             ),
             const SizedBox(height: 8),
 
@@ -3492,8 +3571,7 @@ class _ChatMessageWidgetState extends State<ChatMessageWidget> {
               final find = ConversationFindHighlights.of(context);
               final target = find?.current;
               final showThinkingCards =
-                  target?.part == FindPart.reasoning ||
-                  (widget.showThinkingCards ?? showThinkingCardsSetting);
+                  target?.part == FindPart.reasoning || showInlineThinking;
               final showToolCards =
                   widget.showToolCards ?? showToolCardsSetting;
               ToolApprovalService? approval;
