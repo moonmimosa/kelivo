@@ -23,7 +23,7 @@ env:
 jobs:
   ios:
     name: 构建 iOS（年轮测试包）
-    runs-on: macos-26
+    runs-on: macos-15
 
     steps:
       - name: 📦 检出代码
@@ -37,6 +37,9 @@ jobs:
           flutter-version: ${{ env.FLUTTER_VERSION }}
           channel: stable
           cache: true
+
+      - name: Select Xcode 26
+        run: sudo xcode-select --switch /Applications/Xcode_26.3.app/Contents/Developer
 
       - name: 🔧 关闭 Swift Package Manager
         run: flutter config --no-enable-swift-package-manager
