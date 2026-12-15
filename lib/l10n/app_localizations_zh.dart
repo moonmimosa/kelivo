@@ -6418,6 +6418,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get ttsServicesVolcengineApiKeyLabel => '豆包语音 API Key';
 
   @override
+  String get ttsServicesVolcengineApiKeyHint => '仅支持新版 X-Api-Key';
+
+  @override
   String ttsServicesVolcengineVoice(String voice) {
     String _temp0 = intl.Intl.selectLogic(voice, {
       'tuanzi': '团子',
@@ -26386,6 +26389,9 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get ttsServicesVolcengineApiKeyLabel => '豆包语音 API Key';
+
+  @override
+  String get ttsServicesVolcengineApiKeyHint => '仅支持新版 X-Api-Key';
 
   @override
   String ttsServicesVolcengineVoice(String voice) {
@@ -46371,6 +46377,9 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get ttsServicesVolcengineApiKeyLabel => '豆包語音 API Key';
+
+  @override
+  String get ttsServicesVolcengineApiKeyHint => '僅支援新版 X-Api-Key';
 
   @override
   String ttsServicesVolcengineVoice(String voice) {
