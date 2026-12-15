@@ -18068,6 +18068,12 @@ class AppLocalizationsZh extends AppLocalizations {
   String get creationQuality => '质量';
 
   @override
+  String get creationStandardQuality => '标准';
+
+  @override
+  String get creationHdQuality => '高清';
+
+  @override
   String get creationLowQuality => '低';
 
   @override
@@ -18105,6 +18111,19 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get creationMaxPerRequestHelp => '超过此数量时会拆成多次请求，结果放在同一组。';
+
+  @override
+  String get creationSplitLayers => '图层拆解';
+
+  @override
+  String get creationLayerCount => '期望层数';
+
+  @override
+  String get creationLayerHelp =>
+      '请添加一张参考图。模型会在一次请求中返回背景和透明 PNG 图层。实际层数可能有差异，每层可能单独计费。';
+
+  @override
+  String get creationLayerPrompt => '可选，描述你想单独拆出的元素';
 
   @override
   String get creationGeminiCountHelp =>
@@ -18562,6 +18581,9 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get creationLocalToolTitle => '图像生成';
+
+  @override
+  String get creationToolDefaultsHelp => '以下默认参数仅用于当前助手和生图模型。对话中指定的参数只对当次生效。';
 
   @override
   String get creationLocalToolHelp => '让助手在对话里画图或改图，使用「默认模型」里的生图模型。';
@@ -38041,6 +38063,12 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String get creationQuality => '质量';
 
   @override
+  String get creationStandardQuality => '标准';
+
+  @override
+  String get creationHdQuality => '高清';
+
+  @override
   String get creationLowQuality => '低';
 
   @override
@@ -38078,6 +38106,19 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get creationMaxPerRequestHelp => '超过此数量时会拆成多次请求，结果放在同一组。';
+
+  @override
+  String get creationSplitLayers => '图层拆解';
+
+  @override
+  String get creationLayerCount => '期望层数';
+
+  @override
+  String get creationLayerHelp =>
+      '请添加一张参考图。模型会在一次请求中返回背景和透明 PNG 图层。实际层数可能有差异，每层可能单独计费。';
+
+  @override
+  String get creationLayerPrompt => '可选，描述你想单独拆出的元素';
 
   @override
   String get creationGeminiCountHelp =>
@@ -38535,6 +38576,9 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get creationLocalToolTitle => '图像生成';
+
+  @override
+  String get creationToolDefaultsHelp => '以下默认参数仅用于当前助手和生图模型。对话中指定的参数只对当次生效。';
 
   @override
   String get creationLocalToolHelp => '让助手在对话里画图或改图，使用「默认模型」里的生图模型。';
@@ -58099,6 +58143,12 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get creationQuality => '品質';
 
   @override
+  String get creationStandardQuality => '標準';
+
+  @override
+  String get creationHdQuality => '高畫質';
+
+  @override
   String get creationLowQuality => '低';
 
   @override
@@ -58136,6 +58186,19 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get creationMaxPerRequestHelp => '超過此數量時會拆成多次請求，結果放在同一組。';
+
+  @override
+  String get creationSplitLayers => '圖層拆解';
+
+  @override
+  String get creationLayerCount => '期望層數';
+
+  @override
+  String get creationLayerHelp =>
+      '請新增一張參考圖。模型會在一次請求中回傳背景和透明 PNG 圖層。實際層數可能有差異，每層可能單獨計費。';
+
+  @override
+  String get creationLayerPrompt => '選填，描述你想單獨拆出的元素';
 
   @override
   String get creationGeminiCountHelp =>
@@ -58593,6 +58656,9 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get creationLocalToolTitle => '圖像生成';
+
+  @override
+  String get creationToolDefaultsHelp => '以下預設參數僅用於目前助手和生圖模型。對話中指定的參數只對當次生效。';
 
   @override
   String get creationLocalToolHelp => '讓助手在對話裡畫圖或改圖，使用「預設模型」裡的生圖模型。';
