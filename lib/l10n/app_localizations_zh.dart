@@ -19651,6 +19651,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get subagentRoster => '可以交给谁';
 
   @override
+  String get subagentRosterEmpty => '请至少选择一个子代理以使用委派功能。';
+
+  @override
   String get subagentGeneral => '通用子代理';
 
   @override
@@ -39616,6 +39619,9 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get subagentRoster => '可以交给谁';
+
+  @override
+  String get subagentRosterEmpty => '请至少选择一个子代理以使用委派功能。';
 
   @override
   String get subagentGeneral => '通用子代理';
@@ -59699,6 +59705,9 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get subagentRoster => '可用的子代理';
+
+  @override
+  String get subagentRosterEmpty => '請至少選擇一個子代理以使用委派功能。';
 
   @override
   String get subagentGeneral => '通用子代理';

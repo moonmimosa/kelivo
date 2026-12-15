@@ -70,6 +70,7 @@ class Assistant {
   final List<String> mcpServerIds; // bound MCP server IDs
   final bool allowConversationMcp;
   final bool delegationEnabled;
+  final bool generalSubagentEnabled;
   final List<String> delegateAssistantIds;
   final bool availableAsSubagent;
   final String subagentDescription;
@@ -149,6 +150,7 @@ class Assistant {
     this.mcpServerIds = const <String>[],
     this.allowConversationMcp = false,
     this.delegationEnabled = false,
+    this.generalSubagentEnabled = true,
     this.delegateAssistantIds = const <String>[],
     this.availableAsSubagent = false,
     this.subagentDescription = '',
@@ -210,6 +212,7 @@ class Assistant {
     List<String>? mcpServerIds,
     bool? allowConversationMcp,
     bool? delegationEnabled,
+    bool? generalSubagentEnabled,
     List<String>? delegateAssistantIds,
     bool? availableAsSubagent,
     String? subagentDescription,
@@ -283,6 +286,8 @@ class Assistant {
       mcpServerIds: mcpServerIds ?? this.mcpServerIds,
       allowConversationMcp: allowConversationMcp ?? this.allowConversationMcp,
       delegationEnabled: delegationEnabled ?? this.delegationEnabled,
+      generalSubagentEnabled:
+          generalSubagentEnabled ?? this.generalSubagentEnabled,
       delegateAssistantIds: delegateAssistantIds ?? this.delegateAssistantIds,
       availableAsSubagent: availableAsSubagent ?? this.availableAsSubagent,
       subagentDescription: subagentDescription ?? this.subagentDescription,
@@ -367,6 +372,7 @@ class Assistant {
     'mcpServerIds': mcpServerIds,
     'allowConversationMcp': allowConversationMcp,
     'delegationEnabled': delegationEnabled,
+    'generalSubagentEnabled': generalSubagentEnabled,
     'delegateAssistantIds': delegateAssistantIds,
     'availableAsSubagent': availableAsSubagent,
     'subagentDescription': subagentDescription,
@@ -442,6 +448,7 @@ class Assistant {
         (json['mcpServerIds'] as List?)?.cast<String>() ?? const <String>[],
     allowConversationMcp: json['allowConversationMcp'] as bool? ?? false,
     delegationEnabled: json['delegationEnabled'] == true,
+    generalSubagentEnabled: json['generalSubagentEnabled'] as bool? ?? true,
     delegateAssistantIds:
         (json['delegateAssistantIds'] as List?)?.whereType<String>().toList() ??
         const [],
