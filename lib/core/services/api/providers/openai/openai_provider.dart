@@ -8,6 +8,8 @@ import '../../native_compaction_context.dart';
 import '../../request_history_context.dart';
 import '../../request_token_estimate.dart';
 import '../../../custom_request_merger.dart';
+import '../../../../models/provider_oauth.dart';
+
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
@@ -287,6 +289,20 @@ Stream<StreamChunk> sendOpenAIStream(
   validateNativeCompactionOverrides(body, extraBodyCfg);
   CustomRequestMerger.applyBody(body, extraBodyCfg);
   media?.restoreVideoTool(body);
+  if (config.useResponseApi != true &&
+      isSereinK3Model(config, upstreamModelId)) {
+    // The Serein K3 wire rejects these sampling fields, including values from
+    // provider or assistant custom-body settings.
+    for (final key in const [
+      'temperature',
+      'top_p',
+      'n',
+      'presence_penalty',
+      'frequency_penalty',
+    ]) {
+      body.remove(key);
+    }
+  }
   applyServiceTier(body, config, serviceTier);
   if (promptCacheKey != null) {
     body.putIfAbsent('prompt_cache_key', () => promptCacheKey);
@@ -673,9 +689,9 @@ Stream<StreamChunk> sendOpenAIStream(
                     name: (entry.value.value['name'] ?? '').toString(),
                     arguments: () {
                       try {
-                        return (jsonDecode(entry.value.value['args'] ?? '{}')
-                                as Map)
-                            .cast<String, dynamic>();
+                        return (jsonDecode(
+                          entry.value.value['args'] ?? '{}',
+                        ) as Map).cast<String, dynamic>();
                       } catch (_) {
                         return <String, dynamic>{};
                       }

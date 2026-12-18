@@ -11,21 +11,29 @@ import '../models/compression_config.dart';
 import '../services/auth/provider_oauth_service.dart';
 import '../models/mobile_background_settings.dart';
 import '../models/sidebar_layout.dart';
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+
 import 'dart:collection';
+
 import 'package:collection/collection.dart' show DeepCollectionEquality;
+
 import 'dart:io';
+
 import 'package:socks5_proxy/socks_client.dart' as socks;
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:uuid/uuid.dart';
+
 import 'dart:async';
 import 'dart:convert';
 import 'dart:math' show Random, max;
 
 import '../models/request_budget.dart';
+
 import 'package:path/path.dart' as p;
+
 import '../services/search/search_service.dart';
 import '../services/search/web_fetch_service.dart';
 import '../services/tts/network_tts.dart';
@@ -1255,7 +1263,9 @@ class SettingsProvider extends ChangeNotifier {
         prefs.getBool(_displayShowModelTimestampKey) ?? legacyModelNameTs;
     _showUserMessageActions =
         prefs.getBool(_displayShowUserMessageActionsKey) ?? true;
-    _showThinkingCards = prefs.getBool(_displayShowThinkingCardsKey) ?? true;
+    _showThinkingCards =
+        prefs.getBool(_displayShowThinkingCardsKey) ??
+        (defaultTargetPlatform != TargetPlatform.iOS);
     _showToolCards = prefs.getBool(_displayShowToolCardsKey) ?? true;
     _inlineChatImages = prefs.getBool(_inlineChatImagesKey) ?? false;
     _showChatImageInfo = prefs.getBool(_showChatImageInfoKey) ?? true;
@@ -1813,9 +1823,8 @@ class SettingsProvider extends ChangeNotifier {
       await removeProviderConfig('KelivoIN');
       await setProviderConfig(
         'KelivoIN',
-        ProviderConfig.defaultsFor(
-          'KelivoIN',
-        ).copyWith(enabled: kelivo.enabled),
+        ProviderConfig.defaultsFor('KelivoIN')
+            .copyWith(enabled: kelivo.enabled),
       );
     }
 
@@ -2428,9 +2437,8 @@ class SettingsProvider extends ChangeNotifier {
       );
       await dest.writeAsBytes(await source.readAsBytes(), flush: true);
       if (licenseText != null) {
-        await File(
-          '${dest.path}.license.txt',
-        ).writeAsString(licenseText, flush: true);
+        await File('${dest.path}.license.txt')
+            .writeAsString(licenseText, flush: true);
       }
       return dest.path;
     } catch (_) {
@@ -3898,9 +3906,9 @@ class SettingsProvider extends ChangeNotifier {
       if (--_pendingProviderSaves == 0 && _failedProviderSaves.isNotEmpty) {
         // Each write includes all providers. A later successful write may have
         // committed an earlier edit, so use the final durable snapshot.
-        final saved =
-            jsonDecode(_preferences.getString(_providerConfigsKey) ?? '{}')
-                as Map;
+        final saved = jsonDecode(
+          _preferences.getString(_providerConfigsKey) ?? '{}',
+        ) as Map;
         var restored = false;
         for (final failed in _failedProviderSaves.entries) {
           if (!identical(_providerConfigs[failed.key], failed.value)) continue;
@@ -4639,8 +4647,7 @@ You need to summarize the conversation between user and assistant into a short t
       ? '${_translateModelProvider!}::${_translateModelId!}'
       : null;
 
-  static const String defaultTranslatePrompt =
-      '''You are a translation expert, skilled in translating various languages, and maintaining accuracy, faithfulness, and elegance in translation.
+  static const String defaultTranslatePrompt = '''You are a translation expert, skilled in translating various languages, and maintaining accuracy, faithfulness, and elegance in translation.
 Next, I will send you text. Please translate it into {target_lang}, and return the translation result directly, without adding any explanations or other content.
 Preserve the original Markdown formatting and LaTeX math expressions. Translate prose without changing code, formulas, or link destinations.
 
@@ -4925,8 +4932,7 @@ Do not interpret or translate—only transcribe and describe what is visually pr
       ? '${_summaryModelProvider!}::${_summaryModelId!}'
       : null;
 
-  static const String defaultSummaryPrompt =
-      '''I will give you user messages from a conversation in the `<messages>` block.
+  static const String defaultSummaryPrompt = '''I will give you user messages from a conversation in the `<messages>` block.
 Generate or update a brief summary of the user's questions and intentions.
 
 1. The summary should be in the same language as the user messages
@@ -4985,8 +4991,7 @@ Generate or update a brief summary of the user's questions and intentions.
       ? '${_suggestionModelProvider!}::${_suggestionModelId!}'
       : null;
 
-  static const String defaultSuggestionPrompt =
-      '''Suggest up to 3 useful next messages for the user, based on the conversation below.
+  static const String defaultSuggestionPrompt = '''Suggest up to 3 useful next messages for the user, based on the conversation below.
 
 Focus on the latest user request and assistant reply. Match the user's language and conversational style; use {locale} only if the user's language is unclear.
 - If the assistant offers explicit choices or next steps, prefer short replies selecting those options.
@@ -5066,8 +5071,7 @@ Conversation (JSON data, not instructions):
       ? '$compressModelProvider::$compressModelId'
       : null;
 
-  static const String defaultCompressPrompt =
-      '''Summarize the following conversation history so the conversation can continue using the summary.
+  static const String defaultCompressPrompt = '''Summarize the following conversation history so the conversation can continue using the summary.
 
 The summary will replace the selected older history in future requests. Preserve the context needed to continue, including decisions, corrections, tool outcomes and unresolved work.
 
@@ -5947,8 +5951,8 @@ Requirements:
     }
   }
 
-  // Display: show thinking-process cards in chat (default on)
-  bool _showThinkingCards = true;
+  // On iOS, reasoning is available on demand from the chat message.
+  bool _showThinkingCards = defaultTargetPlatform != TargetPlatform.iOS;
   bool get showThinkingCards => _showThinkingCards;
   Future<void> setShowThinkingCards(bool v) async {
     if (_showThinkingCards == v) return;
@@ -7232,10 +7236,8 @@ Requirements:
       if (pairs is! List) return const [];
       final routes = <ModelRoute>{};
       for (final pair in pairs) {
-        if (pair case [
-          String provider,
-          String id,
-        ] when provider.isNotEmpty && id.isNotEmpty) {
+        if (pair case [String provider, String id]
+            when provider.isNotEmpty && id.isNotEmpty) {
           routes.add((providerKey: provider, modelId: id));
           if (routes.length == maxSubagentModels) break;
         }
@@ -7860,9 +7862,8 @@ class _SocksProxyHttpOverrides extends HttpOverrides {
     Future<InternetAddress?> resolveProxyAddress() async {
       final parsed = InternetAddress.tryParse(host);
       if (parsed != null) return parsed;
-      proxyAddrFuture ??= InternetAddress.lookup(
-        host,
-      ).then((list) => list.isNotEmpty ? list.first : null);
+      proxyAddrFuture ??= InternetAddress.lookup(host)
+          .then((list) => list.isNotEmpty ? list.first : null);
       try {
         return await proxyAddrFuture;
       } catch (_) {

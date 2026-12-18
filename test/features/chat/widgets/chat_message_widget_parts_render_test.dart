@@ -1,5 +1,6 @@
 import 'dart:convert';
 import 'dart:ui' show PointerDeviceKind;
+
 import 'package:flutter/gestures.dart' show kSecondaryMouseButton;
 import 'package:Kelivo/core/models/chat_input_data.dart';
 import 'package:Kelivo/core/models/conversation.dart';
@@ -17,8 +18,10 @@ import 'package:Kelivo/features/media/providers/media_creation_controller.dart';
 import 'package:Kelivo/core/services/tools/generate_image_tool.dart';
 import 'package:Kelivo/features/chat/widgets/chat_creation_images.dart';
 import 'package:Kelivo/features/media/widgets/creation_lightbox.dart';
+
 import '../../../support/markdown_render_helpers.dart';
 import '../../../support/business_test_harness.dart';
+
 import 'package:Kelivo/core/models/chat_message.dart';
 import 'package:Kelivo/core/models/message_part.dart';
 import 'package:Kelivo/core/models/message_part_snapshot.dart';
@@ -32,11 +35,14 @@ import 'package:Kelivo/features/chat/widgets/chat_message_widget.dart';
 import 'package:Kelivo/features/chat/widgets/frosted/chat_frosted_backdrop.dart';
 import 'package:Kelivo/features/subagent/subagent_composer.dart';
 import 'package:Kelivo/shared/widgets/section_card.dart';
+
 import '../../../support/markdown_backdrop_host.dart';
+
 import 'package:Kelivo/features/chat/services/conversation_find_service.dart';
 import 'package:Kelivo/shared/markdown/markdown_with_code_highlight.dart';
 import 'package:Kelivo/shared/widgets/app_selection_area.dart';
 import 'package:Kelivo/shared/widgets/app_text_selection_toolbar.dart';
+import 'package:Kelivo/shared/widgets/custom_bottom_sheet.dart';
 import 'package:Kelivo/features/chat/widgets/quote_source_anchor.dart';
 import 'package:markstream/markstream.dart' show MarkstreamSelectionScope;
 import 'package:Kelivo/features/chat/widgets/timeline_projection.dart';
@@ -826,6 +832,48 @@ void main() {
 
   TestWidgetsFlutterBinding.ensureInitialized();
 
+  testWidgets('iOS hides thinking until opened from the message header', (
+    tester,
+  ) async {
+    final message = ChatMessage(
+      id: 'hidden-thinking',
+      role: 'assistant',
+      conversationId: 'c',
+      parts: const [
+        ReasoningPart(' reasoning before the answer '),
+        TextPart('Here is the answer'),
+      ],
+    );
+    await tester.pumpWidget(
+      _buildHarness(
+        child: ChatMessageWidget(
+          message: message,
+          useAssistantName: true,
+          assistantName: 'Puppi',
+          showModelIcon: false,
+          onMore: () {},
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    final reasoning = find.text(' reasoning before the answer ');
+    expect(renderedParagraphsWith('Here is the answer'), isNotEmpty);
+    expect(reasoning, findsNothing);
+    final title = find.byTooltip('Deep Thinking');
+    expect(title, findsOneWidget);
+
+    await tester.tap(title);
+    await tester.pumpAndSettle();
+    expect(reasoning, findsOneWidget);
+    await tester.tap(find.byKey(CustomBottomSheet.closeButtonKey));
+    await tester.pumpAndSettle();
+    expect(reasoning, findsNothing);
+
+    await tester.longPress(find.text('Puppi'));
+    await tester.pumpAndSettle();
+    expect(reasoning, findsOneWidget);
+  }, variant: const TargetPlatformVariant({TargetPlatform.iOS}));
+
   testWidgets(
     'multiple generated images follow their calls and unlinked outputs stay below the reply',
     (tester) async {
@@ -1006,9 +1054,8 @@ void main() {
   testWidgets('empty reasoning card follows activity without text changes', (
     tester,
   ) async {
-    final parts = MessagePartSnapshotBuilder(
-      arrivalOrdered: true,
-    ).update(const [ReasoningPart('')]);
+    final parts = MessagePartSnapshotBuilder(arrivalOrdered: true)
+        .update(const [ReasoningPart('')]);
     final startedAt = DateTime.now();
     var loading = true;
     late StateSetter update;

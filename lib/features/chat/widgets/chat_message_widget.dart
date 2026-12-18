@@ -13,22 +13,30 @@ import '../../home/controllers/chat_actions.dart';
 import '../../home/services/app_control_ui.dart';
 import '../services/conversation_find_service.dart';
 import 'conversation_find_highlights.dart';
+
 import 'package:Kelivo/desktop/desktop_overlay_backdrop.dart';
+
 import '../utils/message_reasoning_source.dart';
 import '../../intelligent_ui/host/ui_copy_actions.dart';
 import '../../intelligent_ui/host/ui_user_message_content.dart';
+
 import 'package:Kelivo/features/intelligent_ui/host/ui_runtime_registry.dart';
 import 'package:Kelivo/features/intelligent_ui/host/ui_source_map.dart';
 import 'package:Kelivo/features/intelligent_ui/host/ui_host_scope.dart';
 import 'package:Kelivo/features/intelligent_ui/host/ui_generation_state.dart';
 import 'package:markstream/markstream_core.dart' show SourceSpan;
 import 'package:markstream/markstream.dart' show SelectableSpanAdapter;
+
 import 'tool_permission_widgets.dart';
 import '../../provider/widgets/oauth_message_recovery.dart';
 import 'response_truncation_notice.dart';
+
 import 'dart:async';
+
 import '../../../core/models/chat_input_data.dart';
+
 import 'dart:collection';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart' show ScrollDirection;
 import 'package:flutter/foundation.dart'
@@ -38,15 +46,24 @@ import 'package:flutter/foundation.dart'
         visibleForTesting,
         mapEquals,
         ValueListenable;
+
 import 'dart:math' as math;
+
 import 'package:flutter/services.dart';
+
 import '../../../core/services/haptics.dart';
 import '../../../shared/widgets/optional_shader_mask.dart';
+
 import 'package:provider/provider.dart';
+
 import 'dart:io';
+
 import 'package:open_filex/open_filex.dart';
+
 import 'dart:convert';
+
 import 'package:crypto/crypto.dart' show sha256;
+
 import '../../home/widgets/file_processing_indicator.dart';
 import '../pages/image_viewer_page.dart';
 import '../../browser/browser_navigation.dart';
@@ -54,7 +71,9 @@ import '../../browser/widgets/browser_page_card.dart';
 import '../../browser/widgets/browser_favicon.dart';
 import '../../../core/services/browser/browser_service.dart';
 import '../../browser/models/browser_tool_presentation.dart';
+
 import 'package:lucide_icons_flutter/lucide_icons.dart';
+
 import '../../../core/models/chat_message.dart';
 import '../../../core/models/image_context.dart' show ContextImageIdentity;
 import '../../../shared/markdown/link_image_handlers.dart'
@@ -71,7 +90,9 @@ import '../../favorites/widgets/message_favorite_star.dart';
 import '../../../core/providers/user_provider.dart';
 import '../../../core/services/chat/chat_service.dart';
 import '../../../core/providers/assistant_provider.dart';
+
 import 'package:intl/intl.dart';
+
 import '../../../utils/sandbox_path_resolver.dart';
 import '../../../utils/kelivo_file_uri.dart';
 import '../../../utils/app_directories.dart';
@@ -93,16 +114,22 @@ import 'quote_source_highlight.dart';
 import 'plain_message_text.dart';
 import 'quote_source_anchor.dart';
 import 'quote_interaction_scope.dart';
+
 import 'package:Kelivo/shared/widgets/app_selection_area.dart';
+
 import '../../../shared/widgets/snackbar.dart';
 import '../../../shared/widgets/scroll_layout_anchor.dart';
 import '../../../shared/widgets/audio_clip_player.dart';
 import '../../../core/utils/multimodal_input_utils.dart';
+
 import 'package:url_launcher/url_launcher.dart';
+
 import '../../../l10n/app_localizations.dart';
 import '../../../core/providers/settings_provider.dart';
 import '../../../theme/chat_bubble_style.dart';
+
 import 'package:Kelivo/theme/app_semantic_colors.dart';
+
 import '../../../core/services/model_spec/model_spec_resolver.dart';
 import '../../../core/models/assistant_regex.dart';
 import '../../../shared/widgets/custom_bottom_sheet.dart';
@@ -1000,9 +1027,8 @@ class _BrowserStepDetailHeader extends StatelessWidget {
                           onPressed: !exists
                               ? null
                               : () async {
-                                  final closed = await Navigator.of(
-                                    context,
-                                  ).maybePop();
+                                  final closed = await Navigator.of(context)
+                                      .maybePop();
                                   if (closed) onOpen();
                                 },
                         );
@@ -1711,9 +1737,8 @@ class _ChatMessageWidgetState extends State<ChatMessageWidget> {
     if (!mounted) return;
     bool usingInlineThinkOld = false;
     if (oldWidget != null) {
-      final oldExtracted = _legacyInlineThinkingFor(
-        oldWidget,
-      ).thinkingTexts.join('\n\n');
+      final oldExtracted = _legacyInlineThinkingFor(oldWidget).thinkingTexts
+          .join('\n\n');
       usingInlineThinkOld =
           (oldWidget.reasoningText == null ||
               oldWidget.reasoningText!.isEmpty) &&
@@ -1722,9 +1747,8 @@ class _ChatMessageWidgetState extends State<ChatMessageWidget> {
 
     // Read the old memo before parsing the new source so the build can reuse
     // the new result instead of alternating the single-slot cache.
-    final newExtracted = _legacyInlineThinkingFor(
-      widget,
-    ).thinkingTexts.join('\n\n');
+    final newExtracted = _legacyInlineThinkingFor(widget).thinkingTexts
+        .join('\n\n');
     final usingInlineThinkNew =
         (widget.reasoningText == null || widget.reasoningText!.isEmpty) &&
         newExtracted.isNotEmpty;
@@ -2709,9 +2733,8 @@ class _ChatMessageWidgetState extends State<ChatMessageWidget> {
         reveal:
             quoteRanges.isNotEmpty ||
             find?.current?.part == FindPart.body ||
-            QuoteInteractionScope.maybeOf(
-                  context,
-                )?.navigationFor(widget.message.id) !=
+            QuoteInteractionScope.maybeOf(context)
+                    ?.navigationFor(widget.message.id) !=
                 null,
         child: content,
       );
@@ -3175,9 +3198,8 @@ class _ChatMessageWidgetState extends State<ChatMessageWidget> {
     );
     final highlights = [
       ...quoteRanges,
-      ...?ConversationFindHighlights.of(
-        context,
-      )?.ranges(FindPart.body, findBlock, paragraph: findParagraph),
+      ...?ConversationFindHighlights.of(context)
+          ?.ranges(FindPart.body, findBlock, paragraph: findParagraph),
     ];
     final highlightColor = quoteRanges.isEmpty && highlights.isNotEmpty
         ? context.appColors.searchHighlight
@@ -3586,6 +3608,46 @@ class _ChatMessageWidgetState extends State<ChatMessageWidget> {
     ];
   }
 
+  void _showMessageReasoning(List<String> segments, String title) {
+    Widget contents(BuildContext context, [ScrollController? scroll]) =>
+        ListView.separated(
+          controller: scroll,
+          padding: const EdgeInsets.fromLTRB(18, 12, 18, 24),
+          itemCount: segments.length,
+          separatorBuilder: (_, _) => const SizedBox(height: 16),
+          itemBuilder: (_, index) => SelectableText(
+            segments[index],
+            style: Theme.of(context).textTheme.bodyMedium
+                ?.copyWith(height: 1.6),
+          ),
+        );
+
+    if (PlatformUtils.isDesktopTarget) {
+      unawaited(
+        showDialog<void>(
+          context: context,
+          builder: (context) => AlertDialog(
+            title: Text(title),
+            content: SizedBox(
+              width: 480,
+              height: MediaQuery.sizeOf(context).height * 0.52,
+              child: contents(context),
+            ),
+          ),
+        ),
+      );
+      return;
+    }
+    unawaited(
+      showCustomBottomSheet<void>(
+        context: context,
+        title: title,
+        closeSemanticLabel: AppLocalizations.of(context)!.mcpPageClose,
+        builder: (context, scroll) => contents(context, scroll),
+      ),
+    );
+  }
+
   Widget _buildAssistantMessage() {
     final cs = Theme.of(context).colorScheme;
     final fg = computeChatSurfaceForegroundPalette(context);
@@ -3657,6 +3719,25 @@ class _ChatMessageWidgetState extends State<ChatMessageWidget> {
       reasoningSegments: effectiveReasoningSegments,
       sourceMap: mappedVisual.sourceMap,
     );
+    final showInlineThinking =
+        widget.showThinkingCards ?? showThinkingCardsSetting;
+    final hiddenReasoning =
+        !showInlineThinking &&
+            widget.onMore != null &&
+            !widget.message.isStreaming
+        ? [
+            for (final block in timelineProjection.blocks)
+              for (final step in block.steps)
+                if (step.reasoning case final reasoning?)
+                  if (reasoning.text.trim().isNotEmpty) reasoning.text,
+          ]
+        : const <String>[];
+    final VoidCallback? revealReasoning = hiddenReasoning.isEmpty
+        ? null
+        : () => _showMessageReasoning(
+            hiddenReasoning,
+            l10n.chatMessageWidgetDeepThinking,
+          );
     final inlineChatImages = context.select<SettingsProvider, bool>(
       (s) => s.inlineChatImages,
     );
@@ -3700,59 +3781,73 @@ class _ChatMessageWidgetState extends State<ChatMessageWidget> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             if (!widget.embeddedTranscript) ...[
-              Row(
-                children: [
-                  if (widget.useAssistantAvatar) ...[
-                    _buildAssistantAvatar(cs),
-                    const SizedBox(width: 8),
-                  ] else if (widget.showModelIcon) ...[
-                    widget.modelIcon ??
-                        Container(
-                          width: 32,
-                          height: 32,
-                          decoration: BoxDecoration(
-                            color: cs.secondary.withValues(alpha: 0.1),
-                            shape: BoxShape.circle,
-                          ),
-                          child: Icon(
-                            Lucide.Bot,
-                            size: 18,
-                            color: cs.secondary,
-                          ),
-                        ),
-                    const SizedBox(width: 8),
-                  ],
-                  Flexible(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        if (showModelName)
-                          Text(
-                            widget.useAssistantName
-                                ? (widget.assistantName?.trim().isNotEmpty ==
-                                          true
-                                      ? widget.assistantName!.trim()
-                                      : _assistantNameFallback())
-                                : modelDisplayName,
-                            overflow: TextOverflow.ellipsis,
-                            style: TextStyle(
-                              fontSize: 13,
-                              fontWeight: AppFontWeights.medium,
-                              color: cs.onSurface.withValues(alpha: 0.7),
+              GestureDetector(
+                onLongPress: revealReasoning,
+                behavior: HitTestBehavior.translucent,
+                child: Row(
+                  children: [
+                    if (widget.useAssistantAvatar) ...[
+                      _buildAssistantAvatar(cs),
+                      const SizedBox(width: 8),
+                    ] else if (widget.showModelIcon) ...[
+                      widget.modelIcon ??
+                          Container(
+                            width: 32,
+                            height: 32,
+                            decoration: BoxDecoration(
+                              color: cs.secondary.withValues(alpha: 0.1),
+                              shape: BoxShape.circle,
+                            ),
+                            child: Icon(
+                              Lucide.Bot,
+                              size: 18,
+                              color: cs.secondary,
                             ),
                           ),
-                        if (showModelTimestamp)
-                          Text(
-                            _dateFormat.format(widget.message.timestamp),
-                            style: TextStyle(
-                              fontSize: 11,
-                              color: cs.onSurface.withValues(alpha: 0.5),
+                      const SizedBox(width: 8),
+                    ],
+                    Flexible(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          if (showModelName)
+                            Text(
+                              widget.useAssistantName
+                                  ? (widget.assistantName?.trim().isNotEmpty ==
+                                            true
+                                        ? widget.assistantName!.trim()
+                                        : _assistantNameFallback())
+                                  : modelDisplayName,
+                              overflow: TextOverflow.ellipsis,
+                              style: TextStyle(
+                                fontSize: 13,
+                                fontWeight: AppFontWeights.medium,
+                                color: cs.onSurface.withValues(alpha: 0.7),
+                              ),
                             ),
-                          ),
-                      ],
+                          if (showModelTimestamp)
+                            Text(
+                              _dateFormat.format(widget.message.timestamp),
+                              style: TextStyle(
+                                fontSize: 11,
+                                color: cs.onSurface.withValues(alpha: 0.5),
+                              ),
+                            ),
+                        ],
+                      ),
                     ),
-                  ),
-                ],
+                    if (revealReasoning != null)
+                      IosIconButton(
+                        icon: Lucide.Sparkles,
+                        color: fg.muted,
+                        size: 15,
+                        minSize: 44,
+                        visualSize: 28,
+                        tooltip: l10n.chatMessageWidgetDeepThinking,
+                        onTap: revealReasoning,
+                      ),
+                  ],
+                ),
               ),
               const SizedBox(height: 8),
             ],
@@ -3771,8 +3866,7 @@ class _ChatMessageWidgetState extends State<ChatMessageWidget> {
               final find = ConversationFindHighlights.of(context);
               final target = find?.current;
               final showThinkingCards =
-                  target?.part == FindPart.reasoning ||
-                  (widget.showThinkingCards ?? showThinkingCardsSetting);
+                  target?.part == FindPart.reasoning || showInlineThinking;
               final showToolCards =
                   widget.showToolCards ?? showToolCardsSetting;
               ToolApprovalService? approval;
@@ -3891,9 +3985,8 @@ class _ChatMessageWidgetState extends State<ChatMessageWidget> {
                   storageId: ('body', showSummary),
                   itemCount: visibleBlocks.length,
                   revealIndex: () {
-                    final quote = QuoteInteractionScope.maybeOf(
-                      context,
-                    )?.navigationFor(widget.message.id);
+                    final quote = QuoteInteractionScope.maybeOf(context)
+                        ?.navigationFor(widget.message.id);
                     if (quote == null) {
                       if (target == null) return null;
                       if (target.part == FindPart.reasoning) {
@@ -9263,9 +9356,8 @@ class _ReasoningSectionState extends State<_ReasoningSection> {
     );
 
     // 抽公共样式，继承当前 DefaultTextStyle（从而继承正确的颜色）
-    final TextStyle baseStyle = DefaultTextStyle.of(
-      context,
-    ).style.copyWith(fontSize: 12.5, height: 1.32);
+    final TextStyle baseStyle = DefaultTextStyle.of(context).style
+        .copyWith(fontSize: 12.5, height: 1.32);
 
     const StrutStyle baseStrut = StrutStyle(
       forceStrutHeight: true,

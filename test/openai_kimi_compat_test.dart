@@ -6,6 +6,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'package:Kelivo/core/providers/settings_provider.dart';
 import 'package:Kelivo/core/services/api/chat_api_service.dart';
+
 import 'support/collect_generation.dart';
 import 'support/legacy_reasoning.dart';
 
@@ -269,6 +270,39 @@ void main() {
       });
     });
 
+    test(
+      'Serein K3 aliases use their reasoning and sampling request contract',
+      () async {
+        for (final modelId in ['k3', 'k3-256k', 'k3.1-pro']) {
+          final body = await _captureMoonshotBody(
+            modelId: modelId,
+            providerId: 'Serein',
+            thinkingBudget: 64000,
+            extraBody: const {
+              'temperature': 0.8,
+              'top_p': 0.9,
+              'n': 2,
+              'presence_penalty': 0.1,
+              'frequency_penalty': 0.2,
+            },
+            messages: const [
+              {'role': 'user', 'content': 'hello'},
+            ],
+          );
+          expect(body['reasoning_effort'], 'high', reason: modelId);
+          for (final key in [
+            'temperature',
+            'top_p',
+            'n',
+            'presence_penalty',
+            'frequency_penalty',
+          ]) {
+            expect(body.containsKey(key), isFalse, reason: '$modelId: $key');
+          }
+        }
+      },
+    );
+
     test('kimi-k3 filters remote images from every input path', () async {
       final dir = await Directory.systemTemp.createTemp(
         'kelivo_kimi_k3_images_',
@@ -358,9 +392,9 @@ void main() {
         });
 
         server.listen((request) async {
-          final body =
-              jsonDecode(await utf8.decoder.bind(request).join())
-                  as Map<String, dynamic>;
+          final body = jsonDecode(
+            await utf8.decoder.bind(request).join(),
+          ) as Map<String, dynamic>;
           if (!requestBodyCompleter.isCompleted) {
             requestBodyCompleter.complete(body);
           }
@@ -484,9 +518,9 @@ void main() {
         });
 
         server.listen((request) async {
-          final body =
-              jsonDecode(await utf8.decoder.bind(request).join())
-                  as Map<String, dynamic>;
+          final body = jsonDecode(
+            await utf8.decoder.bind(request).join(),
+          ) as Map<String, dynamic>;
           if (!requestBodyCompleter.isCompleted) {
             requestBodyCompleter.complete(body);
           }
@@ -562,9 +596,9 @@ void main() {
 
             server.listen((request) async {
               requestCount += 1;
-              final body =
-                  jsonDecode(await utf8.decoder.bind(request).join())
-                      as Map<String, dynamic>;
+              final body = jsonDecode(
+                await utf8.decoder.bind(request).join(),
+              ) as Map<String, dynamic>;
 
               request.response.statusCode = HttpStatus.ok;
               request.response.headers.contentType = stream
@@ -800,130 +834,127 @@ void main() {
       expect(toolCallIds.single, isNotEmpty);
     });
 
-    test(
-      'kimi-k2.6 tool continuation includes empty reasoning_content when missing from stream',
-      () async {
-        final secondRequestCompleter = Completer<Map<String, dynamic>>();
-        var requestCount = 0;
+    test('kimi-k2.6 tool continuation includes empty reasoning_content when missing from stream', () async {
+      final secondRequestCompleter = Completer<Map<String, dynamic>>();
+      var requestCount = 0;
 
-        final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
-        addTearDown(() async {
-          await server.close(force: true);
-        });
+      final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
+      addTearDown(() async {
+        await server.close(force: true);
+      });
 
-        server.listen((request) async {
-          requestCount += 1;
-          final body =
-              jsonDecode(await utf8.decoder.bind(request).join())
-                  as Map<String, dynamic>;
+      server.listen((request) async {
+        requestCount += 1;
+        final body = jsonDecode(
+          await utf8.decoder.bind(request).join(),
+        ) as Map<String, dynamic>;
 
-          request.response.statusCode = HttpStatus.ok;
-          request.response.headers.contentType = ContentType(
-            'text',
-            'event-stream',
-            charset: 'utf-8',
-          );
-
-          if (requestCount == 1) {
-            request.response.write(
-              'data: ${jsonEncode({
-                'id': 'cmpl-k26-tool',
-                'object': 'chat.completion.chunk',
-                'created': 0,
-                'model': 'kimi-k2.6',
-                'choices': [
-                  {
-                    'index': 0,
-                    'delta': {
-                      'role': 'assistant',
-                      'content': '我来帮您查看当前时间。',
-                      'tool_calls': [
-                        {
-                          'index': 0,
-                          'id': 'get_time_info:0',
-                          'type': 'function',
-                          'function': {'name': 'get_time_info', 'arguments': '{}'},
-                        },
-                      ],
-                    },
-                    'finish_reason': 'tool_calls',
-                  },
-                ],
-              })}\n\n',
-            );
-          } else {
-            if (!secondRequestCompleter.isCompleted) {
-              secondRequestCompleter.complete(body);
-            }
-            request.response.write(
-              'data: ${jsonEncode({
-                'id': 'cmpl-k26-final',
-                'object': 'chat.completion.chunk',
-                'created': 0,
-                'model': 'kimi-k2.6',
-                'choices': [
-                  {
-                    'index': 0,
-                    'delta': {'role': 'assistant', 'content': '现在是 15:43'},
-                    'finish_reason': 'stop',
-                  },
-                ],
-              })}\n\n',
-            );
-          }
-
-          request.response.write('data: [DONE]\n\n');
-          await request.response.close();
-        });
-
-        final baseUrl = 'http://${server.address.address}:${server.port}/v1';
-        final chunks = await ChatApiService.sendMessageStream(
-          config: _moonshotConfig(baseUrl),
-          modelId: 'kimi-k2.6',
-          reasoning: legacyBudget(16000),
-          messages: const [
-            {'role': 'user', 'content': '现在几点了'},
-          ],
-          tools: const [
-            {
-              'type': 'function',
-              'function': {
-                'name': 'get_time_info',
-                'description': 'Get the current local date and time info',
-                'parameters': {
-                  'type': 'object',
-                  'properties': <String, dynamic>{},
-                },
-              },
-            },
-          ],
-          onToolCall: (name, args, {toolCallId}) async {
-            return '{"time":"15:43:49"}';
-          },
-        ).toList();
-
-        final secondBody = await secondRequestCompleter.future;
-        final messages = (secondBody['messages'] as List)
-            .cast<Map>()
-            .map((e) => e.cast<String, dynamic>())
-            .toList();
-        final assistantToolMessage = messages.firstWhere(
-          (m) => m['role'] == 'assistant' && m['tool_calls'] is List,
+        request.response.statusCode = HttpStatus.ok;
+        request.response.headers.contentType = ContentType(
+          'text',
+          'event-stream',
+          charset: 'utf-8',
         );
 
-        expect(chunks.isGenerationDone, isTrue);
-        expect(secondBody.containsKey('reasoning_effort'), isFalse);
-        expect(secondBody['thinking'], {'type': 'enabled'});
-        expect(assistantToolMessage['content'], '我来帮您查看当前时间。');
-        expect(assistantToolMessage['reasoning_content'], '');
-        expect(assistantToolMessage['tool_calls'], [
+        if (requestCount == 1) {
+          request.response.write(
+            'data: ${jsonEncode({
+              'id': 'cmpl-k26-tool',
+              'object': 'chat.completion.chunk',
+              'created': 0,
+              'model': 'kimi-k2.6',
+              'choices': [
+                {
+                  'index': 0,
+                  'delta': {
+                    'role': 'assistant',
+                    'content': '我来帮您查看当前时间。',
+                    'tool_calls': [
+                      {
+                        'index': 0,
+                        'id': 'get_time_info:0',
+                        'type': 'function',
+                        'function': {'name': 'get_time_info', 'arguments': '{}'},
+                      },
+                    ],
+                  },
+                  'finish_reason': 'tool_calls',
+                },
+              ],
+            })}\n\n',
+          );
+        } else {
+          if (!secondRequestCompleter.isCompleted) {
+            secondRequestCompleter.complete(body);
+          }
+          request.response.write(
+            'data: ${jsonEncode({
+              'id': 'cmpl-k26-final',
+              'object': 'chat.completion.chunk',
+              'created': 0,
+              'model': 'kimi-k2.6',
+              'choices': [
+                {
+                  'index': 0,
+                  'delta': {'role': 'assistant', 'content': '现在是 15:43'},
+                  'finish_reason': 'stop',
+                },
+              ],
+            })}\n\n',
+          );
+        }
+
+        request.response.write('data: [DONE]\n\n');
+        await request.response.close();
+      });
+
+      final baseUrl = 'http://${server.address.address}:${server.port}/v1';
+      final chunks = await ChatApiService.sendMessageStream(
+        config: _moonshotConfig(baseUrl),
+        modelId: 'kimi-k2.6',
+        reasoning: legacyBudget(16000),
+        messages: const [
+          {'role': 'user', 'content': '现在几点了'},
+        ],
+        tools: const [
           {
-            'id': 'get_time_info:0',
             'type': 'function',
-            'function': {'name': 'get_time_info', 'arguments': '{}'},
+            'function': {
+              'name': 'get_time_info',
+              'description': 'Get the current local date and time info',
+              'parameters': {
+                'type': 'object',
+                'properties': <String, dynamic>{},
+              },
+            },
           },
-        ]);
-      },
-    );
+        ],
+        onToolCall: (name, args, {toolCallId}) async {
+          return '{"time":"15:43:49"}';
+        },
+      ).toList();
+
+      final secondBody = await secondRequestCompleter.future;
+      final messages = (secondBody['messages'] as List)
+          .cast<Map>()
+          .map((e) => e.cast<String, dynamic>())
+          .toList();
+      final assistantToolMessage = messages.firstWhere(
+        (m) => m['role'] == 'assistant' && m['tool_calls'] is List,
+      );
+
+      expect(chunks.isGenerationDone, isTrue);
+      expect(secondBody.containsKey('reasoning_effort'), isFalse);
+      expect(secondBody['thinking'], {'type': 'enabled'});
+      expect(assistantToolMessage['content'], '我来帮您查看当前时间。');
+      expect(assistantToolMessage['reasoning_content'], '');
+      expect(assistantToolMessage['tool_calls'], [
+        {
+          'id': 'get_time_info:0',
+          'type': 'function',
+          'function': {'name': 'get_time_info', 'arguments': '{}'},
+        },
+      ]);
+    });
   });
 }

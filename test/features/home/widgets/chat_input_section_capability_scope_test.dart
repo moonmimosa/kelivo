@@ -89,6 +89,7 @@ void main() {
           Provider<BusinessPreferences>.value(value: preferences),
           ChangeNotifierProvider.value(value: settings),
           ChangeNotifierProvider.value(value: assistants),
+          ChangeNotifierProvider(create: (_) => ChatService()),
           ChangeNotifierProvider(create: (_) => AsrProvider()),
           ChangeNotifierProvider(
             create: (_) => WorldBookProvider(preferences: preferences),
@@ -424,7 +425,7 @@ void main() {
     expect(bar().reasoningActive, isFalse);
   });
 
-  testWidgets('the assistant\'s own model still disables what it cannot do', (
+  testWidgets('an unsupported model does not erase the assistant MCP binding', (
     tester,
   ) async {
     final assistants = await loadAssistantWithMcp(tester);
@@ -435,7 +436,7 @@ void main() {
       isConversationOverride: false,
     );
 
-    expect(assistants.currentAssistant?.mcpServerIds, isEmpty);
+    expect(assistants.currentAssistant?.mcpServerIds, ['server-1']);
   });
 
   testWidgets(

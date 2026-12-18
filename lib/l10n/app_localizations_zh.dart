@@ -1,5 +1,6 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
+
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -19790,6 +19791,185 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get subagentSend => '发送要求';
+
+  @override
+  String get statsPageRangePreviousMonth => '上个月';
+
+  @override
+  String get statsPageRangePreviousQuarter => '上个季度';
+
+  @override
+  String get statsPageSummaryTitle => '总览';
+
+  @override
+  String get statsPageTotalConversations => '总对话数';
+
+  @override
+  String get statsPageTotalMessages => '总消息数';
+
+  @override
+  String get statsPageInputTokens => '输入 Tokens';
+
+  @override
+  String get statsPageOutputTokens => '输出 Tokens';
+
+  @override
+  String get statsPageCachedTokens => '缓存 Tokens';
+
+  @override
+  String get statsPageLaunchCount => '应用启动次数';
+
+  @override
+  String statsPageCost(String currency) {
+    return '费用 ($currency)';
+  }
+
+  @override
+  String statsPageModelsWithoutPricing(int count) {
+    return '$count 个模型无定价';
+  }
+
+  @override
+  String get statsPageUsageTrendTitle => '用量趋势';
+
+  @override
+  String get statsPageShowAllTooltip => '查看全部';
+
+  @override
+  String get sideDrawerSearchHint => '搜索当前助手';
+
+  @override
+  String get sideDrawerTopicSearchModeLabel => '话题模式';
+
+  @override
+  String get sideDrawerGlobalSearchModeLabel => '全局模式';
+
+  @override
+  String get sideDrawerSearchModeSwipeToTopicHint => '左/右滑搜索栏切换到话题搜索';
+
+  @override
+  String get sideDrawerSearchModeSwipeToGlobalHint => '左/右滑搜索栏切换到全局搜索';
+
+  @override
+  String get sideDrawerGlobalSearchHint => '搜索全部会话';
+
+  @override
+  String get sideDrawerGlobalSearchEmptyHint => '在标题和消息中全局搜索';
+
+  @override
+  String get sideDrawerGlobalSearchNoResults => '没有匹配的会话';
+
+  @override
+  String sideDrawerGlobalSearchResultCount(int count) {
+    return '共 $count 条结果';
+  }
+
+  @override
+  String sideDrawerUpdateTitle(String version) {
+    return '发现新版本：$version';
+  }
+
+  @override
+  String sideDrawerUpdateTitleWithBuild(String version, int build) {
+    return '发现新版本：$version ($build)';
+  }
+
+  @override
+  String get sideDrawerLinkCopied => '已复制下载链接';
+
+  @override
+  String get displaySettingsPageShowUpdatesTitle => '显示更新';
+
+  @override
+  String tokenDetailPromptTokens(int count) {
+    return '$count tokens';
+  }
+
+  @override
+  String tokenDetailPromptTokensWithCache(int count, int cached) {
+    return '$count tokens ($cached cached)';
+  }
+
+  @override
+  String tokenDetailCompletionTokens(int count) {
+    return '$count tokens';
+  }
+
+  @override
+  String tokenDetailFirstResponse(String value) {
+    return '${value}s（首响应）';
+  }
+
+  @override
+  String tokenDetailFirstOutput(String value) {
+    return '${value}s（首输出）';
+  }
+
+  @override
+  String tokenDetailReasoningTokens(int count) {
+    return '$count tokens';
+  }
+
+  @override
+  String tokenDetailCacheWriteTokens(int count) {
+    return '$count 缓存写入 tokens';
+  }
+
+  @override
+  String tokenDetailCost(String amount) {
+    return '$amount';
+  }
+
+  @override
+  String get localSnapshotCopyContentsUnknown => '内容需恢复后才能确认';
+
+  @override
+  String get sidebarHideSingleAssistantHint => '默认照常显示，和现在一样';
+
+  @override
+  String get periodReminderTitle => '经期提醒';
+
+  @override
+  String get periodReminderReadHealth => '读取苹果健康';
+
+  @override
+  String get periodReminderNoEstimate => '暂时算不出可靠的日期，可以自己选择。';
+
+  @override
+  String periodReminderEstimate(String date) {
+    return '预计下次开始于 $date';
+  }
+
+  @override
+  String periodReminderRecorded(String dates) {
+    return '最近记录的开始日期 $dates';
+  }
+
+  @override
+  String get periodReminderDefaultNote => '经期可能快到了，提醒我提前准备一下。';
+
+  @override
+  String get periodReminderNote => '提醒备注';
+
+  @override
+  String get periodReminderNoteRequired => '请填写一句提醒备注。';
+
+  @override
+  String get periodReminderSharing => '保存会把时间和备注交给年轮。到点后，备注会发给唤醒模型，小狗根据它写提醒。';
+
+  @override
+  String periodReminderScheduled(String date, String time) {
+    return '已安排在 $date $time';
+  }
+
+  @override
+  String get periodReminderRemove => '取消提醒';
+
+  @override
+  String get periodReminderRequestFailed => '提醒操作失败，请检查年轮连接后重试。';
+
+  @override
+  String get periodReminderHealthFailed => '读取苹果健康失败，可以检查授权或自己选日期。';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hans`).
@@ -39578,6 +39758,185 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get subagentSend => '发送要求';
+
+  @override
+  String get statsPageRangePreviousMonth => '上个月';
+
+  @override
+  String get statsPageRangePreviousQuarter => '上个季度';
+
+  @override
+  String get statsPageSummaryTitle => '总览';
+
+  @override
+  String get statsPageTotalConversations => '总对话数';
+
+  @override
+  String get statsPageTotalMessages => '总消息数';
+
+  @override
+  String get statsPageInputTokens => '输入 Tokens';
+
+  @override
+  String get statsPageOutputTokens => '输出 Tokens';
+
+  @override
+  String get statsPageCachedTokens => '缓存 Tokens';
+
+  @override
+  String get statsPageLaunchCount => '应用启动次数';
+
+  @override
+  String statsPageCost(String currency) {
+    return '费用 ($currency)';
+  }
+
+  @override
+  String statsPageModelsWithoutPricing(int count) {
+    return '$count 个模型无定价';
+  }
+
+  @override
+  String get statsPageUsageTrendTitle => '用量趋势';
+
+  @override
+  String get statsPageShowAllTooltip => '查看全部';
+
+  @override
+  String get sideDrawerSearchHint => '搜索当前助手';
+
+  @override
+  String get sideDrawerTopicSearchModeLabel => '话题模式';
+
+  @override
+  String get sideDrawerGlobalSearchModeLabel => '全局模式';
+
+  @override
+  String get sideDrawerSearchModeSwipeToTopicHint => '左/右滑搜索栏切换到话题搜索';
+
+  @override
+  String get sideDrawerSearchModeSwipeToGlobalHint => '左/右滑搜索栏切换到全局搜索';
+
+  @override
+  String get sideDrawerGlobalSearchHint => '搜索全部会话';
+
+  @override
+  String get sideDrawerGlobalSearchEmptyHint => '在标题和消息中全局搜索';
+
+  @override
+  String get sideDrawerGlobalSearchNoResults => '没有匹配的会话';
+
+  @override
+  String sideDrawerGlobalSearchResultCount(int count) {
+    return '共 $count 条结果';
+  }
+
+  @override
+  String sideDrawerUpdateTitle(String version) {
+    return '发现新版本：$version';
+  }
+
+  @override
+  String sideDrawerUpdateTitleWithBuild(String version, int build) {
+    return '发现新版本：$version ($build)';
+  }
+
+  @override
+  String get sideDrawerLinkCopied => '已复制下载链接';
+
+  @override
+  String get displaySettingsPageShowUpdatesTitle => '显示更新';
+
+  @override
+  String tokenDetailPromptTokens(int count) {
+    return '$count tokens';
+  }
+
+  @override
+  String tokenDetailPromptTokensWithCache(int count, int cached) {
+    return '$count tokens ($cached cached)';
+  }
+
+  @override
+  String tokenDetailCompletionTokens(int count) {
+    return '$count tokens';
+  }
+
+  @override
+  String tokenDetailFirstResponse(String value) {
+    return '${value}s（首响应）';
+  }
+
+  @override
+  String tokenDetailFirstOutput(String value) {
+    return '${value}s（首输出）';
+  }
+
+  @override
+  String tokenDetailReasoningTokens(int count) {
+    return '$count tokens';
+  }
+
+  @override
+  String tokenDetailCacheWriteTokens(int count) {
+    return '$count 缓存写入 tokens';
+  }
+
+  @override
+  String tokenDetailCost(String amount) {
+    return '$amount';
+  }
+
+  @override
+  String get localSnapshotCopyContentsUnknown => '内容需恢复后才能确认';
+
+  @override
+  String get sidebarHideSingleAssistantHint => '默认照常显示，和现在一样';
+
+  @override
+  String get periodReminderTitle => '经期提醒';
+
+  @override
+  String get periodReminderReadHealth => '读取苹果健康';
+
+  @override
+  String get periodReminderNoEstimate => '暂时算不出可靠的日期，可以自己选择。';
+
+  @override
+  String periodReminderEstimate(String date) {
+    return '预计下次开始于 $date';
+  }
+
+  @override
+  String periodReminderRecorded(String dates) {
+    return '最近记录的开始日期 $dates';
+  }
+
+  @override
+  String get periodReminderDefaultNote => '经期可能快到了，提醒我提前准备一下。';
+
+  @override
+  String get periodReminderNote => '提醒备注';
+
+  @override
+  String get periodReminderNoteRequired => '请填写一句提醒备注。';
+
+  @override
+  String get periodReminderSharing => '保存会把时间和备注交给年轮。到点后，备注会发给唤醒模型，小狗根据它写提醒。';
+
+  @override
+  String periodReminderScheduled(String date, String time) {
+    return '已安排在 $date $time';
+  }
+
+  @override
+  String get periodReminderRemove => '取消提醒';
+
+  @override
+  String get periodReminderRequestFailed => '提醒操作失败，请检查年轮连接后重试。';
+
+  @override
+  String get periodReminderHealthFailed => '读取苹果健康失败，可以检查授权或自己选日期。';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hant`).
@@ -59492,4 +59851,183 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get subagentSend => '傳送指示';
+
+  @override
+  String get statsPageRangePreviousMonth => '上個月';
+
+  @override
+  String get statsPageRangePreviousQuarter => '上個季度';
+
+  @override
+  String get statsPageSummaryTitle => '總覽';
+
+  @override
+  String get statsPageTotalConversations => '總對話數';
+
+  @override
+  String get statsPageTotalMessages => '總消息數';
+
+  @override
+  String get statsPageInputTokens => '輸入 Tokens';
+
+  @override
+  String get statsPageOutputTokens => '輸出 Tokens';
+
+  @override
+  String get statsPageCachedTokens => '快取 Tokens';
+
+  @override
+  String get statsPageLaunchCount => '應用啟動次數';
+
+  @override
+  String statsPageCost(String currency) {
+    return '費用 ($currency)';
+  }
+
+  @override
+  String statsPageModelsWithoutPricing(int count) {
+    return '$count 個模型無定價';
+  }
+
+  @override
+  String get statsPageUsageTrendTitle => '用量趨勢';
+
+  @override
+  String get statsPageShowAllTooltip => '查看全部';
+
+  @override
+  String get sideDrawerSearchHint => '搜尋當前助理';
+
+  @override
+  String get sideDrawerTopicSearchModeLabel => '話題模式';
+
+  @override
+  String get sideDrawerGlobalSearchModeLabel => '全域模式';
+
+  @override
+  String get sideDrawerSearchModeSwipeToTopicHint => '左/右滑搜尋欄切換到話題搜尋';
+
+  @override
+  String get sideDrawerSearchModeSwipeToGlobalHint => '左/右滑搜尋欄切換到全域搜尋';
+
+  @override
+  String get sideDrawerGlobalSearchHint => '搜尋全部會話';
+
+  @override
+  String get sideDrawerGlobalSearchEmptyHint => '在標題與訊息中全域搜尋';
+
+  @override
+  String get sideDrawerGlobalSearchNoResults => '沒有匹配的會話';
+
+  @override
+  String sideDrawerGlobalSearchResultCount(int count) {
+    return '共 $count 筆結果';
+  }
+
+  @override
+  String sideDrawerUpdateTitle(String version) {
+    return '發現新版本：$version';
+  }
+
+  @override
+  String sideDrawerUpdateTitleWithBuild(String version, int build) {
+    return '發現新版本：$version ($build)';
+  }
+
+  @override
+  String get sideDrawerLinkCopied => '已複製下載連結';
+
+  @override
+  String get displaySettingsPageShowUpdatesTitle => '顯示更新';
+
+  @override
+  String tokenDetailPromptTokens(int count) {
+    return '$count tokens';
+  }
+
+  @override
+  String tokenDetailPromptTokensWithCache(int count, int cached) {
+    return '$count tokens ($cached cached)';
+  }
+
+  @override
+  String tokenDetailCompletionTokens(int count) {
+    return '$count tokens';
+  }
+
+  @override
+  String tokenDetailFirstResponse(String value) {
+    return '${value}s（首次回應）';
+  }
+
+  @override
+  String tokenDetailFirstOutput(String value) {
+    return '${value}s（首次輸出）';
+  }
+
+  @override
+  String tokenDetailReasoningTokens(int count) {
+    return '$count tokens';
+  }
+
+  @override
+  String tokenDetailCacheWriteTokens(int count) {
+    return '$count 快取寫入 tokens';
+  }
+
+  @override
+  String tokenDetailCost(String amount) {
+    return '$amount';
+  }
+
+  @override
+  String get localSnapshotCopyContentsUnknown => '內容需還原後才能確認';
+
+  @override
+  String get sidebarHideSingleAssistantHint => '預設會照常顯示';
+
+  @override
+  String get periodReminderTitle => '經期提醒';
+
+  @override
+  String get periodReminderReadHealth => '讀取 Apple 健康';
+
+  @override
+  String get periodReminderNoEstimate => '暫時無法可靠推估，可以自行選擇日期。';
+
+  @override
+  String periodReminderEstimate(String date) {
+    return '預計下次開始於 $date';
+  }
+
+  @override
+  String periodReminderRecorded(String dates) {
+    return '最近記錄的開始日期 $dates';
+  }
+
+  @override
+  String get periodReminderDefaultNote => '月經可能快來了，提醒我提前準備一下。';
+
+  @override
+  String get periodReminderNote => '提醒備註';
+
+  @override
+  String get periodReminderNoteRequired => '請填寫一句提醒備註。';
+
+  @override
+  String get periodReminderSharing => '儲存會將時間和備註傳給年輪。到點後，備註會傳給喚醒模型，助理會據此撰寫提醒。';
+
+  @override
+  String periodReminderScheduled(String date, String time) {
+    return '已安排在 $date $time';
+  }
+
+  @override
+  String get periodReminderRemove => '取消提醒';
+
+  @override
+  String get periodReminderRequestFailed => '提醒操作失敗，請檢查年輪連線後重試。';
+
+  @override
+  String get periodReminderHealthFailed => '無法讀取 Apple 健康，可以檢查授權或自行選擇日期。';
 }

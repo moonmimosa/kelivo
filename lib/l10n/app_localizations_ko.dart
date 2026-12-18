@@ -1,5 +1,6 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
+
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -20429,4 +20430,191 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get subagentSend => '지시 보내기';
+
+  @override
+  String get statsPageRangePreviousMonth => '지난달';
+
+  @override
+  String get statsPageRangePreviousQuarter => '지난 분기';
+
+  @override
+  String get statsPageSummaryTitle => '개요';
+
+  @override
+  String get statsPageTotalConversations => '총 대화 수';
+
+  @override
+  String get statsPageTotalMessages => '총 메시지 수';
+
+  @override
+  String get statsPageInputTokens => '입력 토큰';
+
+  @override
+  String get statsPageOutputTokens => '출력 토큰';
+
+  @override
+  String get statsPageCachedTokens => '캐시된 토큰';
+
+  @override
+  String get statsPageLaunchCount => '앱 실행 횟수';
+
+  @override
+  String statsPageCost(String currency) {
+    return '비용 ($currency)';
+  }
+
+  @override
+  String statsPageModelsWithoutPricing(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count개 모델 가격 정보 없음',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get statsPageUsageTrendTitle => '사용량 추이';
+
+  @override
+  String get statsPageShowAllTooltip => '전체 보기';
+
+  @override
+  String get sideDrawerSearchHint => '현재 어시스턴트 검색';
+
+  @override
+  String get sideDrawerTopicSearchModeLabel => '토픽 모드';
+
+  @override
+  String get sideDrawerGlobalSearchModeLabel => '전체 모드';
+
+  @override
+  String get sideDrawerSearchModeSwipeToTopicHint => '검색창을 스와이프하여 토픽 검색';
+
+  @override
+  String get sideDrawerSearchModeSwipeToGlobalHint => '검색창을 스와이프하여 전체 검색';
+
+  @override
+  String get sideDrawerGlobalSearchHint => '모든 세션 검색';
+
+  @override
+  String get sideDrawerGlobalSearchEmptyHint => '제목과 메시지에서 전체 검색';
+
+  @override
+  String get sideDrawerGlobalSearchNoResults => '일치하는 세션 없음';
+
+  @override
+  String sideDrawerGlobalSearchResultCount(int count) {
+    return '결과 $count개';
+  }
+
+  @override
+  String sideDrawerUpdateTitle(String version) {
+    return '새 버전: $version';
+  }
+
+  @override
+  String sideDrawerUpdateTitleWithBuild(String version, int build) {
+    return '새 버전: $version ($build)';
+  }
+
+  @override
+  String get sideDrawerLinkCopied => '링크가 복사되었습니다';
+
+  @override
+  String get displaySettingsPageShowUpdatesTitle => '업데이트 표시';
+
+  @override
+  String tokenDetailPromptTokens(int count) {
+    return '$count 토큰';
+  }
+
+  @override
+  String tokenDetailPromptTokensWithCache(int count, int cached) {
+    return '$count 토큰 ($cached 캐시됨)';
+  }
+
+  @override
+  String tokenDetailCompletionTokens(int count) {
+    return '$count 토큰';
+  }
+
+  @override
+  String tokenDetailFirstResponse(String value) {
+    return '$value초 (첫 응답)';
+  }
+
+  @override
+  String tokenDetailFirstOutput(String value) {
+    return '$value초 (첫 출력)';
+  }
+
+  @override
+  String tokenDetailReasoningTokens(int count) {
+    return '$count 토큰';
+  }
+
+  @override
+  String tokenDetailCacheWriteTokens(int count) {
+    return '$count 캐시 쓰기 토큰';
+  }
+
+  @override
+  String tokenDetailCost(String amount) {
+    return '$amount';
+  }
+
+  @override
+  String get localSnapshotCopyContentsUnknown => '내용은 복원 후에 확인할 수 있습니다';
+
+  @override
+  String get sidebarHideSingleAssistantHint => '어시스턴트 행은 기본적으로 표시됩니다';
+
+  @override
+  String get periodReminderTitle => '생리 알림';
+
+  @override
+  String get periodReminderReadHealth => 'Apple 건강에서 읽기';
+
+  @override
+  String get periodReminderNoEstimate => '아직 날짜를 추정하기 어려워요. 직접 날짜를 선택할 수 있어요.';
+
+  @override
+  String periodReminderEstimate(String date) {
+    return '다음 시작 예상일 $date';
+  }
+
+  @override
+  String periodReminderRecorded(String dates) {
+    return '최근 기록한 시작일 $dates';
+  }
+
+  @override
+  String get periodReminderDefaultNote => '생리가 곧 시작될 수 있으니 미리 준비하라고 알려 줘.';
+
+  @override
+  String get periodReminderNote => '알림 메모';
+
+  @override
+  String get periodReminderNoteRequired => '짧은 알림 메모를 입력해 주세요.';
+
+  @override
+  String get periodReminderSharing =>
+      '저장하면 시간과 메모가 Nianlun에 전송돼요. 시간이 되면 메모가 어시스턴트의 깨우기 모델에 전달돼요.';
+
+  @override
+  String periodReminderScheduled(String date, String time) {
+    return '$date $time에 예약됨';
+  }
+
+  @override
+  String get periodReminderRemove => '알림 취소';
+
+  @override
+  String get periodReminderRequestFailed =>
+      '알림을 업데이트할 수 없어요. Nianlun 연결을 확인하고 다시 시도해 주세요.';
+
+  @override
+  String get periodReminderHealthFailed =>
+      'Apple 건강에서 읽을 수 없어요. 접근 권한을 확인하거나 날짜를 직접 선택하세요.';
 }

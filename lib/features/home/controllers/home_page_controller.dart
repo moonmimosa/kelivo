@@ -5,26 +5,35 @@ import '../../chat/widgets/context_compression_status.dart';
 import '../../../core/models/compression_config.dart';
 import '../../chat/controllers/quote_editing_controller.dart';
 import '../../side_panel/desktop_side_panel_controller.dart';
+
 import 'package:Kelivo/features/intelligent_ui/host/ui_search_navigation.dart';
+
 import '../../intelligent_ui/host/ui_copy_actions.dart';
 import '../../intelligent_ui/host/ui_draft_staging.dart';
 import '../../intelligent_ui/host/ui_draft_request.dart';
 import '../../intelligent_ui/widgets/genui_draft_dialog.dart';
 import '../../intelligent_ui/host/ui_context_submission.dart';
+
 import 'package:Kelivo/shared/text_input/message_editing_controller.dart';
+
 import '../../../core/database/composer_draft_store.dart';
 import '../../../core/models/composer_draft.dart';
 import '../../../core/services/app_exit_flush.dart';
 import '../../scheduled_tasks/scheduled_task_preparation_binding.dart';
 import '../../../core/services/scheduled_tasks_service.dart';
 import '../../scheduled_tasks/scheduled_task_runner.dart';
+import 'nianlun_binding.dart';
+
 import 'dart:async';
+
 import '../../../desktop/chat_history_dialog.dart';
+
 import 'package:flutter/foundation.dart' show listEquals, defaultTargetPlatform;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 import 'package:image_picker/image_picker.dart';
+
 import '../../../core/models/chat_input_data.dart';
 import '../../../core/models/chat_message.dart';
 import '../../../core/models/message_part.dart';
@@ -100,11 +109,10 @@ class UserMessageEditState {
   final String previewText;
 }
 
-typedef RevealMessageMatch =
-    Future<bool> Function(
-      bool Function() isCurrent, {
-      required bool waitForMount,
-    });
+typedef RevealMessageMatch = Future<bool> Function(
+  bool Function() isCurrent, {
+  required bool waitForMount,
+});
 
 /// Controller that manages all state and service wiring for HomePage.
 ///
@@ -190,6 +198,7 @@ class HomePageController extends ChangeNotifier {
   late scroll_ctrl.ChatScrollController _scrollCtrl;
 
   McpProvider? _mcpProvider;
+  NianlunBinding? _nianlun;
   StreamSubscription<ChatAction>? _chatActionSub;
   StreamSubscription<String>? _notificationTapSub;
 
@@ -1049,6 +1058,7 @@ class HomePageController extends ChangeNotifier {
       _resetMessageJump();
       _restoreMessageUiState();
       _scrollCtrl.positionAtBottomOnOpen();
+      _nianlun?.onConversationSwitched();
     };
     _viewModel.onConversationIdle = () {
       if (!_homeAppVisible) _releaseInactiveMessageCaches();
@@ -1658,6 +1668,15 @@ class HomePageController extends ChangeNotifier {
           );
       await ScheduledTasksService.instance.attach(executor);
     }
+    if (!_context.mounted || _composerDisposed) return;
+    _nianlun?.dispose();
+    _nianlun = NianlunBinding(
+      context: _context,
+      chat: _chatService,
+      chatController: _chatController,
+      messageBuilderService: _messageBuilderService,
+      viewModel: _viewModel,
+    )..start();
   }
 
   /// Queues an idle-time warm-up of the most recent conversations after the
@@ -2469,6 +2488,7 @@ class HomePageController extends ChangeNotifier {
         preserveRequest: preserveRequest,
       );
     }
+    await _nianlun?.syncConversation(message.conversationId);
   }
 
   /// Clears the removal-animation state for [gid] and settles the scroll
@@ -2605,6 +2625,7 @@ class HomePageController extends ChangeNotifier {
       _selectableProjectionIds = null;
       if (keepAtBottom) _scrollCtrl.positionAtBottomOnNextLayout();
       notifyListeners();
+      await _nianlun?.syncConversation(conversationId);
       return;
     }
     if (_context.mounted && currentConversation?.id == conversationId) {
@@ -2685,6 +2706,7 @@ class HomePageController extends ChangeNotifier {
     final gid = (newMsg.groupId ?? newMsg.id);
     versionSelections[gid] = newMsg.version;
     notifyListeners();
+    await _nianlun?.syncConversation(message.conversationId);
 
     if (!result.shouldSend) return;
     if (message.role == 'assistant') {
@@ -3063,6 +3085,7 @@ class HomePageController extends ChangeNotifier {
 
   Future<void> _handleAssistantMessageFinished(ChatMessage message) async {
     if (!_context.mounted || message.role != 'assistant') return;
+    unawaited(_nianlun?.onAssistantMessageFinished(message) ?? Future.value());
     final settings = _context.read<SettingsProvider>();
     if (settings.ttsAutoPlayAssistantReplies) {
       await _speakAssistantMessage(message, autoPlay: true);
@@ -3447,6 +3470,7 @@ class HomePageController extends ChangeNotifier {
       }
     }
     notifyListeners();
+    await _nianlun?.syncConversation(conversationId);
   }
 
   List<ChatMessage> collapseVersions(List<ChatMessage> items) {
@@ -4440,6 +4464,7 @@ class HomePageController extends ChangeNotifier {
     if (state == AppLifecycleState.resumed) {
       if (_startupWarmupDeferred) _scheduleStartupWarmup();
       ScreenWakelock.reassert();
+      _nianlun?.onAppResumed();
     }
   }
 
@@ -4642,6 +4667,8 @@ class HomePageController extends ChangeNotifier {
     if (background.visibleConversation == _visibleBackgroundConversation) {
       background.visibleConversation = null;
     }
+    _nianlun?.dispose();
+    _nianlun = null;
     _viewModel.resetFileProcessingIndicator();
     _viewModel.onBackgroundTaskError = null;
     _ocrService.onError = null;

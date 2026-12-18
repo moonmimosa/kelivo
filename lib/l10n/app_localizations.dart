@@ -36352,6 +36352,300 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Send instructions'**
   String get subagentSend;
+
+  /// Date-range preset option in statistics covering the previous calendar month.
+  ///
+  /// In en, this message translates to:
+  /// **'Last Month'**
+  String get statsPageRangePreviousMonth;
+
+  /// Date-range preset option in statistics covering the previous calendar quarter.
+  ///
+  /// In en, this message translates to:
+  /// **'Last Quarter'**
+  String get statsPageRangePreviousQuarter;
+
+  /// Section card title for the overview metric grid in the statistics page.
+  ///
+  /// In en, this message translates to:
+  /// **'Overview'**
+  String get statsPageSummaryTitle;
+
+  /// Metric label in the statistics overview showing the total number of conversations.
+  ///
+  /// In en, this message translates to:
+  /// **'Total Conversations'**
+  String get statsPageTotalConversations;
+
+  /// Metric label in the statistics overview showing the total number of messages.
+  ///
+  /// In en, this message translates to:
+  /// **'Total Messages'**
+  String get statsPageTotalMessages;
+
+  /// Metric label in the statistics overview showing total input tokens consumed.
+  ///
+  /// In en, this message translates to:
+  /// **'Input Tokens'**
+  String get statsPageInputTokens;
+
+  /// Metric label in the statistics overview showing total output tokens generated.
+  ///
+  /// In en, this message translates to:
+  /// **'Output Tokens'**
+  String get statsPageOutputTokens;
+
+  /// Metric label in the statistics overview showing total cached tokens.
+  ///
+  /// In en, this message translates to:
+  /// **'Cached Tokens'**
+  String get statsPageCachedTokens;
+
+  /// Metric label in the statistics overview showing how many times the app was launched.
+  ///
+  /// In en, this message translates to:
+  /// **'App Launches'**
+  String get statsPageLaunchCount;
+
+  /// Metric label in the statistics overview showing total cost; {currency} is the currency code inserted into the label.
+  ///
+  /// In en, this message translates to:
+  /// **'Cost ({currency})'**
+  String statsPageCost(String currency);
+
+  /// Warning text under the cost metric noting how many models lack pricing data; {count} is the model count with plural forms.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{{count} model without pricing} other{{count} models without pricing}}'**
+  String statsPageModelsWithoutPricing(int count);
+
+  /// Section card title for the usage trend chart in the statistics page.
+  ///
+  /// In en, this message translates to:
+  /// **'Usage Trend'**
+  String get statsPageUsageTrendTitle;
+
+  /// Tooltip on the expand icon in a stats rank section, meaning view the full list.
+  ///
+  /// In en, this message translates to:
+  /// **'Show all'**
+  String get statsPageShowAllTooltip;
+
+  /// Placeholder text in the sidebar search field when searching within the current assistant.
+  ///
+  /// In en, this message translates to:
+  /// **'Search current assistant'**
+  String get sideDrawerSearchHint;
+
+  /// Label naming the 'topic mode' of the side drawer search, indicating search is limited to the current topic.
+  ///
+  /// In en, this message translates to:
+  /// **'Topic mode'**
+  String get sideDrawerTopicSearchModeLabel;
+
+  /// Label naming the 'global mode' of the side drawer search, indicating search spans all sessions.
+  ///
+  /// In en, this message translates to:
+  /// **'Global mode'**
+  String get sideDrawerGlobalSearchModeLabel;
+
+  /// Hint shown when in global search mode telling the user to swipe the search bar to switch to topic search.
+  ///
+  /// In en, this message translates to:
+  /// **'Swipe the search bar for topic search'**
+  String get sideDrawerSearchModeSwipeToTopicHint;
+
+  /// Hint shown when in topic search mode telling the user to swipe the search bar to switch to global search.
+  ///
+  /// In en, this message translates to:
+  /// **'Swipe the search bar for global search'**
+  String get sideDrawerSearchModeSwipeToGlobalHint;
+
+  /// Search field placeholder used when the side drawer is in global search mode, prompting a search across all sessions.
+  ///
+  /// In en, this message translates to:
+  /// **'Search all sessions'**
+  String get sideDrawerGlobalSearchHint;
+
+  /// Empty-state text in the global search view explaining that titles and messages are searched.
+  ///
+  /// In en, this message translates to:
+  /// **'Search across titles and messages'**
+  String get sideDrawerGlobalSearchEmptyHint;
+
+  /// Empty-state message shown when a global search returns no matching sessions.
+  ///
+  /// In en, this message translates to:
+  /// **'No matching sessions'**
+  String get sideDrawerGlobalSearchNoResults;
+
+  /// Header above global search results showing the number of matches; {count} is the result count integer.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} results'**
+  String sideDrawerGlobalSearchResultCount(int count);
+
+  /// Title of the update notice in the side drawer showing the new version; {version} is the version string.
+  ///
+  /// In en, this message translates to:
+  /// **'New version: {version}'**
+  String sideDrawerUpdateTitle(String version);
+
+  /// Update notice title including a build number; {version} is the version string and {build} the build integer.
+  ///
+  /// In en, this message translates to:
+  /// **'New version: {version} ({build})'**
+  String sideDrawerUpdateTitleWithBuild(String version, int build);
+
+  /// Success snackbar shown after the user copies the update download link.
+  ///
+  /// In en, this message translates to:
+  /// **'Link copied'**
+  String get sideDrawerLinkCopied;
+
+  /// Toggle row label in display settings that shows or hides app update notifications.
+  ///
+  /// In en, this message translates to:
+  /// **'Show Updates'**
+  String get displaySettingsPageShowUpdatesTitle;
+
+  /// Row in the token detail popup showing the prompt token count; {count} is the number of tokens.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} tokens'**
+  String tokenDetailPromptTokens(int count);
+
+  /// Prompt token row showing total tokens with the cached portion in parentheses; {count} total, {cached} cached.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} tokens ({cached} cached)'**
+  String tokenDetailPromptTokensWithCache(int count, int cached);
+
+  /// Row in the token detail popup showing the completion token count; {count} is the number of tokens.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} tokens'**
+  String tokenDetailCompletionTokens(int count);
+
+  /// Row in the token detail popup showing seconds from request preparation to the first client-received reasoning-start event or non-empty output, whichever arrives first. This is response activity, not the server's hidden reasoning-token time. {value} is the formatted duration in seconds.
+  ///
+  /// In en, this message translates to:
+  /// **'{value}s (first response)'**
+  String tokenDetailFirstResponse(String value);
+
+  /// Row in the token detail popup showing seconds from request preparation to the first non-empty content received, such as a public reasoning summary, answer text, tool input, image or file. A reasoning-start event alone does not count. {value} is the formatted duration in seconds.
+  ///
+  /// In en, this message translates to:
+  /// **'{value}s (first output)'**
+  String tokenDetailFirstOutput(String value);
+
+  /// Row in the token detail popup showing reasoning token count; {count} is the number of tokens.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} tokens'**
+  String tokenDetailReasoningTokens(int count);
+
+  /// Row in the token detail popup showing cache write token count; {count} is the number of tokens.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} cache write tokens'**
+  String tokenDetailCacheWriteTokens(int count);
+
+  /// Row in the token detail popup showing the monetary cost; {amount} is the preformatted cost string.
+  ///
+  /// In en, this message translates to:
+  /// **'{amount}'**
+  String tokenDetailCost(String amount);
+
+  /// Shown in place of the contents summary when conversation/message counts are not yet known and require a restore to confirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Contents unknown until restored'**
+  String get localSnapshotCopyContentsUnknown;
+
+  /// Description of the normal behavior for the single-assistant selector.
+  ///
+  /// In en, this message translates to:
+  /// **'The assistant row is shown by default'**
+  String get sidebarHideSingleAssistantHint;
+
+  /// Title of the iOS period reminder page and its settings entry.
+  ///
+  /// In en, this message translates to:
+  /// **'Period reminder'**
+  String get periodReminderTitle;
+
+  /// Button requesting access to menstrual cycle records on the device.
+  ///
+  /// In en, this message translates to:
+  /// **'Read Apple Health'**
+  String get periodReminderReadHealth;
+
+  /// Status when cycle history does not support a current estimate.
+  ///
+  /// In en, this message translates to:
+  /// **'No reliable estimate yet. You can choose a date yourself.'**
+  String get periodReminderNoEstimate;
+
+  /// Estimated date in the period reminder page. Date is preformatted.
+  ///
+  /// In en, this message translates to:
+  /// **'Estimated next start {date}'**
+  String periodReminderEstimate(String date);
+
+  /// Recent recorded cycle start dates. Dates is a preformatted list.
+  ///
+  /// In en, this message translates to:
+  /// **'Recent recorded starts {dates}'**
+  String periodReminderRecorded(String dates);
+
+  /// Editable default note that asks the chosen assistant to send a reminder.
+  ///
+  /// In en, this message translates to:
+  /// **'Gently remind me to prepare in case my period starts soon.'**
+  String get periodReminderDefaultNote;
+
+  /// Label of the note sent to the wake server and assistant.
+  ///
+  /// In en, this message translates to:
+  /// **'Reminder note'**
+  String get periodReminderNote;
+
+  /// Validation shown when saving with an empty note.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a short reminder note.'**
+  String get periodReminderNoteRequired;
+
+  /// Disclosure before saving a scheduled assistant reminder. Nianlun is the server name.
+  ///
+  /// In en, this message translates to:
+  /// **'Saving sends the time and note to Nianlun. When due, the note goes to the assistant’s wake model.'**
+  String get periodReminderSharing;
+
+  /// Status for a pending reminder. Date and time are preformatted.
+  ///
+  /// In en, this message translates to:
+  /// **'Scheduled for {date} at {time}'**
+  String periodReminderScheduled(String date, String time);
+
+  /// Button cancelling the pending period reminder on the wake server.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel reminder'**
+  String get periodReminderRemove;
+
+  /// Error when loading, saving, or cancelling on the wake server.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not update the reminder. Check the Nianlun connection and try again.'**
+  String get periodReminderRequestFailed;
+
+  /// Error when the on-device Apple Health query fails.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not read Apple Health. Check access or choose a date yourself.'**
+  String get periodReminderHealthFailed;
 }
 
 class _AppLocalizationsDelegate

@@ -135,10 +135,11 @@ Future<void> exportLocalBackup(
           );
           final name = file.uri.pathSegments.last;
           if (Platform.isAndroid || Platform.isIOS) {
+            // Let iOS Files export the archive directly. The folder picker
+            // hands back a directory the app must be able to write itself.
             final saved = await NativeFileSave.saveFileFromPath(
               sourcePath: file.path,
               fileName: name,
-              requireOutsideAppContainer: Platform.isIOS,
               dialogTitle: l10n.backupPageChooseBackupFolder,
               whenCancelled: handle.cancelToken.whenCancelled,
               onProgress: (written, total) {

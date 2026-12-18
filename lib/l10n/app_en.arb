@@ -27249,5 +27249,290 @@
   "subagentSend": "Send instructions",
   "@subagentSend": {
     "description": "Send button in the subtask transcript for steering or following up."
+  },
+  "statsPageRangePreviousMonth": "Last Month",
+  "statsPageRangePreviousQuarter": "Last Quarter",
+  "statsPageSummaryTitle": "Overview",
+  "statsPageTotalConversations": "Total Conversations",
+  "statsPageTotalMessages": "Total Messages",
+  "statsPageInputTokens": "Input Tokens",
+  "statsPageOutputTokens": "Output Tokens",
+  "statsPageCachedTokens": "Cached Tokens",
+  "statsPageLaunchCount": "App Launches",
+  "statsPageCost": "Cost ({currency})",
+  "@statsPageCost": {
+    "placeholders": {
+      "currency": {
+        "type": "String"
+      }
+    },
+    "description": "Metric label in the statistics overview showing total cost; {currency} is the currency code inserted into the label."
+  },
+  "statsPageModelsWithoutPricing": "{count, plural, one{{count} model without pricing} other{{count} models without pricing}}",
+  "@statsPageModelsWithoutPricing": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    },
+    "description": "Warning text under the cost metric noting how many models lack pricing data; {count} is the model count with plural forms."
+  },
+  "statsPageUsageTrendTitle": "Usage Trend",
+  "statsPageShowAllTooltip": "Show all",
+  "sideDrawerSearchHint": "Search current assistant",
+  "sideDrawerTopicSearchModeLabel": "Topic mode",
+  "sideDrawerGlobalSearchModeLabel": "Global mode",
+  "sideDrawerSearchModeSwipeToTopicHint": "Swipe the search bar for topic search",
+  "sideDrawerSearchModeSwipeToGlobalHint": "Swipe the search bar for global search",
+  "sideDrawerGlobalSearchHint": "Search all sessions",
+  "sideDrawerGlobalSearchEmptyHint": "Search across titles and messages",
+  "sideDrawerGlobalSearchNoResults": "No matching sessions",
+  "sideDrawerGlobalSearchResultCount": "{count} results",
+  "@sideDrawerGlobalSearchResultCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    },
+    "description": "Header above global search results showing the number of matches; {count} is the result count integer."
+  },
+  "sideDrawerUpdateTitle": "New version: {version}",
+  "@sideDrawerUpdateTitle": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    },
+    "description": "Title of the update notice in the side drawer showing the new version; {version} is the version string."
+  },
+  "sideDrawerUpdateTitleWithBuild": "New version: {version} ({build})",
+  "@sideDrawerUpdateTitleWithBuild": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      },
+      "build": {
+        "type": "int"
+      }
+    },
+    "description": "Update notice title including a build number; {version} is the version string and {build} the build integer."
+  },
+  "sideDrawerLinkCopied": "Link copied",
+  "displaySettingsPageShowUpdatesTitle": "Show Updates",
+  "tokenDetailPromptTokens": "{count} tokens",
+  "@tokenDetailPromptTokens": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    },
+    "description": "Row in the token detail popup showing the prompt token count; {count} is the number of tokens."
+  },
+  "tokenDetailPromptTokensWithCache": "{count} tokens ({cached} cached)",
+  "@tokenDetailPromptTokensWithCache": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "cached": {
+        "type": "int"
+      }
+    },
+    "description": "Prompt token row showing total tokens with the cached portion in parentheses; {count} total, {cached} cached."
+  },
+  "tokenDetailCompletionTokens": "{count} tokens",
+  "@tokenDetailCompletionTokens": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    },
+    "description": "Row in the token detail popup showing the completion token count; {count} is the number of tokens."
+  },
+  "tokenDetailFirstResponse": "{value}s (first response)",
+  "@tokenDetailFirstResponse": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    },
+    "description": "Row in the token detail popup showing seconds from request preparation to the first client-received reasoning-start event or non-empty output, whichever arrives first. This is response activity, not the server's hidden reasoning-token time. {value} is the formatted duration in seconds."
+  },
+  "tokenDetailFirstOutput": "{value}s (first output)",
+  "@tokenDetailFirstOutput": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    },
+    "description": "Row in the token detail popup showing seconds from request preparation to the first non-empty content received, such as a public reasoning summary, answer text, tool input, image or file. A reasoning-start event alone does not count. {value} is the formatted duration in seconds."
+  },
+  "tokenDetailReasoningTokens": "{count} tokens",
+  "@tokenDetailReasoningTokens": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    },
+    "description": "Row in the token detail popup showing reasoning token count; {count} is the number of tokens."
+  },
+  "tokenDetailCacheWriteTokens": "{count} cache write tokens",
+  "@tokenDetailCacheWriteTokens": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    },
+    "description": "Row in the token detail popup showing cache write token count; {count} is the number of tokens."
+  },
+  "tokenDetailCost": "{amount}",
+  "@tokenDetailCost": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    },
+    "description": "Row in the token detail popup showing the monetary cost; {amount} is the preformatted cost string."
+  },
+  "localSnapshotCopyContentsUnknown": "Contents unknown until restored",
+  "@statsPageRangePreviousMonth": {
+    "description": "Date-range preset option in statistics covering the previous calendar month."
+  },
+  "@statsPageRangePreviousQuarter": {
+    "description": "Date-range preset option in statistics covering the previous calendar quarter."
+  },
+  "@statsPageSummaryTitle": {
+    "description": "Section card title for the overview metric grid in the statistics page."
+  },
+  "@statsPageTotalConversations": {
+    "description": "Metric label in the statistics overview showing the total number of conversations."
+  },
+  "@statsPageTotalMessages": {
+    "description": "Metric label in the statistics overview showing the total number of messages."
+  },
+  "@statsPageInputTokens": {
+    "description": "Metric label in the statistics overview showing total input tokens consumed."
+  },
+  "@statsPageOutputTokens": {
+    "description": "Metric label in the statistics overview showing total output tokens generated."
+  },
+  "@statsPageCachedTokens": {
+    "description": "Metric label in the statistics overview showing total cached tokens."
+  },
+  "@statsPageLaunchCount": {
+    "description": "Metric label in the statistics overview showing how many times the app was launched."
+  },
+  "@statsPageUsageTrendTitle": {
+    "description": "Section card title for the usage trend chart in the statistics page."
+  },
+  "@statsPageShowAllTooltip": {
+    "description": "Tooltip on the expand icon in a stats rank section, meaning view the full list."
+  },
+  "@sideDrawerSearchHint": {
+    "description": "Placeholder text in the sidebar search field when searching within the current assistant."
+  },
+  "@sideDrawerTopicSearchModeLabel": {
+    "description": "Label naming the 'topic mode' of the side drawer search, indicating search is limited to the current topic."
+  },
+  "@sideDrawerGlobalSearchModeLabel": {
+    "description": "Label naming the 'global mode' of the side drawer search, indicating search spans all sessions."
+  },
+  "@sideDrawerSearchModeSwipeToTopicHint": {
+    "description": "Hint shown when in global search mode telling the user to swipe the search bar to switch to topic search."
+  },
+  "@sideDrawerSearchModeSwipeToGlobalHint": {
+    "description": "Hint shown when in topic search mode telling the user to swipe the search bar to switch to global search."
+  },
+  "@sideDrawerGlobalSearchHint": {
+    "description": "Search field placeholder used when the side drawer is in global search mode, prompting a search across all sessions."
+  },
+  "@sideDrawerGlobalSearchEmptyHint": {
+    "description": "Empty-state text in the global search view explaining that titles and messages are searched."
+  },
+  "@sideDrawerGlobalSearchNoResults": {
+    "description": "Empty-state message shown when a global search returns no matching sessions."
+  },
+  "@sideDrawerLinkCopied": {
+    "description": "Success snackbar shown after the user copies the update download link."
+  },
+  "@displaySettingsPageShowUpdatesTitle": {
+    "description": "Toggle row label in display settings that shows or hides app update notifications."
+  },
+  "@localSnapshotCopyContentsUnknown": {
+    "description": "Shown in place of the contents summary when conversation/message counts are not yet known and require a restore to confirm."
+  },
+  "sidebarHideSingleAssistantHint": "The assistant row is shown by default",
+  "@sidebarHideSingleAssistantHint": {
+    "description": "Description of the normal behavior for the single-assistant selector."
+  },
+  "periodReminderTitle": "Period reminder",
+  "@periodReminderTitle": {
+    "description": "Title of the iOS period reminder page and its settings entry."
+  },
+  "periodReminderReadHealth": "Read Apple Health",
+  "@periodReminderReadHealth": {
+    "description": "Button requesting access to menstrual cycle records on the device."
+  },
+  "periodReminderNoEstimate": "No reliable estimate yet. You can choose a date yourself.",
+  "@periodReminderNoEstimate": {
+    "description": "Status when cycle history does not support a current estimate."
+  },
+  "periodReminderEstimate": "Estimated next start {date}",
+  "@periodReminderEstimate": {
+    "description": "Estimated date in the period reminder page. Date is preformatted.",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "periodReminderRecorded": "Recent recorded starts {dates}",
+  "@periodReminderRecorded": {
+    "description": "Recent recorded cycle start dates. Dates is a preformatted list.",
+    "placeholders": {
+      "dates": {
+        "type": "String"
+      }
+    }
+  },
+  "periodReminderDefaultNote": "Gently remind me to prepare in case my period starts soon.",
+  "@periodReminderDefaultNote": {
+    "description": "Editable default note that asks the chosen assistant to send a reminder."
+  },
+  "periodReminderNote": "Reminder note",
+  "@periodReminderNote": {
+    "description": "Label of the note sent to the wake server and assistant."
+  },
+  "periodReminderNoteRequired": "Enter a short reminder note.",
+  "@periodReminderNoteRequired": {
+    "description": "Validation shown when saving with an empty note."
+  },
+  "periodReminderSharing": "Saving sends the time and note to Nianlun. When due, the note goes to the assistant’s wake model.",
+  "@periodReminderSharing": {
+    "description": "Disclosure before saving a scheduled assistant reminder. Nianlun is the server name."
+  },
+  "periodReminderScheduled": "Scheduled for {date} at {time}",
+  "@periodReminderScheduled": {
+    "description": "Status for a pending reminder. Date and time are preformatted.",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "periodReminderRemove": "Cancel reminder",
+  "@periodReminderRemove": {
+    "description": "Button cancelling the pending period reminder on the wake server."
+  },
+  "periodReminderRequestFailed": "Could not update the reminder. Check the Nianlun connection and try again.",
+  "@periodReminderRequestFailed": {
+    "description": "Error when loading, saving, or cancelling on the wake server."
+  },
+  "periodReminderHealthFailed": "Could not read Apple Health. Check access or choose a date yourself.",
+  "@periodReminderHealthFailed": {
+    "description": "Error when the on-device Apple Health query fails."
   }
 }

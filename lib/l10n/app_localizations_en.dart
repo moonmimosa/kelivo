@@ -1,5 +1,6 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
+
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -20554,8 +20555,7 @@ class AppLocalizationsEn extends AppLocalizations {
       locale: localeName,
       other:
           'This includes $count favorited replies, which will also leave your favorites.',
-      one:
-          'This includes 1 favorited reply, which will also leave your favorites.',
+      one: 'This includes 1 favorited reply, which will also leave your favorites.',
     );
     return '$_temp0';
   }
@@ -21083,4 +21083,199 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get subagentSend => 'Send instructions';
+
+  @override
+  String get statsPageRangePreviousMonth => 'Last Month';
+
+  @override
+  String get statsPageRangePreviousQuarter => 'Last Quarter';
+
+  @override
+  String get statsPageSummaryTitle => 'Overview';
+
+  @override
+  String get statsPageTotalConversations => 'Total Conversations';
+
+  @override
+  String get statsPageTotalMessages => 'Total Messages';
+
+  @override
+  String get statsPageInputTokens => 'Input Tokens';
+
+  @override
+  String get statsPageOutputTokens => 'Output Tokens';
+
+  @override
+  String get statsPageCachedTokens => 'Cached Tokens';
+
+  @override
+  String get statsPageLaunchCount => 'App Launches';
+
+  @override
+  String statsPageCost(String currency) {
+    return 'Cost ($currency)';
+  }
+
+  @override
+  String statsPageModelsWithoutPricing(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count models without pricing',
+      one: '$count model without pricing',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get statsPageUsageTrendTitle => 'Usage Trend';
+
+  @override
+  String get statsPageShowAllTooltip => 'Show all';
+
+  @override
+  String get sideDrawerSearchHint => 'Search current assistant';
+
+  @override
+  String get sideDrawerTopicSearchModeLabel => 'Topic mode';
+
+  @override
+  String get sideDrawerGlobalSearchModeLabel => 'Global mode';
+
+  @override
+  String get sideDrawerSearchModeSwipeToTopicHint =>
+      'Swipe the search bar for topic search';
+
+  @override
+  String get sideDrawerSearchModeSwipeToGlobalHint =>
+      'Swipe the search bar for global search';
+
+  @override
+  String get sideDrawerGlobalSearchHint => 'Search all sessions';
+
+  @override
+  String get sideDrawerGlobalSearchEmptyHint =>
+      'Search across titles and messages';
+
+  @override
+  String get sideDrawerGlobalSearchNoResults => 'No matching sessions';
+
+  @override
+  String sideDrawerGlobalSearchResultCount(int count) {
+    return '$count results';
+  }
+
+  @override
+  String sideDrawerUpdateTitle(String version) {
+    return 'New version: $version';
+  }
+
+  @override
+  String sideDrawerUpdateTitleWithBuild(String version, int build) {
+    return 'New version: $version ($build)';
+  }
+
+  @override
+  String get sideDrawerLinkCopied => 'Link copied';
+
+  @override
+  String get displaySettingsPageShowUpdatesTitle => 'Show Updates';
+
+  @override
+  String tokenDetailPromptTokens(int count) {
+    return '$count tokens';
+  }
+
+  @override
+  String tokenDetailPromptTokensWithCache(int count, int cached) {
+    return '$count tokens ($cached cached)';
+  }
+
+  @override
+  String tokenDetailCompletionTokens(int count) {
+    return '$count tokens';
+  }
+
+  @override
+  String tokenDetailFirstResponse(String value) {
+    return '${value}s (first response)';
+  }
+
+  @override
+  String tokenDetailFirstOutput(String value) {
+    return '${value}s (first output)';
+  }
+
+  @override
+  String tokenDetailReasoningTokens(int count) {
+    return '$count tokens';
+  }
+
+  @override
+  String tokenDetailCacheWriteTokens(int count) {
+    return '$count cache write tokens';
+  }
+
+  @override
+  String tokenDetailCost(String amount) {
+    return '$amount';
+  }
+
+  @override
+  String get localSnapshotCopyContentsUnknown =>
+      'Contents unknown until restored';
+
+  @override
+  String get sidebarHideSingleAssistantHint =>
+      'The assistant row is shown by default';
+
+  @override
+  String get periodReminderTitle => 'Period reminder';
+
+  @override
+  String get periodReminderReadHealth => 'Read Apple Health';
+
+  @override
+  String get periodReminderNoEstimate =>
+      'No reliable estimate yet. You can choose a date yourself.';
+
+  @override
+  String periodReminderEstimate(String date) {
+    return 'Estimated next start $date';
+  }
+
+  @override
+  String periodReminderRecorded(String dates) {
+    return 'Recent recorded starts $dates';
+  }
+
+  @override
+  String get periodReminderDefaultNote =>
+      'Gently remind me to prepare in case my period starts soon.';
+
+  @override
+  String get periodReminderNote => 'Reminder note';
+
+  @override
+  String get periodReminderNoteRequired => 'Enter a short reminder note.';
+
+  @override
+  String get periodReminderSharing =>
+      'Saving sends the time and note to Nianlun. When due, the note goes to the assistant’s wake model.';
+
+  @override
+  String periodReminderScheduled(String date, String time) {
+    return 'Scheduled for $date at $time';
+  }
+
+  @override
+  String get periodReminderRemove => 'Cancel reminder';
+
+  @override
+  String get periodReminderRequestFailed =>
+      'Could not update the reminder. Check the Nianlun connection and try again.';
+
+  @override
+  String get periodReminderHealthFailed =>
+      'Could not read Apple Health. Check access or choose a date yourself.';
 }

@@ -88,6 +88,8 @@ import 'health_data_settings_page.dart';
 import '../../settings/pages/phone_control_settings_page.dart';
 import 'package:Kelivo/theme/app_semantic_colors.dart';
 import 'package:Kelivo/shared/widgets/section_card.dart';
+import '../../../core/services/nianlun/nianlun_client.dart';
+import 'period_reminder_page.dart';
 
 part 'assistant_settings_edit_basic_tab.dart';
 part '../widgets/assistant_gradient_settings.dart';

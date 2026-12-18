@@ -1,5 +1,6 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
+
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -21196,4 +21197,198 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get subagentSend => 'Talimat gönder';
+
+  @override
+  String get statsPageRangePreviousMonth => 'Geçen Ay';
+
+  @override
+  String get statsPageRangePreviousQuarter => 'Geçen Çeyrek';
+
+  @override
+  String get statsPageSummaryTitle => 'Genel Bakış';
+
+  @override
+  String get statsPageTotalConversations => 'Toplam Sohbet';
+
+  @override
+  String get statsPageTotalMessages => 'Toplam Mesaj';
+
+  @override
+  String get statsPageInputTokens => 'Giriş Tokenları';
+
+  @override
+  String get statsPageOutputTokens => 'Çıkış Tokenları';
+
+  @override
+  String get statsPageCachedTokens => 'Önbellek Tokenları';
+
+  @override
+  String get statsPageLaunchCount => 'Uygulama Başlatmaları';
+
+  @override
+  String statsPageCost(String currency) {
+    return 'Maliyet ($currency)';
+  }
+
+  @override
+  String statsPageModelsWithoutPricing(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count model fiyatlandırmasız',
+      one: '$count model fiyatlandırmasız',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get statsPageUsageTrendTitle => 'Kullanım Eğilimi';
+
+  @override
+  String get statsPageShowAllTooltip => 'Tümünü göster';
+
+  @override
+  String get sideDrawerSearchHint => 'Mevcut asistanda ara';
+
+  @override
+  String get sideDrawerTopicSearchModeLabel => 'Konu modu';
+
+  @override
+  String get sideDrawerGlobalSearchModeLabel => 'Genel mod';
+
+  @override
+  String get sideDrawerSearchModeSwipeToTopicHint =>
+      'Konu araması için arama çubuğunu kaydırın';
+
+  @override
+  String get sideDrawerSearchModeSwipeToGlobalHint =>
+      'Genel arama için arama çubuğunu kaydırın';
+
+  @override
+  String get sideDrawerGlobalSearchHint => 'Tüm oturumlarda ara';
+
+  @override
+  String get sideDrawerGlobalSearchEmptyHint => 'Başlıklarda ve mesajlarda ara';
+
+  @override
+  String get sideDrawerGlobalSearchNoResults => 'Eşleşen oturum yok';
+
+  @override
+  String sideDrawerGlobalSearchResultCount(int count) {
+    return '$count sonuç';
+  }
+
+  @override
+  String sideDrawerUpdateTitle(String version) {
+    return 'Yeni sürüm: $version';
+  }
+
+  @override
+  String sideDrawerUpdateTitleWithBuild(String version, int build) {
+    return 'Yeni sürüm: $version ($build)';
+  }
+
+  @override
+  String get sideDrawerLinkCopied => 'Bağlantı kopyalandı';
+
+  @override
+  String get displaySettingsPageShowUpdatesTitle => 'Güncellemeleri Göster';
+
+  @override
+  String tokenDetailPromptTokens(int count) {
+    return '$count token';
+  }
+
+  @override
+  String tokenDetailPromptTokensWithCache(int count, int cached) {
+    return '$count token ($cached önbellekte)';
+  }
+
+  @override
+  String tokenDetailCompletionTokens(int count) {
+    return '$count token';
+  }
+
+  @override
+  String tokenDetailFirstResponse(String value) {
+    return '${value}sn (ilk yanıt)';
+  }
+
+  @override
+  String tokenDetailFirstOutput(String value) {
+    return '${value}sn (ilk çıktı)';
+  }
+
+  @override
+  String tokenDetailReasoningTokens(int count) {
+    return '$count token';
+  }
+
+  @override
+  String tokenDetailCacheWriteTokens(int count) {
+    return '$count önbellek yazma tokenı';
+  }
+
+  @override
+  String tokenDetailCost(String amount) {
+    return '$amount';
+  }
+
+  @override
+  String get localSnapshotCopyContentsUnknown =>
+      'İçerik geri yüklenene kadar bilinmiyor';
+
+  @override
+  String get sidebarHideSingleAssistantHint =>
+      'Asistan satırı varsayılan olarak gösterilir';
+
+  @override
+  String get periodReminderTitle => 'Adet hatırlatıcısı';
+
+  @override
+  String get periodReminderReadHealth => 'Apple Sağlık verilerini oku';
+
+  @override
+  String get periodReminderNoEstimate =>
+      'Henüz güvenilir bir tahmin yok. Tarihi kendiniz seçebilirsiniz.';
+
+  @override
+  String periodReminderEstimate(String date) {
+    return 'Tahmini başlangıç $date';
+  }
+
+  @override
+  String periodReminderRecorded(String dates) {
+    return 'Son kaydedilen başlangıç tarihleri $dates';
+  }
+
+  @override
+  String get periodReminderDefaultNote =>
+      'Adetim yaklaşıyor olabilir. Önceden hazırlanmamı nazikçe hatırlat.';
+
+  @override
+  String get periodReminderNote => 'Hatırlatma notu';
+
+  @override
+  String get periodReminderNoteRequired => 'Kısa bir hatırlatma notu yazın.';
+
+  @override
+  String get periodReminderSharing =>
+      'Kaydedildiğinde saat ve not Nianlun’a gönderilir. Zamanı geldiğinde not, hatırlatmayı yazan modele iletilir.';
+
+  @override
+  String periodReminderScheduled(String date, String time) {
+    return '$date, saat $time için planlandı';
+  }
+
+  @override
+  String get periodReminderRemove => 'Hatırlatmayı iptal et';
+
+  @override
+  String get periodReminderRequestFailed =>
+      'Hatırlatma güncellenemedi. Nianlun bağlantısını kontrol edip tekrar deneyin.';
+
+  @override
+  String get periodReminderHealthFailed =>
+      'Apple Sağlık verileri okunamadı. Erişimi kontrol edin veya tarihi kendiniz seçin.';
 }
