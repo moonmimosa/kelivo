@@ -87,13 +87,22 @@ jobs:
         run: |
           HOMEBREW_NO_AUTO_UPDATE=1 HOMEBREW_NO_INSTALL_CLEANUP=1 brew install --ignore-dependencies meson
           command -v ninja
-          if ! command -v rustc >/dev/null 2>&1; then
+          install_rust_toolchain() {
             curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y --profile minimal
+            source "$HOME/.cargo/env"
+          }
+          if ! command -v rustc >/dev/null 2>&1; then
+            install_rust_toolchain
           fi
-          source "$HOME/.cargo/env"
           RUST_SYSROOT="$(rustc --print sysroot)"
           RUST_HOST="$(rustc -vV | sed -n 's/^host: //p')"
           RUST_LLD="$RUST_SYSROOT/lib/rustlib/$RUST_HOST/bin/rust-lld"
+          if [ ! -x "$RUST_LLD" ]; then
+            install_rust_toolchain
+            RUST_SYSROOT="$(rustc --print sysroot)"
+            RUST_HOST="$(rustc -vV | sed -n 's/^host: //p')"
+            RUST_LLD="$RUST_SYSROOT/lib/rustlib/$RUST_HOST/bin/rust-lld"
+          fi
           test -x "$RUST_LLD"
           mkdir -p "$RUNNER_TEMP/wynut-linker"
           ln -sf "$RUST_LLD" "$RUNNER_TEMP/wynut-linker/ld.lld"
