@@ -27,7 +27,7 @@ env:
 jobs:
   ios:
     name: 构建 iOS（年轮测试包）
-    runs-on: macos-26
+    runs-on: macos-15-intel
 
     steps:
       - name: 📦 检出代码
@@ -85,8 +85,21 @@ jobs:
 
       - name: 🧰 准备 iSH 沙箱产物
         run: |
-          HOMEBREW_NO_AUTO_UPDATE=1 HOMEBREW_NO_INSTALL_CLEANUP=1 brew install --ignore-dependencies meson llvm lld
+          HOMEBREW_NO_AUTO_UPDATE=1 HOMEBREW_NO_INSTALL_CLEANUP=1 brew install meson ninja
           command -v ninja
+          if ! command -v rustc >/dev/null 2>&1; then
+            curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y --profile minimal
+          fi
+          source "$HOME/.cargo/env"
+          RUST_SYSROOT="$(rustc --print sysroot)"
+          RUST_HOST="$(rustc -vV | sed -n 's/^host: //p')"
+          RUST_LLD="$RUST_SYSROOT/lib/rustlib/$RUST_HOST/bin/rust-lld"
+          test -x "$RUST_LLD"
+          mkdir -p "$RUNNER_TEMP/wynut-linker"
+          ln -sf "$RUST_LLD" "$RUNNER_TEMP/wynut-linker/ld.lld"
+          echo "$RUNNER_TEMP/wynut-linker" >> "$GITHUB_PATH"
+          export PATH="$RUNNER_TEMP/wynut-linker:$PATH"
+          echo "LLVM_CLANG=$(xcrun --find clang)" >> "$GITHUB_ENV"
           ios/sandbox/ensure_artifacts.sh
 
       - name: 🧪 Wynut 集成测试

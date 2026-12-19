@@ -36,9 +36,8 @@ set -euo pipefail
 #
 # Requirements (macOS only):
 #   - Xcode command line tools (iphoneos + iphonesimulator SDKs)
-#   - meson and ninja (brew install meson ninja)
-#   - LLVM/Clang (brew install llvm) — required for the guest VDSO
-#   - lld (brew install lld; llvm 22+ ships it as a separate formula)
+#   - meson and ninja
+#   - Clang and an LLD-compatible linker for the guest VDSO
 #
 # Usage:
 #   ios/sandbox/build_ish.sh [clean]
@@ -140,10 +139,11 @@ check_prerequisites() {
     for clang_path in "/opt/homebrew/opt/llvm/bin/clang" "/usr/local/opt/llvm/bin/clang" "/opt/local/bin/clang"; do
         if [ -x "$clang_path" ]; then LLVM_CLANG="$clang_path"; break; fi
     done
-    [ -n "$LLVM_CLANG" ] || log_error "LLVM clang not found (brew install llvm) — needed for the guest VDSO"
-    log_info "LLVM clang: $LLVM_CLANG"
+    if [ -z "$LLVM_CLANG" ]; then LLVM_CLANG="$(xcrun --find clang 2>/dev/null || true)"; fi
+    [ -n "$LLVM_CLANG" ] || log_error "clang not found — needed for the guest VDSO"
+    log_info "Clang: $LLVM_CLANG"
     export PATH="$(dirname "$LLVM_CLANG"):$PATH"
-    command -v ld.lld >/dev/null 2>&1 || log_error "ld.lld not found (brew install lld) — needed for the guest VDSO link (-fuse-ld=lld)"
+    command -v ld.lld >/dev/null 2>&1 || log_error "ld.lld not found — needed for the guest VDSO link (-fuse-ld=lld)"
     log_info "ld.lld: $(command -v ld.lld)"
 }
 
@@ -340,7 +340,7 @@ build_vdso_once() {
     log_info "Building guest VDSO..."
     ninja -C "$build_dir" vdso/arm64/libvdso.so.elf
     if [ ! -s "$build_dir/vdso/arm64/libvdso.so.elf" ]; then
-        log_error "VDSO is empty — LLVM/clang with lld is required (brew install llvm lld)"
+        log_error "VDSO is empty — clang with an LLD-compatible linker is required"
     fi
     mkdir -p "$OUTPUT_RESOURCES" "$OUTPUT_DIR"
     cp "$build_dir/vdso/arm64/libvdso.so.elf" "$OUTPUT_RESOURCES/"

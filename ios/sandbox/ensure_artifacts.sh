@@ -16,7 +16,6 @@ BUILD_DIR="$SCRIPT_DIR/build"
 RESOURCES_DIR="$SCRIPT_DIR/resources"
 VERSION_FILE="$RESOURCES_DIR/VERSION"
 ZIP_PATH="$RESOURCES_DIR/alpine-rootfs.zip"
-BREW_INSTALL="brew install meson ninja llvm lld"
 
 # Slice for the current Xcode SDK. CLI / CI default to iphoneos.
 SDK="${TARGET_SDK:-${PLATFORM_NAME:-iphoneos}}"
@@ -35,7 +34,7 @@ die() {
 }
 
 # Xcode script phases do not inherit Homebrew's PATH. Locate the required
-# Homebrew tools explicitly; do not fall back to Xcode's system clang.
+# Prefer Homebrew LLVM where available, then use Xcode Clang for the iOS slices.
 export PATH="/opt/homebrew/bin:/usr/local/bin:${PATH}"
 
 missing=()
@@ -52,7 +51,10 @@ for clang_path in \
     fi
 done
 if [ -z "$LLVM_CLANG" ]; then
-    missing+=(llvm)
+    LLVM_CLANG="$(xcrun --find clang 2>/dev/null || true)"
+fi
+if [ -z "$LLVM_CLANG" ]; then
+    missing+=(clang)
 else
     export PATH="$(dirname "$LLVM_CLANG"):${PATH}"
 fi
@@ -82,7 +84,7 @@ else
 fi
 
 if [ "${#missing[@]}" -gt 0 ]; then
-    die "missing ${missing[*]}; install with: ${BREW_INSTALL}"
+    die "missing ${missing[*]}; install Meson and Ninja, and provide Clang and ld.lld"
 fi
 
 # Pre-Strategy-A layout stored device libs at build/*.a.
