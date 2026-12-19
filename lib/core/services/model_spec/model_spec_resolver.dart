@@ -318,11 +318,15 @@ class ModelSpecResolver {
       output = {...output, Modality.text, Modality.image}.toList();
       sources[ModelSpecField.output] = SpecSource.vendor;
     }
-    final abilities = _resolveAbilities(
-      match: match,
-      guess: guess,
-      sources: sources,
+    final abilities = List<ModelAbility>.of(
+      _resolveAbilities(match: match, guess: guess, sources: sources),
     );
+    if (isSereinK3Model(cfg, upstreamId) &&
+        !abilities.contains(ModelAbility.reasoning)) {
+      abilities.add(ModelAbility.reasoning);
+      abilities.sort((a, b) => a.index.compareTo(b.index));
+      sources[ModelSpecField.abilities] = SpecSource.vendor;
+    }
 
     final reasoning = _resolveReasoning(
       guess: guess,
