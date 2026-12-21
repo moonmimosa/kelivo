@@ -206,7 +206,7 @@ void main() {
         },
       );
 
-      await finishHomeIo(tester, settings.setChatFontScale(1.25));
+      await finishHomeIo(tester, settings.setAppFontScale(1.25));
       await tester.pumpAndSettle();
       final list = tester.widget<MessageListView>(find.byType(MessageListView));
       final scroll = list.scrollController;
@@ -262,7 +262,7 @@ void main() {
       expect(tester.getTopLeft(row).dy, closeTo(originalY, 1));
 
       await openCreation();
-      await finishHomeIo(tester, settings.setChatFontScale(0.8));
+      await finishHomeIo(tester, settings.setAppFontScale(0.8));
       await returnToChat();
       expectReadingPointOnScreen();
 

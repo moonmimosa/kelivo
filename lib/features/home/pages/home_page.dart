@@ -45,6 +45,7 @@ import 'package:flutter/services.dart'
     show MissingPluginException, Clipboard, ClipboardData;
 import '../../../shared/widgets/desktop_file_drop_target.dart';
 import 'package:provider/provider.dart';
+import 'package:url_launcher/url_launcher.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../main.dart';
 import '../../../shared/widgets/interactive_drawer.dart';
@@ -110,6 +111,7 @@ import '../widgets/chat_selection_app_bar.dart';
 import '../widgets/chat_selection_action_bar.dart';
 import '../widgets/user_message_edit_overlay.dart';
 import '../utils/model_display_helper.dart';
+import '../utils/callhome_entry_uri.dart';
 import '../utils/chat_layout_constants.dart';
 import '../controllers/home_page_controller.dart';
 import '../controllers/scroll_controller.dart' as scroll_ctrl;
@@ -1895,7 +1897,7 @@ class _HomePageState extends State<HomePage>
         _controller.cancelFindJump();
         _controller.scrollCtrl.handleUserScrollIntent();
       },
-      chatFontScale: settings.chatFontScale,
+      chatFontScale: 1,
       collapseThinking: settings.autoCollapseThinking,
       collapseThinkingSteps: settings.collapseThinkingSteps,
       showThinkingCards: settings.showThinkingCards,
@@ -2673,15 +2675,35 @@ class _HomePageState extends State<HomePage>
                         await _showQuickPhraseMenu();
                       }
                     : null,
-                onPhoneCall: () {
+                onPhoneCall: () async {
+                  await Navigator.of(ctx).maybePop();
                   if (!mounted || !pageContext.mounted) return;
-                  showAppSnackBar(
-                    pageContext,
-                    message: AppLocalizations.of(
+                  final callhomeUri = assistant == null
+                      ? null
+                      : callhomeEntryUri(assistant);
+                  if (callhomeUri == null) {
+                    showAppSnackBar(
                       pageContext,
-                    )!.bottomToolsSheetCallUnavailable,
-                    type: NotificationType.info,
+                      message: AppLocalizations.of(
+                        pageContext,
+                      )!.callhomeConnectNianlun,
+                      type: NotificationType.info,
+                    );
+                    return;
+                  }
+                  final opened = await launchUrl(
+                    callhomeUri,
+                    mode: LaunchMode.externalApplication,
                   );
+                  if (!opened && pageContext.mounted) {
+                    showAppSnackBar(
+                      pageContext,
+                      message: AppLocalizations.of(
+                        pageContext,
+                      )!.callhomeOpenFailed,
+                      type: NotificationType.warning,
+                    );
+                  }
                 },
                 onClear: () async {
                   await Navigator.of(ctx).maybePop();

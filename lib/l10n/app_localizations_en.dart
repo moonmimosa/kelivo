@@ -5861,8 +5861,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get bottomToolsSheetCall => 'Voice Call';
 
   @override
-  String get bottomToolsSheetCallUnavailable =>
-      'Voice calling has not been connected yet';
+  String get callhomeConnectNianlun =>
+      'Connect Nianlun in this assistant\'s settings before opening the call app.';
+
+  @override
+  String get callhomeOpenFailed =>
+      'Couldn\'t open the call app. Check your network connection.';
 
   @override
   String get displaySettingsPageShowUserNameTimestampTitle =>
@@ -6176,7 +6180,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'Automatically create a new chat on launch';
 
   @override
-  String get displaySettingsPageChatFontSizeTitle => 'Chat Font Size';
+  String get displaySettingsPageChatFontSizeTitle => 'Global Font Size';
 
   @override
   String get displaySettingsPageAutoScrollEnableTitle => 'Auto-follow bottom';

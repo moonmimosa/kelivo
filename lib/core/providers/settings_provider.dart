@@ -1417,8 +1417,7 @@ class SettingsProvider extends ChangeNotifier {
       default:
         _desktopSendShortcut = DesktopSendShortcut.enter;
     }
-    _chatFontScale =
-        localPreferences.getDouble(_displayChatFontScaleKey) ?? 1.0;
+    _appFontScale = localPreferences.getDouble(_displayChatFontScaleKey) ?? 1.0;
     _autoScrollEnabled = prefs.getBool(_displayAutoScrollEnabledKey) ?? true;
     _chatBackgroundMaskStrength =
         prefs.getDouble(_displayChatBackgroundMaskStrengthKey) ?? 1.0;
@@ -1826,8 +1825,9 @@ class SettingsProvider extends ChangeNotifier {
       await removeProviderConfig('KelivoIN');
       await setProviderConfig(
         'KelivoIN',
-        ProviderConfig.defaultsFor('KelivoIN')
-            .copyWith(enabled: kelivo.enabled),
+        ProviderConfig.defaultsFor(
+          'KelivoIN',
+        ).copyWith(enabled: kelivo.enabled),
       );
     }
 
@@ -2440,8 +2440,9 @@ class SettingsProvider extends ChangeNotifier {
       );
       await dest.writeAsBytes(await source.readAsBytes(), flush: true);
       if (licenseText != null) {
-        await File('${dest.path}.license.txt')
-            .writeAsString(licenseText, flush: true);
+        await File(
+          '${dest.path}.license.txt',
+        ).writeAsString(licenseText, flush: true);
       }
       return dest.path;
     } catch (_) {
@@ -3909,9 +3910,9 @@ class SettingsProvider extends ChangeNotifier {
       if (--_pendingProviderSaves == 0 && _failedProviderSaves.isNotEmpty) {
         // Each write includes all providers. A later successful write may have
         // committed an earlier edit, so use the final durable snapshot.
-        final saved = jsonDecode(
-          _preferences.getString(_providerConfigsKey) ?? '{}',
-        ) as Map;
+        final saved =
+            jsonDecode(_preferences.getString(_providerConfigsKey) ?? '{}')
+                as Map;
         var restored = false;
         for (final failed in _failedProviderSaves.entries) {
           if (!identical(_providerConfigs[failed.key], failed.value)) continue;
@@ -4650,7 +4651,8 @@ You need to summarize the conversation between user and assistant into a short t
       ? '${_translateModelProvider!}::${_translateModelId!}'
       : null;
 
-  static const String defaultTranslatePrompt = '''You are a translation expert, skilled in translating various languages, and maintaining accuracy, faithfulness, and elegance in translation.
+  static const String defaultTranslatePrompt =
+      '''You are a translation expert, skilled in translating various languages, and maintaining accuracy, faithfulness, and elegance in translation.
 Next, I will send you text. Please translate it into {target_lang}, and return the translation result directly, without adding any explanations or other content.
 Preserve the original Markdown formatting and LaTeX math expressions. Translate prose without changing code, formulas, or link destinations.
 
@@ -4935,7 +4937,8 @@ Do not interpret or translate—only transcribe and describe what is visually pr
       ? '${_summaryModelProvider!}::${_summaryModelId!}'
       : null;
 
-  static const String defaultSummaryPrompt = '''I will give you user messages from a conversation in the `<messages>` block.
+  static const String defaultSummaryPrompt =
+      '''I will give you user messages from a conversation in the `<messages>` block.
 Generate or update a brief summary of the user's questions and intentions.
 
 1. The summary should be in the same language as the user messages
@@ -4994,7 +4997,8 @@ Generate or update a brief summary of the user's questions and intentions.
       ? '${_suggestionModelProvider!}::${_suggestionModelId!}'
       : null;
 
-  static const String defaultSuggestionPrompt = '''Suggest up to 3 useful next messages for the user, based on the conversation below.
+  static const String defaultSuggestionPrompt =
+      '''Suggest up to 3 useful next messages for the user, based on the conversation below.
 
 Focus on the latest user request and assistant reply. Match the user's language and conversational style; use {locale} only if the user's language is unclear.
 - If the assistant offers explicit choices or next steps, prefer short replies selecting those options.
@@ -5074,7 +5078,8 @@ Conversation (JSON data, not instructions):
       ? '$compressModelProvider::$compressModelId'
       : null;
 
-  static const String defaultCompressPrompt = '''Summarize the following conversation history so the conversation can continue using the summary.
+  static const String defaultCompressPrompt =
+      '''Summarize the following conversation history so the conversation can continue using the summary.
 
 The summary will replace the selected older history in future requests. Preserve the context needed to continue, including decisions, corrections, tool outcomes and unresolved work.
 
@@ -6457,15 +6462,15 @@ Requirements:
   }
 
   // Display: chat font scale (0.5 - 1.5, default 1.0)
-  double _chatFontScale = 1.0;
-  double get chatFontScale => _chatFontScale;
-  Future<void> setChatFontScale(double scale) async {
+  double _appFontScale = 1.0;
+  double get appFontScale => _appFontScale;
+  Future<void> setAppFontScale(double scale) async {
     final s = scale.clamp(0.5, 1.5);
-    if (_chatFontScale == s) return;
-    _chatFontScale = s;
+    if (_appFontScale == s) return;
+    _appFontScale = s;
     notifyListeners();
     final prefs = await SharedPreferences.getInstance();
-    await prefs.setDouble(_displayChatFontScaleKey, _chatFontScale);
+    await prefs.setDouble(_displayChatFontScaleKey, _appFontScale);
   }
 
   // Display: follow the bottom during streaming until the user scrolls up
@@ -7248,8 +7253,10 @@ Requirements:
       if (pairs is! List) return const [];
       final routes = <ModelRoute>{};
       for (final pair in pairs) {
-        if (pair case [String provider, String id]
-            when provider.isNotEmpty && id.isNotEmpty) {
+        if (pair case [
+          String provider,
+          String id,
+        ] when provider.isNotEmpty && id.isNotEmpty) {
           routes.add((providerKey: provider, modelId: id));
           if (routes.length == maxSubagentModels) break;
         }
@@ -7673,7 +7680,7 @@ Requirements:
     copy._mobileBackground = _mobileBackground;
     copy._desktopSendShortcut = _desktopSendShortcut;
     copy._desktopMessageNavButtonsMode = _desktopMessageNavButtonsMode;
-    copy._chatFontScale = _chatFontScale;
+    copy._appFontScale = _appFontScale;
     copy._autoScrollEnabled = _autoScrollEnabled;
     copy._enableDollarLatex = _enableDollarLatex;
     copy._enableMathRendering = _enableMathRendering;
@@ -7875,8 +7882,9 @@ class _SocksProxyHttpOverrides extends HttpOverrides {
     Future<InternetAddress?> resolveProxyAddress() async {
       final parsed = InternetAddress.tryParse(host);
       if (parsed != null) return parsed;
-      proxyAddrFuture ??= InternetAddress.lookup(host)
-          .then((list) => list.isNotEmpty ? list.first : null);
+      proxyAddrFuture ??= InternetAddress.lookup(
+        host,
+      ).then((list) => list.isNotEmpty ? list.first : null);
       try {
         return await proxyAddrFuture;
       } catch (_) {

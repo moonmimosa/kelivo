@@ -10,7 +10,7 @@ name: Nianlun iOS build (unsigned IPA)
 
 on:
   push:
-    branches: [wynut-v1.3.10, codex/wynut-ui-preview-20261221]
+    branches: [wynut-v1.3.10, codex/wynut-ui-preview-20261221, codex/callhome-wynut-20261221]
     paths-ignore: ['**.md']
   workflow_dispatch:
 
@@ -122,7 +122,7 @@ jobs:
           set -o pipefail
           flutter pub get
           test_log="$RUNNER_TEMP/wynut-integration-test.log"
-          if ! flutter test test/core/services/nianlun_client_test.dart test/features/home/nianlun_binding_test.dart test/features/assistant/services/period_estimate_test.dart test/openai_kimi_compat_test.dart test/core/services/backup/data_sync_backup_file_test.dart test/core/database/forward_compat_normalize_test.dart --reporter expanded 2>&1 | tee "$test_log"; then
+          if ! flutter test test/core/services/nianlun_client_test.dart test/features/home/nianlun_binding_test.dart test/features/home/pages/home_creation_return_test.dart test/features/home/callhome_entry_uri_test.dart test/features/home/widgets/chat_input_bar_asr_test.dart test/features/home/widgets/chat_input_bar_focus_test.dart test/features/settings/pages/display_settings_page_test.dart test/settings_provider_business_preferences_test.dart test/shared/widgets/app_text_scale_test.dart test/features/assistant/services/period_estimate_test.dart test/openai_kimi_compat_test.dart test/core/services/backup/data_sync_backup_file_test.dart test/core/database/forward_compat_normalize_test.dart --reporter expanded 2>&1 | tee "$test_log"; then
             {
               echo '### Wynut 集成测试失败详情'
               echo '```text'

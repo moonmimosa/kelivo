@@ -4706,7 +4706,7 @@ class _ChatInputBarState extends State<ChatInputBar>
         !widget.subagentReply &&
         (isDesktop || !isMobileLayout) &&
         (widget.conversationId?.isNotEmpty ?? false);
-    final editorFontSize = isDesktop ? 14 * settings.chatFontScale : 15.0;
+    final editorFontSize = isDesktop ? 14.0 : 15.0;
     final expandedLayout = _expandedLayout;
     final separateMobileInputRow =
         isMobileLayout && !widget.subagentReply && !expandedLayout;
@@ -4722,10 +4722,12 @@ class _ChatInputBarState extends State<ChatInputBar>
           padding: widget.subagentReply
               ? const EdgeInsetsDirectional.fromSTEB(11, 0, 6, 0)
               : EdgeInsetsDirectional.fromSTEB(
-                  AppSpacing.md,
+                  separateMobileInputRow ? 2 : AppSpacing.md,
                   isDesktop ? AppSpacing.xs : AppSpacing.xxs,
                   expandedLayout || _canExpand
                       ? _expandButtonExtent + AppSpacing.xs
+                      : separateMobileInputRow
+                      ? 2
                       : AppSpacing.md,
                   isDesktop ? AppSpacing.sm : AppSpacing.xs,
                 ),
@@ -4835,29 +4837,43 @@ class _ChatInputBarState extends State<ChatInputBar>
                 : widget.onConfigureVoice,
           )
         : null;
+    final mobilePlusAction = _CompactIconButton(
+      tooltip: AppLocalizations.of(context)!.chatInputBarMoreTooltip,
+      icon: Lucide.Plus,
+      active: widget.moreOpen,
+      onTap: _composerLocked ? null : widget.onMore,
+      childBuilder: (c) => AnimatedSwitcher(
+        duration: const Duration(milliseconds: 200),
+        transitionBuilder: (child, anim) => RotationTransition(
+          turns: Tween<double>(begin: 0.85, end: 1).animate(anim),
+          child: FadeTransition(opacity: anim, child: child),
+        ),
+        child: Icon(
+          widget.moreOpen ? Lucide.X : Lucide.Plus,
+          key: ValueKey(widget.moreOpen ? 'close' : 'add'),
+          size: 20,
+          color: c,
+        ),
+      ),
+    );
+    final sendButton = _CompactSendButton(
+      enabled: hasInput && !_composerLocked && !_hasUnreadyAttachments,
+      loading: widget.loading && (!hasInput || _composerLocked),
+      onSend: _handleSend,
+      onStop: widget.loading ? widget.onStop : null,
+      color: theme.colorScheme.primary,
+      icon: Lucide.ArrowUp,
+      tooltip: widget.sendButtonTooltip,
+      size: separateMobileInputRow ? 48 : 32,
+      iconSize: separateMobileInputRow ? 22 : 18,
+    );
     final sendActions = Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        if (!widget.subagentReply && widget.showMoreButton) ...[
-          _CompactIconButton(
-            tooltip: AppLocalizations.of(context)!.chatInputBarMoreTooltip,
-            icon: Lucide.Plus,
-            active: widget.moreOpen,
-            onTap: _composerLocked ? null : widget.onMore,
-            childBuilder: (c) => AnimatedSwitcher(
-              duration: const Duration(milliseconds: 200),
-              transitionBuilder: (child, anim) => RotationTransition(
-                turns: Tween<double>(begin: 0.85, end: 1).animate(anim),
-                child: FadeTransition(opacity: anim, child: child),
-              ),
-              child: Icon(
-                widget.moreOpen ? Lucide.X : Lucide.Plus,
-                key: ValueKey(widget.moreOpen ? 'close' : 'add'),
-                size: 20,
-                color: c,
-              ),
-            ),
-          ),
+        if (!separateMobileInputRow &&
+            !widget.subagentReply &&
+            widget.showMoreButton) ...[
+          mobilePlusAction,
           const SizedBox(width: 8),
         ],
         if (showContextUsage)
@@ -4866,15 +4882,7 @@ class _ChatInputBarState extends State<ChatInputBar>
           voiceAction,
           SizedBox(width: widget.subagentReply ? 4 : 8),
         ],
-        _CompactSendButton(
-          enabled: hasInput && !_composerLocked && !_hasUnreadyAttachments,
-          loading: widget.loading && (!hasInput || _composerLocked),
-          onSend: _handleSend,
-          onStop: widget.loading ? widget.onStop : null,
-          color: theme.colorScheme.primary,
-          icon: Lucide.ArrowUp,
-          tooltip: widget.sendButtonTooltip,
-        ),
+        if (!separateMobileInputRow) sendButton,
       ],
     );
     final mobileEditor = ClipRRect(
@@ -4884,7 +4892,7 @@ class _ChatInputBarState extends State<ChatInputBar>
         filter: ui.ImageFilter.blur(sigmaX: 14, sigmaY: 14),
         child: Container(
           key: const ValueKey('mobile-chat-input-editor-surface'),
-          constraints: const BoxConstraints(minHeight: 44),
+          constraints: const BoxConstraints(minHeight: 52),
           decoration: BoxDecoration(
             color: inputFillColor,
             borderRadius: inputRadius,
@@ -4895,7 +4903,20 @@ class _ChatInputBarState extends State<ChatInputBar>
               width: 1,
             ),
           ),
-          child: editor,
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.center,
+            children: [
+              if (voiceAction != null) ...[
+                voiceAction,
+                const SizedBox(width: 2),
+              ],
+              Expanded(child: editor),
+              if (widget.showMoreButton && !widget.subagentReply) ...[
+                const SizedBox(width: 2),
+                mobilePlusAction,
+              ],
+            ],
+          ),
         ),
       ),
     );
@@ -5260,22 +5281,17 @@ class _ChatInputBarState extends State<ChatInputBar>
                                               child: ConstrainedBox(
                                                 constraints:
                                                     const BoxConstraints(
-                                                      minHeight: 48,
+                                                      minHeight: 52,
                                                     ),
                                                 child: Row(
                                                   crossAxisAlignment:
                                                       CrossAxisAlignment.center,
                                                   children: [
-                                                    if (voiceAction !=
-                                                        null) ...[
-                                                      voiceAction,
-                                                      const SizedBox(width: 4),
-                                                    ],
                                                     Expanded(
                                                       child: mobileEditor,
                                                     ),
-                                                    const SizedBox(width: 4),
-                                                    sendActions,
+                                                    const SizedBox(width: 8),
+                                                    sendButton,
                                                   ],
                                                 ),
                                               ),
@@ -5744,6 +5760,8 @@ class _CompactSendButton extends StatelessWidget {
     this.loading = false,
     this.onStop,
     this.tooltip,
+    this.size = 32,
+    this.iconSize = 18,
   });
 
   final bool enabled;
@@ -5753,6 +5771,8 @@ class _CompactSendButton extends StatelessWidget {
   final Color color;
   final IconData icon;
   final String? tooltip;
+  final double size;
+  final double iconSize;
 
   @override
   Widget build(BuildContext context) {
@@ -5771,23 +5791,31 @@ class _CompactSendButton extends StatelessWidget {
         customBorder: const CircleBorder(),
         splashFactory: NoSplash.splashFactory,
         onTap: loading ? onStop : (enabled ? onSend : null),
-        child: Padding(
-          padding: const EdgeInsets.all(7),
-          child: AnimatedSwitcher(
-            duration: const Duration(milliseconds: 200),
-            transitionBuilder: (child, anim) => ScaleTransition(
-              scale: anim,
-              child: FadeTransition(opacity: anim, child: child),
+        child: SizedBox(
+          width: size,
+          height: size,
+          child: Center(
+            child: AnimatedSwitcher(
+              duration: const Duration(milliseconds: 200),
+              transitionBuilder: (child, anim) => ScaleTransition(
+                scale: anim,
+                child: FadeTransition(opacity: anim, child: child),
+              ),
+              child: loading
+                  ? SvgPicture.asset(
+                      key: const ValueKey('stop'),
+                      'assets/icons/stop.svg',
+                      width: iconSize,
+                      height: iconSize,
+                      colorFilter: ColorFilter.mode(fg, BlendMode.srcIn),
+                    )
+                  : Icon(
+                      icon,
+                      key: const ValueKey('send'),
+                      size: iconSize,
+                      color: fg,
+                    ),
             ),
-            child: loading
-                ? SvgPicture.asset(
-                    key: const ValueKey('stop'),
-                    'assets/icons/stop.svg',
-                    width: 18,
-                    height: 18,
-                    colorFilter: ColorFilter.mode(fg, BlendMode.srcIn),
-                  )
-                : Icon(icon, key: const ValueKey('send'), size: 18, color: fg),
           ),
         ),
       ),

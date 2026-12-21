@@ -21,6 +21,7 @@ import 'package:Kelivo/core/services/asr/asr_audio_capture.dart';
 import 'package:Kelivo/core/services/asr/asr_service_options.dart';
 import 'package:Kelivo/core/services/asr/system_asr_service.dart';
 import 'package:Kelivo/features/home/widgets/chat_input_bar.dart';
+import 'package:Kelivo/icons/lucide_adapter.dart';
 import 'package:Kelivo/l10n/app_localizations.dart';
 
 void main() {
@@ -95,7 +96,7 @@ void main() {
   });
 
   testWidgets(
-    'mobile microphone and add button sit outside the editor surface',
+    'mobile microphone and add button are inside the editor capsule',
     (tester) async {
       tester.view.devicePixelRatio = 1;
       tester.view.physicalSize = const Size(390, 844);
@@ -131,11 +132,16 @@ void main() {
 
       expect(microphone, findsOneWidget);
       expect(addButton, findsOneWidget);
-      expect(tester.getRect(microphone).center.dx, lessThan(editorRect.left));
-      expect(
-        tester.getRect(addButton).center.dx,
-        greaterThan(editorRect.right),
-      );
+      final microphoneRect = tester.getRect(microphone);
+      final addButtonRect = tester.getRect(addButton);
+      expect(microphoneRect.left, greaterThanOrEqualTo(editorRect.left));
+      expect(microphoneRect.right, lessThanOrEqualTo(editorRect.right));
+      expect(addButtonRect.left, greaterThanOrEqualTo(editorRect.left));
+      expect(addButtonRect.right, lessThanOrEqualTo(editorRect.right));
+      expect(editorRect.height, greaterThanOrEqualTo(52));
+      final sendButton = tester.getRect(find.byIcon(Lucide.ArrowUp));
+      expect(sendButton.height, closeTo(48, 1));
+      expect(sendButton.left, greaterThan(editorRect.right));
     },
     variant: TargetPlatformVariant.only(TargetPlatform.iOS),
   );

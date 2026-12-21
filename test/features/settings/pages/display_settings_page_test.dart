@@ -59,7 +59,7 @@ void main() {
       final drag = await tester.startGesture(track.center);
       await drag.moveBy(const Offset(-3, 0));
       await tester.pump();
-      expect(settings.chatFontScale, 0.99);
+      expect(settings.appFontScale, 0.99);
       await drag.up();
       await tester.pumpAndSettle();
       expect(tester.getRect(slider), track);
@@ -72,20 +72,20 @@ void main() {
       );
       await tap(increase);
       await tap(increase);
-      expect(settings.chatFontScale, 1.01);
+      expect(settings.appFontScale, 1.01);
       await tap(decrease);
-      expect(settings.chatFontScale, 1);
+      expect(settings.appFontScale, 1);
 
-      await settings.setChatFontScale(0.51);
+      await settings.setAppFontScale(0.51);
       await tester.pumpAndSettle();
       await tap(decrease);
       await tap(decrease);
-      expect(settings.chatFontScale, 0.5);
-      await settings.setChatFontScale(1.49);
+      expect(settings.appFontScale, 0.5);
+      await settings.setAppFontScale(1.49);
       await tester.pumpAndSettle();
       await tap(increase);
       await tap(increase);
-      expect(settings.chatFontScale, 1.5);
+      expect(settings.appFontScale, 1.5);
       await tap(decrease);
       await tester.binding.handlePopRoute();
       await tester.pumpAndSettle();
@@ -110,7 +110,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.pump(const Duration(milliseconds: 600));
     await tester.pumpAndSettle();
-    expect(settings.chatFontScale, 1);
+    expect(settings.appFontScale, 1);
     final prefs = await SharedPreferences.getInstance();
     expect(prefs.getDouble('display_chat_font_scale_v1'), isNull);
   });
@@ -129,7 +129,7 @@ void main() {
     await drag.up();
     await tester.pump(const Duration(milliseconds: 600));
     await tester.pumpAndSettle();
-    expect(settings.chatFontScale, lessThan(1));
+    expect(settings.appFontScale, lessThan(1));
   });
 
   testWidgets('a font slider tap tolerates movement below the drag threshold', (
@@ -145,7 +145,7 @@ void main() {
     await tap.up();
     await tester.pump(const Duration(milliseconds: 600));
     await tester.pumpAndSettle();
-    expect(settings.chatFontScale, lessThan(1));
+    expect(settings.appFontScale, lessThan(1));
   });
 
   testWidgets('chat font size controls stay reachable when the sample wraps', (
@@ -155,7 +155,7 @@ void main() {
     tester.view.physicalSize = const Size(360, 640);
     tester.platformDispatcher.textScaleFactorTestValue = 2;
     addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
-    await settings.setChatFontScale(1.28);
+    await settings.setAppFontScale(1.28);
     await tester.pumpAndSettle();
     final increase = find.byTooltip('Increase Chat Font Size');
     final point = tester.getCenter(increase);
@@ -168,9 +168,9 @@ void main() {
         lessThanOrEqualTo(640),
       );
     }
-    expect(settings.chatFontScale, 1.30);
+    expect(settings.appFontScale, 1.30);
 
-    await settings.setChatFontScale(1);
+    await settings.setAppFontScale(1);
     await tester.pumpAndSettle();
     final decrease = find.byTooltip('Decrease Chat Font Size');
     final minus = tester.getCenter(decrease);
@@ -179,7 +179,7 @@ void main() {
     expect(tester.getCenter(decrease), minus);
     await tester.tapAt(minus);
     await tester.pumpAndSettle();
-    expect(settings.chatFontScale, 0.98);
+    expect(settings.appFontScale, 0.98);
   });
 
   testWidgets('input background opacity sheet shows light and dark controls', (

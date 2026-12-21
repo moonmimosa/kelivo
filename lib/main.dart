@@ -121,6 +121,7 @@ import 'shared/widgets/windows_data_directory_startup.dart';
 import 'core/services/storage/windows_data_directory.dart';
 import 'shared/widgets/restore_outcome_notice.dart';
 import 'shared/widgets/update_required_screen.dart';
+import 'shared/widgets/app_text_scale.dart';
 import 'package:system_fonts/system_fonts.dart';
 import 'dart:io'
     show
@@ -1569,14 +1570,18 @@ class MyApp extends StatelessWidget {
                     ),
                   );
                   final inputScope = DesktopImeConnection.wrap(appWithOverlays);
+                  final scaledInputScope = AppTextScale(
+                    scale: ctx.watch<SettingsProvider>().appFontScale,
+                    child: inputScope,
+                  );
                   // Enforce app font as a default across the tree for Texts without explicit family
                   return AnnotatedRegion<SystemUiOverlayStyle>(
                     value: overlay,
                     child: effectiveAppFont == null
-                        ? inputScope
+                        ? scaledInputScope
                         : DefaultTextStyle.merge(
                             style: TextStyle(fontFamily: effectiveAppFont),
-                            child: inputScope,
+                            child: scaledInputScope,
                           ),
                   );
                 },

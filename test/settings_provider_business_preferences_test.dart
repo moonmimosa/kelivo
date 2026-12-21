@@ -57,7 +57,7 @@ void main() {
       expect(settings.appLaunchCount, 4);
       expect(settings.learningModeEnabled, isTrue);
       expect(settings.learningModePrompt, 'Learn from the database');
-      expect(settings.chatFontScale, 1.2);
+      expect(settings.appFontScale, 1.2);
     },
   );
 
@@ -567,7 +567,7 @@ void main() {
       await settings.incrementAppLaunchCount();
       await settings.setLearningModeEnabled(false);
       await settings.setLearningModePrompt('Updated prompt');
-      await settings.setChatFontScale(1.35);
+      await settings.setAppFontScale(1.35);
 
       final reloaded = SettingsProvider(BusinessPreferences(repository));
       await reloaded.loaded;
@@ -577,7 +577,7 @@ void main() {
       expect(reloaded.appLaunchCount, 5);
       expect(reloaded.learningModeEnabled, isFalse);
       expect(reloaded.learningModePrompt, 'Updated prompt');
-      expect(reloaded.chatFontScale, 1.35);
+      expect(reloaded.appFontScale, 1.35);
 
       final localPreferences = await SharedPreferences.getInstance();
       expect(localPreferences.getDouble('display_chat_font_scale_v1'), 1.35);

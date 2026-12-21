@@ -10591,17 +10591,23 @@ abstract class AppLocalizations {
   /// **'Turn off to use circular avatars in chat messages'**
   String get displaySettingsPageSquareChatAvatarsSubtitle;
 
-  /// Action label in the chat plus tools sheet for the future voice-call entry.
+  /// Action label in the chat plus tools sheet that opens the in-app voice conversation screen.
   ///
   /// In en, this message translates to:
   /// **'Voice Call'**
   String get bottomToolsSheetCall;
 
-  /// Informational snackbar shown when the voice-call entry is tapped before voice calling is connected.
+  /// Informational message shown when opening the Callhome companion without a configured Nianlun connection for the current assistant.
   ///
   /// In en, this message translates to:
-  /// **'Voice calling has not been connected yet'**
-  String get bottomToolsSheetCallUnavailable;
+  /// **'Connect Nianlun in this assistant\'s settings before opening the call app.'**
+  String get callhomeConnectNianlun;
+
+  /// Warning shown when the operating system cannot open the external Callhome companion PWA.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t open the call app. Check your network connection.'**
+  String get callhomeOpenFailed;
 
   /// Toggle title in display settings that groups showing the user's name and timestamp in chat messages.
   ///
@@ -11107,10 +11113,10 @@ abstract class AppLocalizations {
   /// **'Automatically create a new chat on launch'**
   String get displaySettingsPageNewChatOnLaunchSubtitle;
 
-  /// Label for the chat font size setting, showing a scale value.
+  /// Label for the global app text-size setting, showing a scale value that applies across the app.
   ///
   /// In en, this message translates to:
-  /// **'Chat Font Size'**
+  /// **'Global Font Size'**
   String get displaySettingsPageChatFontSizeTitle;
 
   /// Label for the auto-follow-bottom setting controlling automatic scrolling to new messages.

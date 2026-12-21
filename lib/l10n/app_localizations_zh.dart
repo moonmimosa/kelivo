@@ -5624,7 +5624,10 @@ class AppLocalizationsZh extends AppLocalizations {
   String get bottomToolsSheetCall => '语音通话';
 
   @override
-  String get bottomToolsSheetCallUnavailable => '语音通话功能还未接入';
+  String get callhomeConnectNianlun => '先在当前助手的设置里连接年轮，再打开来电小应用。';
+
+  @override
+  String get callhomeOpenFailed => '无法打开来电小应用，请检查网络连接。';
 
   @override
   String get displaySettingsPageShowUserNameTimestampTitle => '显示用户名称和时间戳';
@@ -5902,7 +5905,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get displaySettingsPageNewChatOnLaunchSubtitle => '应用启动时自动创建新对话';
 
   @override
-  String get displaySettingsPageChatFontSizeTitle => '聊天字体大小';
+  String get displaySettingsPageChatFontSizeTitle => '全局字体大小';
 
   @override
   String get displaySettingsPageAutoScrollEnableTitle => '自动跟随底部';
@@ -25635,7 +25638,10 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String get bottomToolsSheetCall => '语音通话';
 
   @override
-  String get bottomToolsSheetCallUnavailable => '语音通话功能还未接入';
+  String get callhomeConnectNianlun => '先在当前助手的设置里连接年轮，再打开来电小应用。';
+
+  @override
+  String get callhomeOpenFailed => '无法打开来电小应用，请检查网络连接。';
 
   @override
   String get displaySettingsPageShowUserNameTimestampTitle => '显示用户名称和时间戳';
@@ -25913,7 +25919,7 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String get displaySettingsPageNewChatOnLaunchSubtitle => '应用启动时自动创建新对话';
 
   @override
-  String get displaySettingsPageChatFontSizeTitle => '聊天字体大小';
+  String get displaySettingsPageChatFontSizeTitle => '全局字体大小';
 
   @override
   String get displaySettingsPageAutoScrollEnableTitle => '自动跟随底部';
@@ -45661,7 +45667,10 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get bottomToolsSheetCall => '語音通話';
 
   @override
-  String get bottomToolsSheetCallUnavailable => '語音通話功能尚未接入';
+  String get callhomeConnectNianlun => '請先在目前助理的設定中連結年輪，再開啟來電小應用。';
+
+  @override
+  String get callhomeOpenFailed => '無法開啟來電小應用，請檢查網路連線。';
 
   @override
   String get displaySettingsPageShowUserNameTimestampTitle => '顯示使用者名稱與時間戳';
@@ -45939,7 +45948,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get displaySettingsPageNewChatOnLaunchSubtitle => '應用程式啟動時自動建立新對話';
 
   @override
-  String get displaySettingsPageChatFontSizeTitle => '聊天字體大小';
+  String get displaySettingsPageChatFontSizeTitle => '全域字體大小';
 
   @override
   String get displaySettingsPageAutoScrollEnableTitle => '自動跟隨底部';
