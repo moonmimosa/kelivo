@@ -95,6 +95,52 @@ void main() {
   });
 
   testWidgets(
+    'mobile microphone and add button sit outside the editor surface',
+    (tester) async {
+      tester.view.devicePixelRatio = 1;
+      tester.view.physicalSize = const Size(390, 844);
+      addTearDown(tester.view.resetDevicePixelRatio);
+      addTearDown(tester.view.resetPhysicalSize);
+
+      final settings = SettingsProvider(createBusinessTestPreferences());
+      await settings.loaded;
+      await settings.setAsrServices([SystemAsrOptions(id: 'mobile-system')]);
+      final backend = _FakeSystemBackend();
+      final asr = AsrProvider(
+        systemService: SystemAsrService(backend: backend),
+      );
+      final controller = TextEditingController();
+      addTearDown(settings.dispose);
+      addTearDown(asr.dispose);
+      addTearDown(controller.dispose);
+
+      await tester.pumpWidget(
+        harness(settings: settings, asr: asr, controller: controller),
+      );
+      await tester.pumpAndSettle();
+
+      final l10n = AppLocalizations.of(
+        tester.element(find.byType(ChatInputBar)),
+      )!;
+      final microphone = find.byTooltip(l10n.chatInputBarVoiceInputTooltip);
+      final editor = find.byKey(
+        const ValueKey('mobile-chat-input-editor-surface'),
+      );
+      final addButton = find.byTooltip(l10n.chatInputBarMoreTooltip);
+      final editorRect = tester.getRect(editor);
+
+      expect(microphone, findsOneWidget);
+      expect(addButton, findsOneWidget);
+      expect(tester.getRect(microphone).center.dx, lessThan(editorRect.left));
+      expect(
+        tester.getRect(addButton).center.dx,
+        greaterThan(editorRect.right),
+      );
+    },
+    variant: TargetPlatformVariant.only(TargetPlatform.iOS),
+  );
+
+  testWidgets(
     'the subtask microphone opens existing voice settings when a text-only model has no recognizer',
     (tester) async {
       final settings = SettingsProvider(createBusinessTestPreferences());

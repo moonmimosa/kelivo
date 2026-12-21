@@ -1284,13 +1284,22 @@ void main() {
     final service = createService();
     late Conversation open;
     late Conversation other;
+    final settings = SettingsProvider(createBusinessTestPreferences());
+    await settings.loaded;
+    await settings.setUseNewAssistantAvatarUx(true);
+    addTearDown(settings.dispose);
     await tester.runAsync(() async {
       other = await service.createConversation(title: 'Other chat');
       open = await service.createConversation(title: 'Open chat');
     });
     final drawer = InteractiveDrawerController();
     addTearDown(drawer.dispose);
-    await pumpDrawer(tester, service, mobileDrawer: drawer);
+    await pumpDrawer(
+      tester,
+      service,
+      mobileDrawer: drawer,
+      settingsProvider: settings,
+    );
     await tester.pumpAndSettle();
 
     final appBar = find.byType(AppBar);
@@ -1299,6 +1308,14 @@ void main() {
     );
     final initial = header();
     expect(initial.text, 'Open chat');
+    final titleInAppBar = find.descendant(
+      of: appBar,
+      matching: find.text('Open chat'),
+    );
+    expect(
+      tester.getCenter(titleInAppBar).dx,
+      closeTo(tester.view.physicalSize.width / 2, 1),
+    );
 
     // Appending replaces the service's cached Conversation for the same ID.
     await tester.runAsync(() async {
