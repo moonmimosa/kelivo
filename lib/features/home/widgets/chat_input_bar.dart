@@ -4708,6 +4708,8 @@ class _ChatInputBarState extends State<ChatInputBar>
         (widget.conversationId?.isNotEmpty ?? false);
     final editorFontSize = isDesktop ? 14 * settings.chatFontScale : 15.0;
     final expandedLayout = _expandedLayout;
+    final separateMobileInputRow =
+        isMobileLayout && !widget.subagentReply && !expandedLayout;
     if (!widget.subagentReply && !expandedLayout) _scheduleExpandCheck();
     _hostDrawer = InteractiveDrawer.maybeControllerOf(context);
 
@@ -4875,6 +4877,28 @@ class _ChatInputBarState extends State<ChatInputBar>
         ),
       ],
     );
+    final mobileEditor = ClipRRect(
+      borderRadius: inputRadius,
+      child: BackdropFilter(
+        enabled: !widget.subagentReply || widget.backgroundImageActive,
+        filter: ui.ImageFilter.blur(sigmaX: 14, sigmaY: 14),
+        child: Container(
+          key: const ValueKey('mobile-chat-input-editor-surface'),
+          constraints: const BoxConstraints(minHeight: 44),
+          decoration: BoxDecoration(
+            color: inputFillColor,
+            borderRadius: inputRadius,
+            border: Border.all(
+              color: isDark
+                  ? theme.colorScheme.onSurface.withValues(alpha: 0.10)
+                  : theme.colorScheme.outline.withValues(alpha: 0.20),
+              width: 1,
+            ),
+          ),
+          child: editor,
+        ),
+      ),
+    );
     return PopScope(
       canPop: !_isExpanded,
       onPopInvokedWithResult: _handleExpandedPop,
@@ -5012,29 +5036,32 @@ class _ChatInputBarState extends State<ChatInputBar>
                       expandedLayout,
                       ClipRRect(
                         key: _composerKey,
-                        borderRadius: inputRadius,
+                        borderRadius: separateMobileInputRow
+                            ? BorderRadius.zero
+                            : inputRadius,
                         child: BackdropFilter(
                           enabled:
-                              !widget.subagentReply ||
-                              widget.backgroundImageActive,
+                              !separateMobileInputRow &&
+                              (!widget.subagentReply ||
+                                  widget.backgroundImageActive),
                           filter: ui.ImageFilter.blur(sigmaX: 14, sigmaY: 14),
                           child: Container(
-                            decoration: BoxDecoration(
-                              // Translucent background over blurred content
-                              color: inputFillColor,
-                              borderRadius: inputRadius,
-                              // Use previous gray border for better contrast on white
-                              border: Border.all(
-                                color: isDark
-                                    ? theme.colorScheme.onSurface.withValues(
-                                        alpha: 0.10,
-                                      )
-                                    : theme.colorScheme.outline.withValues(
-                                        alpha: 0.20,
-                                      ),
-                                width: 1,
-                              ),
-                            ),
+                            decoration: separateMobileInputRow
+                                ? const BoxDecoration()
+                                : BoxDecoration(
+                                    // Translucent background over blurred content
+                                    color: inputFillColor,
+                                    borderRadius: inputRadius,
+                                    // Use previous gray border for better contrast on white
+                                    border: Border.all(
+                                      color: isDark
+                                          ? theme.colorScheme.onSurface
+                                                .withValues(alpha: 0.10)
+                                          : theme.colorScheme.outline
+                                                .withValues(alpha: 0.20),
+                                      width: 1,
+                                    ),
+                                  ),
                             child: Column(
                               mainAxisSize: MainAxisSize.min,
                               children: [
@@ -5187,6 +5214,72 @@ class _ChatInputBarState extends State<ChatInputBar>
                                                 ],
                                               ),
                                       ),
+                                    ),
+                                  )
+                                else if (separateMobileInputRow)
+                                  Flexible(
+                                    child: AnimatedSwitcher(
+                                      duration: const Duration(
+                                        milliseconds: 260,
+                                      ),
+                                      switchInCurve: Curves.easeOutCubic,
+                                      switchOutCurve: Curves.easeInCubic,
+                                      transitionBuilder: (child, anim) =>
+                                          FadeTransition(
+                                            opacity: anim,
+                                            child: SlideTransition(
+                                              position: Tween<Offset>(
+                                                begin: const Offset(0, 0.2),
+                                                end: Offset.zero,
+                                              ).animate(anim),
+                                              child: child,
+                                            ),
+                                          ),
+                                      child: _ownsVoiceSession
+                                          ? Padding(
+                                              key: const ValueKey(
+                                                'mobile-voice-recording-row',
+                                              ),
+                                              padding:
+                                                  const EdgeInsets.symmetric(
+                                                    horizontal: 2,
+                                                  ),
+                                              child: _buildVoiceRecordingRow(
+                                                context,
+                                                theme,
+                                              ),
+                                            )
+                                          : Padding(
+                                              key: const ValueKey(
+                                                'mobile-chat-input-row',
+                                              ),
+                                              padding:
+                                                  const EdgeInsets.symmetric(
+                                                    vertical: 2,
+                                                  ),
+                                              child: ConstrainedBox(
+                                                constraints:
+                                                    const BoxConstraints(
+                                                      minHeight: 48,
+                                                    ),
+                                                child: Row(
+                                                  crossAxisAlignment:
+                                                      CrossAxisAlignment.center,
+                                                  children: [
+                                                    if (voiceAction !=
+                                                        null) ...[
+                                                      voiceAction,
+                                                      const SizedBox(width: 4),
+                                                    ],
+                                                    Expanded(
+                                                      child: mobileEditor,
+                                                    ),
+                                                    const SizedBox(width: 4),
+                                                    sendActions,
+                                                  ],
+                                                ),
+                                              ),
+                                            ),
                                     ),
                                   )
                                 else if (isMobileLayout)

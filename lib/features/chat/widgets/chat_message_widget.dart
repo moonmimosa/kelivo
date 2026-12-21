@@ -3157,7 +3157,13 @@ class _ChatMessageWidgetState extends State<ChatMessageWidget> {
   }) {
     final cs = Theme.of(context).colorScheme;
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    BorderRadius radius = BorderRadius.circular(16);
+    final compactMobileBubble =
+        !PlatformUtils.isDesktopTarget && !widget.embeddedTranscript;
+    final radius = BorderRadius.circular(compactMobileBubble ? 12 : 16);
+    final padding = EdgeInsets.symmetric(
+      horizontal: compactMobileBubble ? 10 : 12,
+      vertical: compactMobileBubble ? 8 : 12,
+    );
     final showBubble =
         isUser ||
         context.select<SettingsProvider, bool>(
@@ -3166,7 +3172,7 @@ class _ChatMessageWidgetState extends State<ChatMessageWidget> {
     return buildSharedChatSurface(
       context,
       borderRadius: radius,
-      padding: const EdgeInsets.all(12),
+      padding: padding,
       defaultColor: isUser
           ? (isDark
                 ? cs.primary.withValues(alpha: 0.15)
