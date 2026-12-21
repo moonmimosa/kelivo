@@ -148,6 +148,7 @@ jobs:
           path: Kelivo_ios_*.ipa
 
       - name: 🚀 发布测试包（prerelease）
+        if: github.event_name == 'push'
         uses: softprops/action-gh-release@v2
         with:
           tag_name: nianlun-ios-${{ github.run_number }}
