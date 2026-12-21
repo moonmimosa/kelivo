@@ -26,6 +26,7 @@ class ConfigurableAvatar extends StatelessWidget {
     this.iconScale = .7,
     this.withBackground = true,
     this.backgroundColor,
+    this.borderRadius,
     this.normalizeRemoteIcons = false,
   });
 
@@ -37,6 +38,7 @@ class ConfigurableAvatar extends StatelessWidget {
   final double iconScale;
   final bool withBackground;
   final Color? backgroundColor;
+  final BorderRadius? borderRadius;
   final bool normalizeRemoteIcons;
 
   @override
@@ -86,7 +88,8 @@ class ConfigurableAvatar extends StatelessWidget {
         color: withBackground
             ? (backgroundColor ?? cs.primary.withValues(alpha: dark ? .18 : .1))
             : Colors.transparent,
-        shape: BoxShape.circle,
+        shape: borderRadius == null ? BoxShape.circle : BoxShape.rectangle,
+        borderRadius: borderRadius,
       ),
       alignment: Alignment.center,
       child: content,
@@ -168,7 +171,11 @@ class ConfigurableAvatar extends StatelessWidget {
       height: dimension,
       fit: brand ? BoxFit.contain : BoxFit.cover,
       // Crop photo frames without clipping brand artwork or error fallbacks.
-      frameBuilder: brand ? null : (_, child, _, _) => ClipOval(child: child),
+      frameBuilder: brand
+          ? null
+          : (_, child, _, _) => borderRadius == null
+                ? ClipOval(child: child)
+                : ClipRRect(borderRadius: borderRadius!, child: child),
       errorBuilder: (_, __, ___) => fallback,
     );
   }

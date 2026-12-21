@@ -1,6 +1,5 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
-
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -5614,6 +5613,18 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get displaySettingsPageShowUserAvatarSubtitle => '是否在聊天消息中显示用户头像';
+
+  @override
+  String get displaySettingsPageSquareChatAvatarsTitle => '聊天头像使用方形';
+
+  @override
+  String get displaySettingsPageSquareChatAvatarsSubtitle => '关闭后，聊天头像将显示为圆形';
+
+  @override
+  String get bottomToolsSheetCall => '语音通话';
+
+  @override
+  String get bottomToolsSheetCallUnavailable => '语音通话功能还未接入';
 
   @override
   String get displaySettingsPageShowUserNameTimestampTitle => '显示用户名称和时间戳';
@@ -25613,6 +25624,18 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get displaySettingsPageShowUserAvatarSubtitle => '是否在聊天消息中显示用户头像';
+
+  @override
+  String get displaySettingsPageSquareChatAvatarsTitle => '聊天头像使用方形';
+
+  @override
+  String get displaySettingsPageSquareChatAvatarsSubtitle => '关闭后，聊天头像将显示为圆形';
+
+  @override
+  String get bottomToolsSheetCall => '语音通话';
+
+  @override
+  String get bottomToolsSheetCallUnavailable => '语音通话功能还未接入';
 
   @override
   String get displaySettingsPageShowUserNameTimestampTitle => '显示用户名称和时间戳';
@@ -45627,6 +45650,18 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get displaySettingsPageShowUserAvatarSubtitle => '是否在聊天訊息中顯示使用者頭像';
+
+  @override
+  String get displaySettingsPageSquareChatAvatarsTitle => '聊天頭像使用方形';
+
+  @override
+  String get displaySettingsPageSquareChatAvatarsSubtitle => '關閉後，聊天頭像會顯示為圓形';
+
+  @override
+  String get bottomToolsSheetCall => '語音通話';
+
+  @override
+  String get bottomToolsSheetCallUnavailable => '語音通話功能尚未接入';
 
   @override
   String get displaySettingsPageShowUserNameTimestampTitle => '顯示使用者名稱與時間戳';

@@ -1,6 +1,5 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
-
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -5896,6 +5895,20 @@ class AppLocalizationsTr extends AppLocalizations {
   @override
   String get displaySettingsPageShowUserAvatarSubtitle =>
       'Sohbet mesajlarında kullanıcı avatarını göster';
+
+  @override
+  String get displaySettingsPageSquareChatAvatarsTitle =>
+      'Sohbet avatarları kare olsun';
+
+  @override
+  String get displaySettingsPageSquareChatAvatarsSubtitle =>
+      'Kapalıyken sohbet avatarları daire şeklinde görünür';
+
+  @override
+  String get bottomToolsSheetCall => 'Sesli arama';
+
+  @override
+  String get bottomToolsSheetCallUnavailable => 'Sesli arama henüz bağlanmadı';
 
   @override
   String get displaySettingsPageShowUserNameTimestampTitle =>

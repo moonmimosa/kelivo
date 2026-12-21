@@ -1499,6 +1499,16 @@ class ChatItemDisplaySettingsPage extends StatelessWidget {
               _iosDivider(context),
               _iosSwitchRow(
                 context,
+                icon: Lucide.Square,
+                label: l10n.displaySettingsPageSquareChatAvatarsTitle,
+                subtitle: l10n.displaySettingsPageSquareChatAvatarsSubtitle,
+                value: sp.squareChatAvatars,
+                onChanged: (v) =>
+                    context.read<SettingsProvider>().setSquareChatAvatars(v),
+              ),
+              _iosDivider(context),
+              _iosSwitchRow(
+                context,
                 icon: Lucide.MessageCircle,
                 label: l10n.displaySettingsPageShowUserNameTitle,
                 value: sp.showUserName,

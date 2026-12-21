@@ -327,6 +327,33 @@ void main() {
     },
   );
 
+  testWidgets('chat item display page persists square chat avatar setting', (
+    tester,
+  ) async {
+    final settings = SettingsProvider(createBusinessTestPreferences());
+    addTearDown(settings.dispose);
+    await settings.loaded;
+
+    await tester.pumpWidget(
+      ChangeNotifierProvider<SettingsProvider>.value(
+        value: settings,
+        child: const MaterialApp(
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: ChatItemDisplaySettingsPage(),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    final squareAvatars = find.text('Square Chat Avatars');
+    expect(squareAvatars, findsOneWidget);
+    expect(settings.squareChatAvatars, isTrue);
+    await tester.tap(squareAvatars);
+    await tester.pumpAndSettle();
+    expect(settings.squareChatAvatars, isFalse);
+  });
+
   testWidgets('behavior page shows long-paste threshold only when enabled', (
     tester,
   ) async {

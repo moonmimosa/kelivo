@@ -158,6 +158,8 @@ class HomeMobileScaffold extends StatelessWidget {
     );
 
     return AppBar(
+      centerTitle: true,
+      toolbarHeight: 44,
       systemOverlayStyle: (Theme.of(context).brightness == Brightness.dark)
           ? const SystemUiOverlayStyle(
               statusBarColor: Colors.transparent,
@@ -192,7 +194,7 @@ class HomeMobileScaffold extends StatelessWidget {
           );
         },
       ),
-      titleSpacing: 2,
+      titleSpacing: 0,
       title: useNewAssistantAvatarUx
           ? Row(
               children: [

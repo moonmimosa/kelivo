@@ -1,6 +1,5 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
-
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -5708,6 +5707,19 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get displaySettingsPageShowUserAvatarSubtitle => '채팅 메시지에 사용자 아바타 표시';
+
+  @override
+  String get displaySettingsPageSquareChatAvatarsTitle => '채팅 아바타를 사각형으로 표시';
+
+  @override
+  String get displaySettingsPageSquareChatAvatarsSubtitle =>
+      '끄면 채팅 아바타가 원형으로 표시됩니다';
+
+  @override
+  String get bottomToolsSheetCall => '음성 통화';
+
+  @override
+  String get bottomToolsSheetCallUnavailable => '음성 통화 기능은 아직 연결되지 않았습니다';
 
   @override
   String get displaySettingsPageShowUserNameTimestampTitle =>

@@ -23,7 +23,7 @@ import 'package:super_sliver_list/super_sliver_list.dart';
 
 import '../../../core/models/chat_message.dart';
 import '../../../core/providers/settings_provider.dart'
-    show TokenFooterPlacement, TokenFooterItem;
+    show SettingsProvider, TokenFooterPlacement, TokenFooterItem;
 import '../../../core/models/message_part.dart';
 import '../../../core/models/assistant.dart';
 import '../../../core/models/assistant_regex.dart';
@@ -1972,6 +1972,9 @@ class _MessageListViewState extends State<MessageListView> {
       chatFontScale: widget.chatFontScale,
       showModelIcon: widget.showModelIcon,
       showUserAvatar: widget.showUserAvatar,
+      squareChatAvatars: context.select<SettingsProvider, bool>(
+        (settings) => settings.squareChatAvatars,
+      ),
       showTokenStats: widget.showTokenStats,
       assistant: widget.assistant,
     );
@@ -2813,7 +2816,10 @@ class _MessageListViewState extends State<MessageListView> {
           ? CurrentModelIcon(
               providerKey: message.providerId,
               modelId: message.modelId,
-              size: 30,
+              size: _isDesktopPlatform ? 30 : 40,
+              borderRadius: presentation.squareChatAvatars
+                  ? BorderRadius.circular(5)
+                  : null,
             )
           : null,
       showModelIcon: useAssistAvatar ? false : presentation.showModelIcon,
@@ -3125,6 +3131,7 @@ final class _MessagePresentation {
     required this.chatFontScale,
     required this.showModelIcon,
     required this.showUserAvatar,
+    required this.squareChatAvatars,
     required this.showTokenStats,
     required this.assistant,
   });
@@ -3132,6 +3139,7 @@ final class _MessagePresentation {
   final double chatFontScale;
   final bool showModelIcon;
   final bool showUserAvatar;
+  final bool squareChatAvatars;
   final bool showTokenStats;
   final Assistant? assistant;
 }

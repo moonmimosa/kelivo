@@ -41,6 +41,12 @@ class BottomToolsSheet extends StatelessWidget {
     this.onPhotos,
     this.onUpload,
     this.onClear,
+    this.onSelectModel,
+    this.modelIcon,
+    this.onOpenTools,
+    this.onConfigureReasoning,
+    this.onQuickPhrase,
+    this.onPhoneCall,
     this.clearLabel,
     this.assistantId,
     this.conversationId,
@@ -51,6 +57,12 @@ class BottomToolsSheet extends StatelessWidget {
   final VoidCallback? onPhotos;
   final VoidCallback? onUpload;
   final VoidCallback? onClear;
+  final VoidCallback? onSelectModel;
+  final Widget? modelIcon;
+  final VoidCallback? onOpenTools;
+  final VoidCallback? onConfigureReasoning;
+  final VoidCallback? onQuickPhrase;
+  final VoidCallback? onPhoneCall;
   final String? clearLabel;
   final String? assistantId;
   final String? conversationId;
@@ -63,7 +75,8 @@ class BottomToolsSheet extends StatelessWidget {
     final maxHeight = MediaQuery.sizeOf(context).height * 0.8;
 
     Widget roundedAction({
-      required IconData icon,
+      IconData? icon,
+      Widget? customIcon,
       required String label,
       VoidCallback? onTap,
     }) {
@@ -84,11 +97,12 @@ class BottomToolsSheet extends StatelessWidget {
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  Icon(
-                    icon,
-                    size: 24,
-                    color: Theme.of(context).colorScheme.onSurface,
-                  ),
+                  customIcon ??
+                      Icon(
+                        icon,
+                        size: 24,
+                        color: Theme.of(context).colorScheme.onSurface,
+                      ),
                   const SizedBox(height: 6),
                   Text(label, style: const TextStyle(fontSize: 13)),
                 ],
@@ -144,6 +158,41 @@ class BottomToolsSheet extends StatelessWidget {
                       l10n: l10n,
                       roundedAction: roundedAction,
                     ),
+                    if (onSelectModel != null ||
+                        onOpenTools != null ||
+                        onConfigureReasoning != null ||
+                        onQuickPhrase != null) ...[
+                      Row(
+                        children: [
+                          if (onSelectModel != null)
+                            roundedAction(
+                              customIcon: modelIcon,
+                              icon: modelIcon == null ? Lucide.Boxes : null,
+                              label: l10n.chatInputBarSelectModelTooltip,
+                              onTap: onSelectModel,
+                            ),
+                          if (onOpenTools != null)
+                            roundedAction(
+                              icon: Lucide.ToolCase,
+                              label: l10n.chatInputBarToolsTooltip,
+                              onTap: onOpenTools,
+                            ),
+                          if (onConfigureReasoning != null)
+                            roundedAction(
+                              icon: Lucide.Brain,
+                              label: l10n.chatInputBarReasoningStrengthTooltip,
+                              onTap: onConfigureReasoning,
+                            ),
+                          if (onQuickPhrase != null)
+                            roundedAction(
+                              icon: Lucide.Zap,
+                              label: l10n.chatInputBarQuickPhraseTooltip,
+                              onTap: onQuickPhrase,
+                            ),
+                        ],
+                      ),
+                      const SizedBox(height: 12),
+                    ],
                     ToolsSheetRow(
                       key: const ValueKey('bottom-tools-browser'),
                       icon: Lucide.AppWindow,
@@ -160,6 +209,18 @@ class BottomToolsSheet extends StatelessWidget {
                         );
                       },
                     ),
+                    if (onPhoneCall != null) ...[
+                      const SizedBox(height: 8),
+                      ToolsSheetRow(
+                        icon: Lucide.Phone,
+                        label: l10n.bottomToolsSheetCall,
+                        onTap: () {
+                          Haptics.light();
+                          onClose?.call();
+                          onPhoneCall?.call();
+                        },
+                      ),
+                    ],
                     const SizedBox(height: 12),
                     _LearningAndClearSection(
                       clearLabel: clearLabel,

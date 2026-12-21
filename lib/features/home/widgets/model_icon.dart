@@ -18,6 +18,7 @@ class CurrentModelIcon extends StatelessWidget {
     this.withBackground = true,
     this.iconScale = .5,
     this.backgroundColor,
+    this.borderRadius,
   });
 
   final String? providerKey;
@@ -26,6 +27,7 @@ class CurrentModelIcon extends StatelessWidget {
   final double size; // outer diameter
   final bool withBackground; // whether to draw circular background
   final Color? backgroundColor; // override background color if provided
+  final BorderRadius? borderRadius;
 
   @override
   Widget build(BuildContext context) {
@@ -54,6 +56,7 @@ class CurrentModelIcon extends StatelessWidget {
       iconScale: iconScale,
       withBackground: withBackground,
       backgroundColor: backgroundColor,
+      borderRadius: borderRadius,
     );
   }
 }

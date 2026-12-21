@@ -109,10 +109,11 @@ class UserMessageEditState {
   final String previewText;
 }
 
-typedef RevealMessageMatch = Future<bool> Function(
-  bool Function() isCurrent, {
-  required bool waitForMount,
-});
+typedef RevealMessageMatch =
+    Future<bool> Function(
+      bool Function() isCurrent, {
+      required bool waitForMount,
+    });
 
 /// Controller that manages all state and service wiring for HomePage.
 ///
@@ -1062,6 +1063,11 @@ class HomePageController extends ChangeNotifier {
     };
     _viewModel.onConversationIdle = () {
       if (!_homeAppVisible) _releaseInactiveMessageCaches();
+    };
+    _viewModel.onUserMessageAppended = (conversationId) {
+      unawaited(
+        _nianlun?.syncConversation(conversationId) ?? Future<void>.value(),
+      );
     };
     _viewModel.onStreamFinished = (conversationId) {
       onFindGenerationFinished?.call(conversationId);

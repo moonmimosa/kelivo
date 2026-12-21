@@ -320,6 +320,7 @@ class ChatActions {
       chatService.beforeRemovingSubtask = null;
     }
     onMessagesChanged = null;
+    onUserMessageAppended = null;
     onSendPairAppended = null;
     onLoadingChanged = null;
     onContentUpdated = null;
@@ -619,6 +620,9 @@ class ChatActions {
 
   /// Called when messages list is updated.
   VoidCallback? onMessagesChanged;
+
+  /// Called after a regular user turn is persisted, before generation starts.
+  void Function(String conversationId)? onUserMessageAppended;
 
   /// Called once after a successful send pair is visible in the tail window.
   VoidCallback? onSendPairAppended;
@@ -1631,6 +1635,9 @@ class ChatActions {
       viewModel.restoreMessageUiState();
     }
     onMessagesChanged?.call();
+    if (!scheduled && input.subagentReport == null) {
+      onUserMessageAppended?.call(conversation.id);
+    }
     if (chatController.currentConversation?.id == conversation.id) {
       onSendPairAppended?.call();
     }

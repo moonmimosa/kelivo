@@ -15,12 +15,14 @@ class AvatarImage extends StatefulWidget {
     required this.size,
     required this.fallback,
     this.isNetwork = false,
+    this.borderRadius,
   });
 
   final String source;
   final double size;
   final Widget fallback;
   final bool isNetwork;
+  final BorderRadius? borderRadius;
 
   @override
   State<AvatarImage> createState() => _AvatarImageState();
@@ -97,15 +99,17 @@ class _AvatarImageState extends State<AvatarImage> {
               cacheRevision: widget.isNetwork ? AvatarCache.revision : null,
             );
       if (_image != image) _image = image;
-      return ClipOval(
-        child: Image(
-          image: _image!,
-          width: widget.size,
-          height: widget.size,
-          fit: BoxFit.cover,
-          errorBuilder: (_, __, ___) => widget.fallback,
-        ),
+      final imageWidget = Image(
+        image: _image!,
+        width: widget.size,
+        height: widget.size,
+        fit: BoxFit.cover,
+        errorBuilder: (_, __, ___) => widget.fallback,
       );
+      final borderRadius = widget.borderRadius;
+      return borderRadius == null
+          ? ClipOval(child: imageWidget)
+          : ClipRRect(borderRadius: borderRadius, child: imageWidget);
     },
   );
 }

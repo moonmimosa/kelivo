@@ -2157,13 +2157,16 @@ class _ChatMessageWidgetState extends State<ChatMessageWidget> {
   Widget _buildUserAvatar(
     String? avatarType,
     String? avatarValue,
-    ColorScheme cs,
-  ) {
+    ColorScheme cs, {
+    required bool squareChatAvatars,
+  }) {
+    final size = PlatformUtils.isDesktopTarget ? 32.0 : 40.0;
+    final borderRadius = squareChatAvatars ? BorderRadius.circular(5) : null;
     Widget avatarContent;
 
     if (avatarType == 'emoji' && avatarValue != null) {
       final bool isIOS = defaultTargetPlatform == TargetPlatform.iOS;
-      final double fs = 18;
+      final double fs = size * 0.55;
       final Offset? nudge = isIOS ? Offset(fs * 0.065, fs * -0.05) : null;
       avatarContent = Center(
         child: EmojiText(
@@ -2177,25 +2180,28 @@ class _ChatMessageWidgetState extends State<ChatMessageWidget> {
       avatarContent = AvatarImage(
         source: avatarValue,
         isNetwork: true,
-        size: 32,
-        fallback: Icon(Lucide.User, size: 18, color: cs.primary),
+        size: size,
+        borderRadius: borderRadius,
+        fallback: Icon(Lucide.User, size: size * 0.52, color: cs.primary),
       );
     } else if (avatarType == 'file' && avatarValue != null) {
       avatarContent = AvatarImage(
         source: avatarValue,
-        size: 32,
-        fallback: Icon(Lucide.User, size: 18, color: cs.primary),
+        size: size,
+        borderRadius: borderRadius,
+        fallback: Icon(Lucide.User, size: size * 0.52, color: cs.primary),
       );
     } else {
-      avatarContent = Icon(Lucide.User, size: 18, color: cs.primary);
+      avatarContent = Icon(Lucide.User, size: size * 0.52, color: cs.primary);
     }
 
     return Container(
-      width: 32,
-      height: 32,
+      width: size,
+      height: size,
       decoration: BoxDecoration(
         color: cs.primary.withValues(alpha: 0.1),
-        shape: BoxShape.circle,
+        shape: squareChatAvatars ? BoxShape.rectangle : BoxShape.circle,
+        borderRadius: borderRadius,
       ),
       child: avatarContent,
     );
@@ -2287,6 +2293,9 @@ class _ChatMessageWidgetState extends State<ChatMessageWidget> {
     );
     final userAvatarValue = context.select<UserProvider, String?>(
       (u) => u.avatarValue,
+    );
+    final squareChatAvatars = context.select<SettingsProvider, bool>(
+      (settings) => settings.squareChatAvatars,
     );
     final userMessageSettings = context
         .select<
@@ -2399,7 +2408,12 @@ class _ChatMessageWidgetState extends State<ChatMessageWidget> {
                 if (widget.showUserAvatar) ...[
                   const SizedBox(width: 8),
                   // User avatar
-                  _buildUserAvatar(userAvatarType, userAvatarValue, cs),
+                  _buildUserAvatar(
+                    userAvatarType,
+                    userAvatarValue,
+                    cs,
+                    squareChatAvatars: squareChatAvatars,
+                  ),
                 ],
               ],
             ),
@@ -3652,6 +3666,13 @@ class _ChatMessageWidgetState extends State<ChatMessageWidget> {
     final cs = Theme.of(context).colorScheme;
     final fg = computeChatSurfaceForegroundPalette(context);
     final l10n = AppLocalizations.of(context)!;
+    final squareChatAvatars = context.select<SettingsProvider, bool>(
+      (settings) => settings.squareChatAvatars,
+    );
+    final chatAvatarSize = PlatformUtils.isDesktopTarget ? 32.0 : 40.0;
+    final chatAvatarRadius = squareChatAvatars
+        ? BorderRadius.circular(5)
+        : null;
     final showModelName = context.select<SettingsProvider, bool>(
       (s) => s.showModelName,
     );
@@ -3787,20 +3808,26 @@ class _ChatMessageWidgetState extends State<ChatMessageWidget> {
                 child: Row(
                   children: [
                     if (widget.useAssistantAvatar) ...[
-                      _buildAssistantAvatar(cs),
+                      _buildAssistantAvatar(
+                        cs,
+                        squareChatAvatars: squareChatAvatars,
+                      ),
                       const SizedBox(width: 8),
                     ] else if (widget.showModelIcon) ...[
                       widget.modelIcon ??
                           Container(
-                            width: 32,
-                            height: 32,
+                            width: chatAvatarSize,
+                            height: chatAvatarSize,
                             decoration: BoxDecoration(
                               color: cs.secondary.withValues(alpha: 0.1),
-                              shape: BoxShape.circle,
+                              shape: squareChatAvatars
+                                  ? BoxShape.rectangle
+                                  : BoxShape.circle,
+                              borderRadius: chatAvatarRadius,
                             ),
                             child: Icon(
                               Lucide.Bot,
-                              size: 18,
+                              size: chatAvatarSize * 0.52,
                               color: cs.secondary,
                             ),
                           ),
@@ -4755,27 +4782,34 @@ class _ChatMessageWidgetState extends State<ChatMessageWidget> {
     }
   }
 
-  Widget _buildAssistantAvatar(ColorScheme cs) {
+  Widget _buildAssistantAvatar(
+    ColorScheme cs, {
+    required bool squareChatAvatars,
+  }) {
+    final size = PlatformUtils.isDesktopTarget ? 32.0 : 40.0;
+    final borderRadius = squareChatAvatars ? BorderRadius.circular(5) : null;
     final av = (widget.assistantAvatar ?? '').trim();
     if (av.isNotEmpty) {
       if (av.startsWith('http') || av.startsWith('/') || av.contains(':')) {
         return AvatarImage(
           source: av,
           isNetwork: av.startsWith('http'),
-          size: 32,
-          fallback: _assistantInitial(cs),
+          size: size,
+          borderRadius: borderRadius,
+          fallback: _assistantInitial(cs, squareChatAvatars: squareChatAvatars),
         );
       }
       // treat as emoji or single char label
       final bool isIOS = defaultTargetPlatform == TargetPlatform.iOS;
-      final double fs = 18;
+      final double fs = size * 0.55;
       final Offset? nudge = isIOS ? Offset(fs * 0.065, fs * -0.05) : null;
       return Container(
-        width: 32,
-        height: 32,
+        width: size,
+        height: size,
         decoration: BoxDecoration(
           color: cs.primary.withValues(alpha: 0.1),
-          shape: BoxShape.circle,
+          shape: squareChatAvatars ? BoxShape.rectangle : BoxShape.circle,
+          borderRadius: borderRadius,
         ),
         alignment: Alignment.center,
         child: EmojiText(
@@ -4786,18 +4820,21 @@ class _ChatMessageWidgetState extends State<ChatMessageWidget> {
         ),
       );
     }
-    return _assistantInitial(cs);
+    return _assistantInitial(cs, squareChatAvatars: squareChatAvatars);
   }
 
-  Widget _assistantInitial(ColorScheme cs) {
+  Widget _assistantInitial(ColorScheme cs, {required bool squareChatAvatars}) {
+    final size = PlatformUtils.isDesktopTarget ? 32.0 : 40.0;
+    final borderRadius = squareChatAvatars ? BorderRadius.circular(5) : null;
     final name = (widget.assistantName ?? '').trim();
     final ch = name.isNotEmpty ? name.characters.first.toUpperCase() : 'A';
     return Container(
-      width: 32,
-      height: 32,
+      width: size,
+      height: size,
       decoration: BoxDecoration(
         color: cs.primary.withValues(alpha: 0.1),
-        shape: BoxShape.circle,
+        shape: squareChatAvatars ? BoxShape.rectangle : BoxShape.circle,
+        borderRadius: borderRadius,
       ),
       alignment: Alignment.center,
       child: Text(

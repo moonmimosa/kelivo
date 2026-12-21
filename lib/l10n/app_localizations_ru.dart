@@ -1,6 +1,5 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
-
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -5927,6 +5926,21 @@ class AppLocalizationsRu extends AppLocalizations {
   @override
   String get displaySettingsPageShowUserAvatarSubtitle =>
       'Показывать аватар пользователя в сообщениях чата';
+
+  @override
+  String get displaySettingsPageSquareChatAvatarsTitle =>
+      'Квадратные аватары в чате';
+
+  @override
+  String get displaySettingsPageSquareChatAvatarsSubtitle =>
+      'Если выключить, аватары в чате будут круглыми';
+
+  @override
+  String get bottomToolsSheetCall => 'Голосовой звонок';
+
+  @override
+  String get bottomToolsSheetCallUnavailable =>
+      'Голосовые звонки пока не подключены';
 
   @override
   String get displaySettingsPageShowUserNameTimestampTitle =>
@@ -21244,7 +21258,8 @@ class AppLocalizationsRu extends AppLocalizations {
           'Сохранённые учётные данные могут быть отправлены на новый адрес.',
       'localCommand':
           'При подключении этот процесс запустится на вашем устройстве.',
-      'schedule': 'Эта задача может выполняться и расходовать средства модели, пока вас нет.',
+      'schedule':
+          'Эта задача может выполняться и расходовать средства модели, пока вас нет.',
       'bulk': 'Будет изменено несколько существующих записей.',
       'delete': 'Удаление нельзя отменить.',
       'overwrite': 'Содержимое существующего файла будет заменено.',

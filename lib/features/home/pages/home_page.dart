@@ -103,6 +103,7 @@ import '../widgets/learning_prompt_sheet.dart';
 import '../widgets/scroll_nav_buttons.dart';
 import '../widgets/message_list_view.dart';
 import '../widgets/chat_input_section.dart';
+import '../widgets/model_icon.dart';
 import '../widgets/conversation_system_prompt_button.dart';
 import '../widgets/chat_input_overlay_layout.dart';
 import '../widgets/chat_selection_app_bar.dart';
@@ -2579,8 +2580,37 @@ class _HomePageState extends State<HomePage>
   }
 
   void _toggleTools() async {
+    final pageContext = context;
     _controller.dismissKeyboard();
-    final assistantId = context.read<AssistantProvider>().currentAssistantId;
+    final assistantProvider = context.read<AssistantProvider>();
+    final conversation = _controller.currentConversation;
+    final assistant = assistantProvider.resolveConversationAssistant(
+      conversation?.assistantId,
+    );
+    final assistantId = assistant?.id;
+    final settings = context.read<SettingsProvider>();
+    final model = resolveChatModel(
+      settings,
+      conversation: conversation,
+      assistant: assistant,
+    );
+    final supportsModelTools =
+        model.providerKey != null &&
+        model.modelId != null &&
+        _controller.isToolModel(model.providerKey!, model.modelId!);
+    final quickPhraseProvider = context.read<QuickPhraseProvider>();
+    final hasQuickPhrases =
+        quickPhraseProvider.globalPhrases.isNotEmpty ||
+        (assistantId != null &&
+            quickPhraseProvider.getForAssistant(assistantId).isNotEmpty);
+    final modelIcon = model.providerKey != null && model.modelId != null
+        ? CurrentModelIcon(
+            providerKey: model.providerKey,
+            modelId: model.modelId,
+            size: 30,
+            withBackground: false,
+          )
+        : null;
     await showModalBottomSheet(
       context: context,
       isScrollControlled: true,
@@ -2606,6 +2636,52 @@ class _HomePageState extends State<HomePage>
                 onUpload: () {
                   Navigator.of(ctx).maybePop();
                   _controller.onPickFiles();
+                },
+                modelIcon: modelIcon,
+                onSelectModel: () async {
+                  await Navigator.of(ctx).maybePop();
+                  if (!mounted || !pageContext.mounted) return;
+                  await showModelSelectSheet(
+                    pageContext,
+                    controller: _controller,
+                  );
+                },
+                onOpenTools: supportsModelTools
+                    ? () async {
+                        await Navigator.of(ctx).maybePop();
+                        if (!mounted ||
+                            !pageContext.mounted ||
+                            assistantId == null) {
+                          return;
+                        }
+                        await showChatToolsSheet(
+                          pageContext,
+                          assistantId: assistantId,
+                          conversationId: conversation?.id,
+                        );
+                      }
+                    : null,
+                onConfigureReasoning: () async {
+                  await Navigator.of(ctx).maybePop();
+                  if (!mounted) return;
+                  await _openReasoningSettings();
+                },
+                onQuickPhrase: hasQuickPhrases
+                    ? () async {
+                        await Navigator.of(ctx).maybePop();
+                        if (!mounted) return;
+                        await _showQuickPhraseMenu();
+                      }
+                    : null,
+                onPhoneCall: () {
+                  if (!mounted || !pageContext.mounted) return;
+                  showAppSnackBar(
+                    pageContext,
+                    message: AppLocalizations.of(
+                      pageContext,
+                    )!.bottomToolsSheetCallUnavailable,
+                    type: NotificationType.info,
+                  );
                 },
                 onClear: () async {
                   await Navigator.of(ctx).maybePop();

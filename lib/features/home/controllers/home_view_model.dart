@@ -135,6 +135,8 @@ class HomeViewModel extends ChangeNotifier {
         _chatActions.subagents.isDelegationActive;
     // Wire up callbacks
     _chatActions.onMessagesChanged = _onMessagesChanged;
+    _chatActions.onUserMessageAppended = (conversationId) =>
+        onUserMessageAppended?.call(conversationId);
     _chatActions.onSendPairAppended = () => onScrollToBottom?.call();
     _chatActions.onLoadingChanged = _onLoadingChanged;
     _chatActions.onContentUpdated = _onContentUpdated;
@@ -387,6 +389,9 @@ class HomeViewModel extends ChangeNotifier {
 
   /// Completes once downstream work has taken over background execution.
   FutureOr<void> Function(ChatMessage message)? onAssistantMessageFinished;
+
+  /// Called after a regular user message is persisted and before generation.
+  void Function(String conversationId)? onUserMessageAppended;
 
   /// Called to schedule inline image sanitization.
   void Function(String messageId, String content, {bool immediate})?

@@ -253,6 +253,8 @@ class SettingsProvider extends ChangeNotifier {
   static const int minMemoryInjectionMaxItems = 1;
   static const int maxMemoryInjectionMaxItems = 100;
   static const String _displayShowUserAvatarKey = 'display_show_user_avatar_v1';
+  static const String _displaySquareChatAvatarsKey =
+      'display_square_chat_avatars_v1';
   static const String _displayShowModelIconKey = 'display_show_model_icon_v1';
   static const String _displayShowModelNameTimestampKey =
       'display_show_model_name_timestamp_v1';
@@ -1222,6 +1224,7 @@ class SettingsProvider extends ChangeNotifier {
     _desktopFullWidthChat =
         prefs.getBool(_displayDesktopFullWidthChatKey) ?? false;
     _showUserAvatar = prefs.getBool(_displayShowUserAvatarKey) ?? true;
+    _squareChatAvatars = prefs.getBool(_displaySquareChatAvatarsKey) ?? true;
     _showModelIcon = prefs.getBool(_displayShowModelIconKey) ?? true;
     _showModelNameTimestamp =
         prefs.getBool(_displayShowModelNameTimestampKey) ?? true;
@@ -5775,6 +5778,15 @@ Requirements:
     await prefs.setBool(_displayShowUserAvatarKey, v);
   }
 
+  bool _squareChatAvatars = true;
+  bool get squareChatAvatars => _squareChatAvatars;
+  Future<void> setSquareChatAvatars(bool value) async {
+    if (_squareChatAvatars == value) return;
+    _squareChatAvatars = value;
+    notifyListeners();
+    await _preferences.setBool(_displaySquareChatAvatarsKey, value);
+  }
+
   // Display: user name & timestamp (for user messages)
   bool _showUserNameTimestamp = true;
   bool get showUserNameTimestamp => _showUserNameTimestamp;
@@ -7582,6 +7594,7 @@ Requirements:
     copy._memoryInjectionMaxItems = _memoryInjectionMaxItems;
     copy._desktopFullWidthChat = _desktopFullWidthChat;
     copy._showUserAvatar = _showUserAvatar;
+    copy._squareChatAvatars = _squareChatAvatars;
     copy._showModelIcon = _showModelIcon;
     copy._showModelNameTimestamp = _showModelNameTimestamp;
     copy._showTokenStats = _showTokenStats;

@@ -1,6 +1,5 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
-
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -5850,6 +5849,20 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get displaySettingsPageShowUserAvatarSubtitle =>
       'Display user avatar in chat messages';
+
+  @override
+  String get displaySettingsPageSquareChatAvatarsTitle => 'Square Chat Avatars';
+
+  @override
+  String get displaySettingsPageSquareChatAvatarsSubtitle =>
+      'Turn off to use circular avatars in chat messages';
+
+  @override
+  String get bottomToolsSheetCall => 'Voice Call';
+
+  @override
+  String get bottomToolsSheetCallUnavailable =>
+      'Voice calling has not been connected yet';
 
   @override
   String get displaySettingsPageShowUserNameTimestampTitle =>
@@ -20582,7 +20595,8 @@ class AppLocalizationsEn extends AppLocalizations {
       locale: localeName,
       other:
           'This includes $count favorited replies, which will also leave your favorites.',
-      one: 'This includes 1 favorited reply, which will also leave your favorites.',
+      one:
+          'This includes 1 favorited reply, which will also leave your favorites.',
     );
     return '$_temp0';
   }

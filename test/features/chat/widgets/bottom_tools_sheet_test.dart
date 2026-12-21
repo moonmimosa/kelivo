@@ -156,6 +156,8 @@ void main() {
     VoidCallback? onCamera,
     VoidCallback? onPhotos,
     VoidCallback? onUpload,
+    VoidCallback? onSelectModel,
+    VoidCallback? onPhoneCall,
   }) async {
     tester.view.physicalSize = const Size(800, 1600);
     tester.view.devicePixelRatio = 1.0;
@@ -192,6 +194,8 @@ void main() {
                 onCamera: onCamera,
                 onPhotos: onPhotos,
                 onUpload: onUpload,
+                onSelectModel: onSelectModel,
+                onPhoneCall: onPhoneCall,
               ),
             ),
           ),
@@ -210,6 +214,25 @@ void main() {
       find.byKey(const ValueKey('bottom-tools-browser')),
     );
     expect(row.icon, Lucide.AppWindow);
+  });
+
+  testWidgets('shows model shortcut and voice-call entry when provided', (
+    tester,
+  ) async {
+    var selectedModel = 0;
+    var called = 0;
+    final l10n = await pumpSheet(
+      tester,
+      onSelectModel: () => selectedModel++,
+      onPhoneCall: () => called++,
+    );
+
+    expect(find.text(l10n.chatInputBarSelectModelTooltip), findsOneWidget);
+    expect(find.text(l10n.bottomToolsSheetCall), findsOneWidget);
+    await tester.tap(find.text(l10n.bottomToolsSheetCall));
+    await tester.pump();
+    expect(called, 1);
+    expect(selectedModel, 0);
   });
 
   testWidgets('hides camera and photos when those callbacks are null', (

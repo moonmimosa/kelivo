@@ -4819,6 +4819,20 @@ class _ChatInputBarState extends State<ChatInputBar>
           ),
       ],
     );
+    final Widget? voiceAction =
+        showVoiceInput || widget.onConfigureVoice != null
+        ? _CompactIconButton(
+            tooltip: showVoiceInput
+                ? AppLocalizations.of(context)!.chatInputBarVoiceInputTooltip
+                : AppLocalizations.of(context)!.asrServicesSectionTitle,
+            icon: Lucide.Mic,
+            onTap: _composerLocked || widget.loading || (asr?.isActive ?? false)
+                ? null
+                : showVoiceInput
+                ? () => unawaited(_startVoiceInput())
+                : widget.onConfigureVoice,
+          )
+        : null;
     final sendActions = Row(
       mainAxisSize: MainAxisSize.min,
       children: [
@@ -4846,18 +4860,8 @@ class _ChatInputBarState extends State<ChatInputBar>
         ],
         if (showContextUsage)
           _ContextUsageInputControl(onTap: widget.onOpenContextUsage),
-        if (showVoiceInput || widget.onConfigureVoice != null) ...[
-          _CompactIconButton(
-            tooltip: showVoiceInput
-                ? AppLocalizations.of(context)!.chatInputBarVoiceInputTooltip
-                : AppLocalizations.of(context)!.asrServicesSectionTitle,
-            icon: Lucide.Mic,
-            onTap: _composerLocked || widget.loading || (asr?.isActive ?? false)
-                ? null
-                : showVoiceInput
-                ? () => unawaited(_startVoiceInput())
-                : widget.onConfigureVoice,
-          ),
+        if (!isMobileLayout && voiceAction != null) ...[
+          voiceAction,
           SizedBox(width: widget.subagentReply ? 4 : 8),
         ],
         _CompactSendButton(
@@ -5183,6 +5187,60 @@ class _ChatInputBarState extends State<ChatInputBar>
                                                 ],
                                               ),
                                       ),
+                                    ),
+                                  )
+                                else if (isMobileLayout)
+                                  Flexible(
+                                    fit: expandedLayout
+                                        ? FlexFit.tight
+                                        : FlexFit.loose,
+                                    child: AnimatedSwitcher(
+                                      duration: const Duration(
+                                        milliseconds: 260,
+                                      ),
+                                      switchInCurve: Curves.easeOutCubic,
+                                      switchOutCurve: Curves.easeInCubic,
+                                      transitionBuilder: (child, anim) =>
+                                          FadeTransition(
+                                            opacity: anim,
+                                            child: SlideTransition(
+                                              position: Tween<Offset>(
+                                                begin: const Offset(0, 0.2),
+                                                end: Offset.zero,
+                                              ).animate(anim),
+                                              child: child,
+                                            ),
+                                          ),
+                                      child: _ownsVoiceSession
+                                          ? _buildVoiceRecordingRow(
+                                              context,
+                                              theme,
+                                            )
+                                          : Padding(
+                                              key: const ValueKey(
+                                                'mobile-chat-input-row',
+                                              ),
+                                              padding: const EdgeInsets.all(4),
+                                              child: ConstrainedBox(
+                                                constraints:
+                                                    const BoxConstraints(
+                                                      minHeight: 40,
+                                                    ),
+                                                child: Row(
+                                                  crossAxisAlignment:
+                                                      CrossAxisAlignment.end,
+                                                  children: [
+                                                    if (voiceAction !=
+                                                        null) ...[
+                                                      voiceAction,
+                                                      const SizedBox(width: 4),
+                                                    ],
+                                                    Expanded(child: editor),
+                                                    sendActions,
+                                                  ],
+                                                ),
+                                              ),
+                                            ),
                                     ),
                                   )
                                 else ...[

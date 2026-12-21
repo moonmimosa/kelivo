@@ -10579,6 +10579,30 @@ abstract class AppLocalizations {
   /// **'Display user avatar in chat messages'**
   String get displaySettingsPageShowUserAvatarSubtitle;
 
+  /// Toggle label in chat item display settings selecting square avatars instead of circular avatars for user and assistant chat messages.
+  ///
+  /// In en, this message translates to:
+  /// **'Square Chat Avatars'**
+  String get displaySettingsPageSquareChatAvatarsTitle;
+
+  /// Toggle subtitle explaining that turning off square chat avatars uses circular avatars.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn off to use circular avatars in chat messages'**
+  String get displaySettingsPageSquareChatAvatarsSubtitle;
+
+  /// Action label in the chat plus tools sheet for the future voice-call entry.
+  ///
+  /// In en, this message translates to:
+  /// **'Voice Call'**
+  String get bottomToolsSheetCall;
+
+  /// Informational snackbar shown when the voice-call entry is tapped before voice calling is connected.
+  ///
+  /// In en, this message translates to:
+  /// **'Voice calling has not been connected yet'**
+  String get bottomToolsSheetCallUnavailable;
+
   /// Toggle title in display settings that groups showing the user's name and timestamp in chat messages.
   ///
   /// In en, this message translates to:
