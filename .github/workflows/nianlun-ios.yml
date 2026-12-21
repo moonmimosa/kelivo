@@ -10,7 +10,7 @@ name: Nianlun iOS build (unsigned IPA)
 
 on:
   push:
-    branches: [wynut-v1.3.10]
+    branches: [wynut-v1.3.10, codex/wynut-ui-preview-20261221]
     paths-ignore: ['**.md']
   workflow_dispatch:
 
@@ -148,7 +148,7 @@ jobs:
           path: Kelivo_ios_*.ipa
 
       - name: 🚀 发布测试包（prerelease）
-        if: github.event_name == 'push'
+        if: github.ref == 'refs/heads/wynut-v1.3.10'
         uses: softprops/action-gh-release@v2
         with:
           tag_name: nianlun-ios-${{ github.run_number }}
