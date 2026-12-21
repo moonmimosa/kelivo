@@ -341,7 +341,7 @@ void main() {
     final editable = find.byType(EditableText);
     expect(tester.widget<EditableText>(editable).style.fontSize, 14);
 
-    await tester.runAsync(() => settings.setChatFontScale(1.25));
+    await tester.runAsync(() => settings.setAppFontScale(1.25));
     await tester.pumpAndSettle();
     expect(tester.widget<EditableText>(editable).style.fontSize, 17.5);
 

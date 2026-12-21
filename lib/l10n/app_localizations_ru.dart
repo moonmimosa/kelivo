@@ -5939,8 +5939,12 @@ class AppLocalizationsRu extends AppLocalizations {
   String get bottomToolsSheetCall => 'Голосовой звонок';
 
   @override
-  String get bottomToolsSheetCallUnavailable =>
-      'Голосовые звонки пока не подключены';
+  String get callhomeConnectNianlun =>
+      'Сначала подключите Няньлунь в настройках этого ассистента.';
+
+  @override
+  String get callhomeOpenFailed =>
+      'Не удалось открыть приложение звонков. Проверьте подключение к сети.';
 
   @override
   String get displaySettingsPageShowUserNameTimestampTitle =>
@@ -6267,7 +6271,7 @@ class AppLocalizationsRu extends AppLocalizations {
       'Автоматически создавать новый чат при запуске';
 
   @override
-  String get displaySettingsPageChatFontSizeTitle => 'Размер шрифта чата';
+  String get displaySettingsPageChatFontSizeTitle => 'Общий размер текста';
 
   @override
   String get displaySettingsPageAutoScrollEnableTitle => 'Автопрокрутка вниз';

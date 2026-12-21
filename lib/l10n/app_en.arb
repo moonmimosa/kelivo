@@ -3148,7 +3148,14 @@
   "displaySettingsPageSquareChatAvatarsTitle": "Square Chat Avatars",
   "displaySettingsPageSquareChatAvatarsSubtitle": "Turn off to use circular avatars in chat messages",
   "bottomToolsSheetCall": "Voice Call",
-  "bottomToolsSheetCallUnavailable": "Voice calling has not been connected yet",
+  "callhomeConnectNianlun": "Connect Nianlun in this assistant's settings before opening the call app.",
+  "@callhomeConnectNianlun": {
+    "description": "Informational message shown when opening the Callhome companion without a configured Nianlun connection for the current assistant."
+  },
+  "callhomeOpenFailed": "Couldn't open the call app. Check your network connection.",
+  "@callhomeOpenFailed": {
+    "description": "Warning shown when the operating system cannot open the external Callhome companion PWA."
+  },
   "displaySettingsPageShowUserNameTimestampTitle": "Show User Name & Timestamp",
   "displaySettingsPageShowUserNameTimestampSubtitle": "Show user name and the timestamp below it in chat messages",
   "displaySettingsPageShowUserNameTitle": "Show User Name",
@@ -3251,7 +3258,7 @@
   "desktopDisplaySettingsTopicPositionLeft": "Left",
   "desktopDisplaySettingsTopicPositionRight": "Right",
   "displaySettingsPageNewChatOnLaunchSubtitle": "Automatically create a new chat on launch",
-  "displaySettingsPageChatFontSizeTitle": "Chat Font Size",
+  "displaySettingsPageChatFontSizeTitle": "Global Font Size",
   "displaySettingsPageAutoScrollEnableTitle": "Auto-follow bottom",
   "displaySettingsPageAutoScrollDisabledLabel": "Off",
   "displaySettingsPageChatFontSampleText": "This is a sample chat text",
@@ -14334,10 +14341,7 @@
     "description": "Toggle subtitle explaining that turning off square chat avatars uses circular avatars."
   },
   "@bottomToolsSheetCall": {
-    "description": "Action label in the chat plus tools sheet for the future voice-call entry."
-  },
-  "@bottomToolsSheetCallUnavailable": {
-    "description": "Informational snackbar shown when the voice-call entry is tapped before voice calling is connected."
+    "description": "Action label in the chat plus tools sheet that opens the in-app voice conversation screen."
   },
   "@displaySettingsPageShowUserNameTimestampTitle": {
     "description": "Toggle title in display settings that groups showing the user's name and timestamp in chat messages."
@@ -14577,7 +14581,7 @@
     "description": "Hint explaining the new-chat-on-launch toggle creates a chat automatically at startup."
   },
   "@displaySettingsPageChatFontSizeTitle": {
-    "description": "Label for the chat font size setting, showing a scale value."
+    "description": "Label for the global app text-size setting, showing a scale value that applies across the app."
   },
   "@displaySettingsPageAutoScrollEnableTitle": {
     "description": "Label for the auto-follow-bottom setting controlling automatic scrolling to new messages."

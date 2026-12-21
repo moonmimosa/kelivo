@@ -5908,7 +5908,12 @@ class AppLocalizationsTr extends AppLocalizations {
   String get bottomToolsSheetCall => 'Sesli arama';
 
   @override
-  String get bottomToolsSheetCallUnavailable => 'Sesli arama henüz bağlanmadı';
+  String get callhomeConnectNianlun =>
+      'Önce bu asistanın ayarlarından Nianlun bağlantısını kurun.';
+
+  @override
+  String get callhomeOpenFailed =>
+      'Arama uygulaması açılamadı. Ağ bağlantınızı kontrol edin.';
 
   @override
   String get displaySettingsPageShowUserNameTimestampTitle =>
@@ -6233,7 +6238,7 @@ class AppLocalizationsTr extends AppLocalizations {
       'Başlatmada otomatik olarak yeni sohbet oluştur';
 
   @override
-  String get displaySettingsPageChatFontSizeTitle => 'Sohbet Yazı Boyutu';
+  String get displaySettingsPageChatFontSizeTitle => 'Genel Yazı Boyutu';
 
   @override
   String get displaySettingsPageAutoScrollEnableTitle =>

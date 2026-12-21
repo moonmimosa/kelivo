@@ -278,7 +278,7 @@ class _DisplaySettingsPageState extends State<DisplaySettingsPage> {
                 icon: Lucide.CaseSensitive,
                 label: l10n.displaySettingsPageChatFontSizeTitle,
                 detailBuilder: (ctx) {
-                  final scale = ctx.watch<SettingsProvider>().chatFontScale;
+                  final scale = ctx.watch<SettingsProvider>().appFontScale;
                   return Text(
                     '${(scale * 100).round()}%',
                     style: TextStyle(
@@ -503,10 +503,10 @@ class _DisplaySettingsPageState extends State<DisplaySettingsPage> {
         final cs = theme.colorScheme;
         final isDark = theme.brightness == Brightness.dark;
         final settings = context.watch<SettingsProvider>();
-        final percent = (settings.chatFontScale * 100).round();
+        final percent = (settings.appFontScale * 100).round();
         final title = l10n.displaySettingsPageChatFontSizeTitle;
 
-        void setPercent(int value) => settings.setChatFontScale(value / 100);
+        void setPercent(int value) => settings.setAppFontScale(value / 100);
         String formatPercent(dynamic value) => '${(value as num).round()}%';
 
         return SafeArea(
@@ -527,7 +527,7 @@ class _DisplaySettingsPageState extends State<DisplaySettingsPage> {
                   child: Text(
                     l10n.displaySettingsPageChatFontSampleText,
                     textAlign: TextAlign.center,
-                    style: TextStyle(fontSize: 16 * settings.chatFontScale),
+                    style: const TextStyle(fontSize: 16),
                   ),
                 ),
                 const SizedBox(height: 16),

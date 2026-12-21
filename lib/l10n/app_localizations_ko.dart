@@ -5719,7 +5719,10 @@ class AppLocalizationsKo extends AppLocalizations {
   String get bottomToolsSheetCall => '음성 통화';
 
   @override
-  String get bottomToolsSheetCallUnavailable => '음성 통화 기능은 아직 연결되지 않았습니다';
+  String get callhomeConnectNianlun => '먼저 이 어시스턴트 설정에서 연륜을 연결하세요.';
+
+  @override
+  String get callhomeOpenFailed => '통화 앱을 열 수 없습니다. 네트워크 연결을 확인하세요.';
 
   @override
   String get displaySettingsPageShowUserNameTimestampTitle =>
@@ -6008,7 +6011,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get displaySettingsPageNewChatOnLaunchSubtitle => '실행 시 자동으로 새 대화 생성';
 
   @override
-  String get displaySettingsPageChatFontSizeTitle => '채팅 글꼴 크기';
+  String get displaySettingsPageChatFontSizeTitle => '전체 글자 크기';
 
   @override
   String get displaySettingsPageAutoScrollEnableTitle => '하단 자동 따라가기';

@@ -1797,7 +1797,7 @@ class _ChatFontSizeRowState extends State<_ChatFontSizeRow> {
   @override
   void initState() {
     super.initState();
-    final scale = context.read<SettingsProvider>().chatFontScale;
+    final scale = context.read<SettingsProvider>().appFontScale;
     _controller = TextEditingController(text: '${(scale * 100).round()}');
   }
 
@@ -1812,7 +1812,7 @@ class _ChatFontSizeRowState extends State<_ChatFontSizeRow> {
     final n = double.tryParse(v);
     if (n == null) return;
     final clamped = (n / 100.0).clamp(0.5, 1.5);
-    context.read<SettingsProvider>().setChatFontScale(clamped);
+    context.read<SettingsProvider>().setAppFontScale(clamped);
     _controller.text = '${(clamped * 100).round()}';
   }
 
