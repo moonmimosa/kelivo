@@ -5927,6 +5927,10 @@ class AppLocalizationsTr extends AppLocalizations {
   String get displaySettingsPageShowUserNameTitle => 'Kullanıcı Adını Göster';
 
   @override
+  String get displaySettingsPageShowTimestampYearTitle =>
+      'Mesaj saatinde yılı göster';
+
+  @override
   String get displaySettingsPageShowUserTimestampTitle =>
       'Kullanıcı Zaman Damgasını Göster';
 

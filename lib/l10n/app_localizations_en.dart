@@ -5880,6 +5880,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get displaySettingsPageShowUserNameTitle => 'Show User Name';
 
   @override
+  String get displaySettingsPageShowTimestampYearTitle =>
+      'Show year in message timestamps';
+
+  @override
   String get displaySettingsPageShowUserTimestampTitle => 'Show User Timestamp';
 
   @override

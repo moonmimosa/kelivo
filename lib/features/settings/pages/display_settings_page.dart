@@ -1527,6 +1527,15 @@ class ChatItemDisplaySettingsPage extends StatelessWidget {
               _iosDivider(context),
               _iosSwitchRow(
                 context,
+                icon: Lucide.Calendar,
+                label: l10n.displaySettingsPageShowTimestampYearTitle,
+                value: sp.showTimestampYear,
+                onChanged: (v) =>
+                    context.read<SettingsProvider>().setShowTimestampYear(v),
+              ),
+              _iosDivider(context),
+              _iosSwitchRow(
+                context,
                 icon: Lucide.Ellipsis,
                 label: l10n.displaySettingsPageShowUserMessageActionsTitle,
                 value: sp.showUserMessageActions,

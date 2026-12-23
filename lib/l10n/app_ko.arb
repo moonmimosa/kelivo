@@ -1751,6 +1751,7 @@
   "displaySettingsPageShowUserNameTimestampTitle": "사용자 이름 및 타임스탬프 표시",
   "displaySettingsPageShowUserNameTimestampSubtitle": "채팅 메시지에 사용자 이름과 그 아래 타임스탬프 표시",
   "displaySettingsPageShowUserNameTitle": "사용자 이름 표시",
+  "displaySettingsPageShowTimestampYearTitle": "메시지 시간에 연도 표시",
   "displaySettingsPageShowUserTimestampTitle": "사용자 타임스탬프 표시",
   "displaySettingsPageShowUserMessageActionsTitle": "사용자 메시지 작업 표시",
   "displaySettingsPageShowUserMessageActionsSubtitle": "내 메시지 아래에 복사, 재전송, 더보기 버튼 표시",

@@ -3159,6 +3159,7 @@
   "displaySettingsPageShowUserNameTimestampTitle": "Show User Name & Timestamp",
   "displaySettingsPageShowUserNameTimestampSubtitle": "Show user name and the timestamp below it in chat messages",
   "displaySettingsPageShowUserNameTitle": "Show User Name",
+  "displaySettingsPageShowTimestampYearTitle": "Show year in message timestamps",
   "displaySettingsPageShowUserTimestampTitle": "Show User Timestamp",
   "displaySettingsPageShowUserMessageActionsTitle": "Show User Message Actions",
   "displaySettingsPageShowUserMessageActionsSubtitle": "Display copy, resend, and more buttons below your messages",

@@ -5736,6 +5736,9 @@ class AppLocalizationsKo extends AppLocalizations {
   String get displaySettingsPageShowUserNameTitle => '사용자 이름 표시';
 
   @override
+  String get displaySettingsPageShowTimestampYearTitle => '메시지 시간에 연도 표시';
+
+  @override
   String get displaySettingsPageShowUserTimestampTitle => '사용자 타임스탬프 표시';
 
   @override

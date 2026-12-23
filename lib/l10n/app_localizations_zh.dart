@@ -5640,6 +5640,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get displaySettingsPageShowUserNameTitle => '显示用户名称';
 
   @override
+  String get displaySettingsPageShowTimestampYearTitle => '时间显示年份';
+
+  @override
   String get displaySettingsPageShowUserTimestampTitle => '显示用户时间戳';
 
   @override
@@ -25652,6 +25655,9 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get displaySettingsPageShowUserNameTitle => '显示用户名称';
+
+  @override
+  String get displaySettingsPageShowTimestampYearTitle => '时间显示年份';
 
   @override
   String get displaySettingsPageShowUserTimestampTitle => '显示用户时间戳';
@@ -45681,6 +45687,9 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get displaySettingsPageShowUserNameTitle => '顯示使用者名稱';
+
+  @override
+  String get displaySettingsPageShowTimestampYearTitle => '時間顯示年份';
 
   @override
   String get displaySettingsPageShowUserTimestampTitle => '顯示使用者時間戳';

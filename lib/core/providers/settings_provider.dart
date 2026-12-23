@@ -275,6 +275,8 @@ class SettingsProvider extends ChangeNotifier {
   static const String _displayShowModelNameKey = 'display_show_model_name_v1';
   static const String _displayShowModelTimestampKey =
       'display_show_model_timestamp_v1';
+  static const String _displayShowTimestampYearKey =
+      'display_show_timestamp_year_v1';
   static const String _displayShowUserMessageActionsKey =
       'display_show_user_message_actions_v1';
   static const String _displayShowThinkingCardsKey =
@@ -1264,6 +1266,7 @@ class SettingsProvider extends ChangeNotifier {
         prefs.getBool(_displayShowModelNameKey) ?? legacyModelNameTs;
     _showModelTimestamp =
         prefs.getBool(_displayShowModelTimestampKey) ?? legacyModelNameTs;
+    _showTimestampYear = prefs.getBool(_displayShowTimestampYearKey) ?? false;
     _showUserMessageActions =
         prefs.getBool(_displayShowUserMessageActionsKey) ?? true;
     _showThinkingCards =
@@ -5878,6 +5881,15 @@ Requirements:
     await prefs.setBool(_displayShowModelTimestampKey, v);
   }
 
+  bool _showTimestampYear = false;
+  bool get showTimestampYear => _showTimestampYear;
+  Future<void> setShowTimestampYear(bool value) async {
+    if (_showTimestampYear == value) return;
+    _showTimestampYear = value;
+    notifyListeners();
+    await _preferences.setBool(_displayShowTimestampYearKey, value);
+  }
+
   // Display: token/context stats
   bool _showTokenStats = true;
   bool get showTokenStats => _showTokenStats;
@@ -7616,6 +7628,7 @@ Requirements:
     copy._showUserTimestamp = _showUserTimestamp;
     copy._showModelName = _showModelName;
     copy._showModelTimestamp = _showModelTimestamp;
+    copy._showTimestampYear = _showTimestampYear;
     copy._usageCurrency = _usageCurrency;
     copy._showThinkingCards = _showThinkingCards;
     copy._showToolCards = _showToolCards;

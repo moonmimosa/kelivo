@@ -5959,6 +5959,10 @@ class AppLocalizationsRu extends AppLocalizations {
       'Показывать имя пользователя';
 
   @override
+  String get displaySettingsPageShowTimestampYearTitle =>
+      'Показывать год во времени сообщений';
+
+  @override
   String get displaySettingsPageShowUserTimestampTitle =>
       'Показывать время пользователя';
 

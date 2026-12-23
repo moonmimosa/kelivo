@@ -1751,6 +1751,7 @@
   "displaySettingsPageShowUserNameTimestampTitle": "Kullanıcı Adı ve Zaman Damgasını Göster",
   "displaySettingsPageShowUserNameTimestampSubtitle": "Sohbet mesajlarında kullanıcı adını ve altındaki zaman damgasını göster",
   "displaySettingsPageShowUserNameTitle": "Kullanıcı Adını Göster",
+  "displaySettingsPageShowTimestampYearTitle": "Mesaj saatinde yılı göster",
   "displaySettingsPageShowUserTimestampTitle": "Kullanıcı Zaman Damgasını Göster",
   "displaySettingsPageShowUserMessageActionsTitle": "Kullanıcı Mesaj İşlemlerini Göster",
   "displaySettingsPageShowUserMessageActionsSubtitle": "Mesajlarınızın altında kopyala, yeniden gönder ve diğer düğmeleri göster",

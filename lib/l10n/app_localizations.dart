@@ -10627,6 +10627,12 @@ abstract class AppLocalizations {
   /// **'Show User Name'**
   String get displaySettingsPageShowUserNameTitle;
 
+  /// No description provided for @displaySettingsPageShowTimestampYearTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Show year in message timestamps'**
+  String get displaySettingsPageShowTimestampYearTitle;
+
   /// Toggle row label in display settings that shows or hides the timestamp on user messages.
   ///
   /// In en, this message translates to:

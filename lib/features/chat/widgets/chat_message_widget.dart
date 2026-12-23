@@ -1627,7 +1627,6 @@ class _ChatMessageWidgetState extends State<ChatMessageWidget> {
     }
   }
 
-  final DateFormat _dateFormat = DateFormat('yyyy-MM-dd HH:mm:ss');
   final ScrollController _reasoningScroll = ScrollController();
   bool _tickActive = false;
   // Local expand state for inline <think> card (defaults to expanded)
@@ -2304,6 +2303,7 @@ class _ChatMessageWidgetState extends State<ChatMessageWidget> {
             bool showActions,
             bool showName,
             bool showTimestamp,
+            bool showTimestampYear,
             bool enableMarkdown,
             int collapseChars,
           })
@@ -2312,6 +2312,7 @@ class _ChatMessageWidgetState extends State<ChatMessageWidget> {
             showActions: s.showUserMessageActions,
             showName: s.showUserName,
             showTimestamp: s.showUserTimestamp,
+            showTimestampYear: s.showTimestampYear,
             enableMarkdown: s.enableUserMarkdown,
             collapseChars: s.collapseLongUserMessages
                 ? s.collapseLongUserMessageChars
@@ -2338,6 +2339,9 @@ class _ChatMessageWidgetState extends State<ChatMessageWidget> {
     final visualText = mappedUser.text;
     final showUserActions =
         !widget.embeddedTranscript && userMessageSettings.showActions;
+    final timestampFormat = DateFormat(
+      userMessageSettings.showTimestampYear ? 'yyyy-MM-dd HH:mm' : 'HH:mm',
+    );
     final showVersionSwitcher = (widget.versionCount ?? 1) > 1;
     final mediaPreview = _buildAttachmentPreview(
       context,
@@ -2368,7 +2372,9 @@ class _ChatMessageWidgetState extends State<ChatMessageWidget> {
 
     return Padding(
       padding: EdgeInsets.symmetric(
-        horizontal: widget.embeddedTranscript ? 0 : 16,
+        horizontal: widget.embeddedTranscript
+            ? 0
+            : (PlatformUtils.isDesktopTarget ? 16 : 28),
         vertical: widget.embeddedTranscript ? 6 : 12,
       ),
       child: Column(
@@ -2397,7 +2403,7 @@ class _ChatMessageWidgetState extends State<ChatMessageWidget> {
                         const SizedBox(height: 2),
                       if (userMessageSettings.showTimestamp)
                         Text(
-                          _dateFormat.format(widget.message.timestamp),
+                          timestampFormat.format(widget.message.timestamp),
                           style: TextStyle(
                             fontSize: 11,
                             color: cs.onSurface.withValues(alpha: 0.5),
@@ -3685,6 +3691,12 @@ class _ChatMessageWidgetState extends State<ChatMessageWidget> {
     final showModelTimestamp = context.select<SettingsProvider, bool>(
       (s) => s.showModelTimestamp,
     );
+    final showTimestampYear = context.select<SettingsProvider, bool>(
+      (s) => s.showTimestampYear,
+    );
+    final timestampFormat = DateFormat(
+      showTimestampYear ? 'yyyy-MM-dd HH:mm' : 'HH:mm',
+    );
     final footerPlacement = context
         .select<SettingsProvider, TokenFooterPlacement>(
           (s) => s.tokenFooterPlacement,
@@ -3796,7 +3808,8 @@ class _ChatMessageWidgetState extends State<ChatMessageWidget> {
       alignEnd: false,
     );
 
-    final contentInsets = widget.embeddedTranscript
+    final contentInsets = widget.embeddedTranscript ||
+            !PlatformUtils.isDesktopTarget
         ? EdgeInsets.zero
         : const EdgeInsets.symmetric(
             horizontal: assistantMessageHorizontalPadding,
@@ -3860,7 +3873,7 @@ class _ChatMessageWidgetState extends State<ChatMessageWidget> {
                             ),
                           if (showModelTimestamp)
                             Text(
-                              _dateFormat.format(widget.message.timestamp),
+                              timestampFormat.format(widget.message.timestamp),
                               style: TextStyle(
                                 fontSize: 11,
                                 color: cs.onSurface.withValues(alpha: 0.5),
@@ -4449,10 +4462,25 @@ class _ChatMessageWidgetState extends State<ChatMessageWidget> {
         padding: EdgeInsets.symmetric(
           vertical: widget.embeddedTranscript ? 6 : 12,
         ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            buildMessageContent(),
+        child: Padding(
+          padding: EdgeInsets.symmetric(
+            horizontal: !widget.embeddedTranscript &&
+                    !PlatformUtils.isDesktopTarget
+                ? 28
+                : 0,
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+            if (!widget.embeddedTranscript && !PlatformUtils.isDesktopTarget)
+              ConstrainedBox(
+                constraints: BoxConstraints(
+                  maxWidth: MediaQuery.sizeOf(context).width * 0.75,
+                ),
+                child: buildMessageContent(),
+              )
+            else
+              buildMessageContent(),
             // Action buttons (hidden while generating)
             if (!widget.embeddedTranscript)
               AnimatedSwitcher(
@@ -4692,6 +4720,7 @@ class _ChatMessageWidgetState extends State<ChatMessageWidget> {
             ],
           ],
         ),
+      ),
       ),
     );
     return GeneratedImageMarkdownScope(

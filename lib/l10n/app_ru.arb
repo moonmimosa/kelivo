@@ -1751,6 +1751,7 @@
   "displaySettingsPageShowUserNameTimestampTitle": "Показывать имя пользователя и время",
   "displaySettingsPageShowUserNameTimestampSubtitle": "Показывать имя пользователя и время под ним в сообщениях чата",
   "displaySettingsPageShowUserNameTitle": "Показывать имя пользователя",
+  "displaySettingsPageShowTimestampYearTitle": "Показывать год во времени сообщений",
   "displaySettingsPageShowUserTimestampTitle": "Показывать время пользователя",
   "displaySettingsPageShowUserMessageActionsTitle": "Показывать действия с сообщениями пользователя",
   "displaySettingsPageShowUserMessageActionsSubtitle": "Показывать кнопки копирования, повторной отправки и другие под вашими сообщениями",
