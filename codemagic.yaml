@@ -37,7 +37,7 @@ workflows:
       - name: Prepare iSH sandbox dependencies
         script: |
           set -euo pipefail
-          HOMEBREW_NO_AUTO_UPDATE=1 HOMEBREW_NO_INSTALL_CLEANUP=1 brew install libarchive
+          HOMEBREW_NO_AUTO_UPDATE=1 HOMEBREW_NO_INSTALL_CLEANUP=1 brew install libarchive ninja
           python3 -m venv "$CM_BUILD_DIR/meson-venv"
           "$CM_BUILD_DIR/meson-venv/bin/python" -m pip install --disable-pip-version-check meson==1.12.1
           export PATH="$CM_BUILD_DIR/meson-venv/bin:$PATH"
