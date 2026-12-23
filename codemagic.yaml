@@ -1,1 +1,93 @@
-workflows:  wynut-ios:    name: Wynut iOS test IPA    max_build_duration: 120    instance_type: mac_mini_m2    environment:      flutter: 3.47.6      xcode: latest    cache:      cache_paths:        - $HOME/.pub-cache        - $HOME/.cargo/registry        - ios/sandbox/build        - ios/sandbox/resources/alpine-rootfs.zip        - ios/sandbox/resources/libvdso.so.elf    scripts:      - name: Configure Flutter and inject empty fallback key        script: |          set -euo pipefail          flutter config --no-enable-swift-package-manager          mkdir -p lib/secrets          cat > lib/secrets/fallback.dart <<'EOF'          const String siliconflowFallbackKey = '';          EOF      - name: Set Wynut app identity and build version        script: |          set -euo pipefail          sed -i '' -E 's/PRODUCT_BUNDLE_IDENTIFIER = psyche\.kelivo(\.[A-Za-z]+)?;/PRODUCT_BUNDLE_IDENTIFIER = psyche.kelivo.nianlun\1;/g' ios/Runner.xcodeproj/project.pbxproj          while IFS= read -r file; do            sed -i '' 's/group\.psyche\.kelivo/group.psyche.kelivo.nianlun/g' "$file"          done < <(grep -rl 'group\.psyche\.kelivo' ios lib --include='*.plist' --include='*.entitlements' --include='*.swift' --include='*.dart' || true)          /usr/libexec/PlistBuddy -c 'Set :CFBundleDisplayName wynut' ios/Runner/Info.plist          PUBSPEC_VERSION="$(grep '^version:' pubspec.yaml | sed 's/version: //' | tr -d ' \r')"          SHORT_SHA="$(git rev-parse --short HEAD)"          echo "WYNUT_VERSION=${PUBSPEC_VERSION}_wynut_${SHORT_SHA}" >> "$CM_ENV"          echo "Building Wynut ${PUBSPEC_VERSION}_wynut_${SHORT_SHA}"      - name: Prepare iSH sandbox dependencies        script: |          set -euo pipefail          HOMEBREW_NO_AUTO_UPDATE=1 HOMEBREW_NO_INSTALL_CLEANUP=1 brew install libarchive          python3 -m venv "$CM_BUILD_DIR/meson-venv"          "$CM_BUILD_DIR/meson-venv/bin/python" -m pip install --disable-pip-version-check meson==1.12.1          export PATH="$CM_BUILD_DIR/meson-venv/bin:$PATH"          command -v ninja          install_rust_toolchain() {            curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y --profile minimal            source "$HOME/.cargo/env"          }          if ! command -v rustc >/dev/null 2>&1; then install_rust_toolchain; fi          RUST_SYSROOT="$(rustc --print sysroot)"          RUST_HOST="$(rustc -vV | sed -n 's/^host: //p')"          RUST_LLD="$RUST_SYSROOT/lib/rustlib/$RUST_HOST/bin/rust-lld"          if [ ! -x "$RUST_LLD" ]; then            install_rust_toolchain            RUST_SYSROOT="$(rustc --print sysroot)"            RUST_HOST="$(rustc -vV | sed -n 's/^host: //p')"            RUST_LLD="$RUST_SYSROOT/lib/rustlib/$RUST_HOST/bin/rust-lld"          fi          test -x "$RUST_LLD"          mkdir -p "$CM_BUILD_DIR/wynut-linker"          ln -sf "$RUST_LLD" "$CM_BUILD_DIR/wynut-linker/ld.lld"          export PATH="$CM_BUILD_DIR/wynut-linker:$PATH"          echo "LLVM_CLANG=$(xcrun --find clang)" >> "$CM_ENV"          ios/sandbox/ensure_artifacts.sh      - name: Run Wynut integration tests        script: |          set -euo pipefail          flutter pub get          flutter test \            test/core/services/nianlun_client_test.dart \            test/features/home/nianlun_binding_test.dart \            test/features/home/pages/home_creation_return_test.dart \            test/features/home/callhome_entry_uri_test.dart \            test/features/home/widgets/chat_input_bar_asr_test.dart \            test/features/home/widgets/chat_input_bar_focus_test.dart \            test/features/settings/pages/display_settings_page_test.dart \            test/settings_provider_business_preferences_test.dart \            test/shared/widgets/app_text_scale_test.dart \            test/features/assistant/services/period_estimate_test.dart \            test/openai_kimi_compat_test.dart \            test/core/services/backup/data_sync_backup_file_test.dart \            test/core/database/forward_compat_normalize_test.dart \            --reporter expanded      - name: Build unsigned iOS IPA        script: |          set -euo pipefail          flutter build ios --release --no-codesign          mkdir -p "$CM_BUILD_DIR/Payload"          cp -R build/ios/iphoneos/Runner.app "$CM_BUILD_DIR/Payload/Runner.app"          (cd "$CM_BUILD_DIR" && zip -qr "Kelivo_ios_${WYNUT_VERSION}.ipa" Payload)          rm -rf "$CM_BUILD_DIR/Payload"    artifacts:      - Kelivo_ios_*.ipa      - flutter_drive.log
+workflows:
+  wynut-ios:
+    name: Wynut iOS test IPA
+    max_build_duration: 120
+    instance_type: mac_mini_m2
+    environment:
+      flutter: 3.47.6
+      xcode: latest
+    cache:
+      cache_paths:
+        - $HOME/.pub-cache
+        - $HOME/.cargo/registry
+        - ios/sandbox/build
+        - ios/sandbox/resources/alpine-rootfs.zip
+        - ios/sandbox/resources/libvdso.so.elf
+    scripts:
+      - name: Configure Flutter and inject empty fallback key
+        script: |
+          set -euo pipefail
+          flutter config --no-enable-swift-package-manager
+          mkdir -p lib/secrets
+          cat > lib/secrets/fallback.dart <<'EOF'
+          const String siliconflowFallbackKey = '';
+          EOF
+      - name: Set Wynut app identity and build version
+        script: |
+          set -euo pipefail
+          sed -i '' -E 's/PRODUCT_BUNDLE_IDENTIFIER = psyche\.kelivo(\.[A-Za-z]+)?;/PRODUCT_BUNDLE_IDENTIFIER = psyche.kelivo.nianlun\1;/g' ios/Runner.xcodeproj/project.pbxproj
+          while IFS= read -r file; do
+            sed -i '' 's/group\.psyche\.kelivo/group.psyche.kelivo.nianlun/g' "$file"
+          done < <(grep -rl 'group\.psyche\.kelivo' ios lib --include='*.plist' --include='*.entitlements' --include='*.swift' --include='*.dart' || true)
+          /usr/libexec/PlistBuddy -c 'Set :CFBundleDisplayName wynut' ios/Runner/Info.plist
+          PUBSPEC_VERSION="$(grep '^version:' pubspec.yaml | sed 's/version: //' | tr -d ' \r')"
+          SHORT_SHA="$(git rev-parse --short HEAD)"
+          echo "WYNUT_VERSION=${PUBSPEC_VERSION}_wynut_${SHORT_SHA}" >> "$CM_ENV"
+          echo "Building Wynut ${PUBSPEC_VERSION}_wynut_${SHORT_SHA}"
+      - name: Prepare iSH sandbox dependencies
+        script: |
+          set -euo pipefail
+          HOMEBREW_NO_AUTO_UPDATE=1 HOMEBREW_NO_INSTALL_CLEANUP=1 brew install libarchive
+          python3 -m venv "$CM_BUILD_DIR/meson-venv"
+          "$CM_BUILD_DIR/meson-venv/bin/python" -m pip install --disable-pip-version-check meson==1.12.1
+          export PATH="$CM_BUILD_DIR/meson-venv/bin:$PATH"
+          command -v ninja
+          install_rust_toolchain() {
+            curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y --profile minimal
+            source "$HOME/.cargo/env"
+          }
+          if ! command -v rustc >/dev/null 2>&1; then install_rust_toolchain; fi
+          RUST_SYSROOT="$(rustc --print sysroot)"
+          RUST_HOST="$(rustc -vV | sed -n 's/^host: //p')"
+          RUST_LLD="$RUST_SYSROOT/lib/rustlib/$RUST_HOST/bin/rust-lld"
+          if [ ! -x "$RUST_LLD" ]; then
+            install_rust_toolchain
+            RUST_SYSROOT="$(rustc --print sysroot)"
+            RUST_HOST="$(rustc -vV | sed -n 's/^host: //p')"
+            RUST_LLD="$RUST_SYSROOT/lib/rustlib/$RUST_HOST/bin/rust-lld"
+          fi
+          test -x "$RUST_LLD"
+          mkdir -p "$CM_BUILD_DIR/wynut-linker"
+          ln -sf "$RUST_LLD" "$CM_BUILD_DIR/wynut-linker/ld.lld"
+          export PATH="$CM_BUILD_DIR/wynut-linker:$PATH"
+          echo "LLVM_CLANG=$(xcrun --find clang)" >> "$CM_ENV"
+          ios/sandbox/ensure_artifacts.sh
+      - name: Run Wynut integration tests
+        script: |
+          set -euo pipefail
+          flutter pub get
+          flutter test \
+            test/core/services/nianlun_client_test.dart \
+            test/features/home/nianlun_binding_test.dart \
+            test/features/home/pages/home_creation_return_test.dart \
+            test/features/home/callhome_entry_uri_test.dart \
+            test/features/home/widgets/chat_input_bar_asr_test.dart \
+            test/features/home/widgets/chat_input_bar_focus_test.dart \
+            test/features/settings/pages/display_settings_page_test.dart \
+            test/settings_provider_business_preferences_test.dart \
+            test/shared/widgets/app_text_scale_test.dart \
+            test/features/assistant/services/period_estimate_test.dart \
+            test/openai_kimi_compat_test.dart \
+            test/core/services/backup/data_sync_backup_file_test.dart \
+            test/core/database/forward_compat_normalize_test.dart \
+            --reporter expanded
+      - name: Build unsigned iOS IPA
+        script: |
+          set -euo pipefail
+          flutter build ios --release --no-codesign
+          mkdir -p "$CM_BUILD_DIR/Payload"
+          cp -R build/ios/iphoneos/Runner.app "$CM_BUILD_DIR/Payload/Runner.app"
+          (cd "$CM_BUILD_DIR" && zip -qr "Kelivo_ios_${WYNUT_VERSION}.ipa" Payload)
+          rm -rf "$CM_BUILD_DIR/Payload"
+    artifacts:
+      - Kelivo_ios_*.ipa
