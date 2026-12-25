@@ -10,167 +10,187 @@
 
 
 @main
-@objc class AppDelegate: FlutterAppDelegate {
-   private let safeLaunch = SafeLaunchShortcut()
-   private let fileSaveHandler = NativeFileSaveHandler()
-   private let backgroundGenerationHandler = MobileBackgroundHandler()
-   private let oauthHandler = IosOAuthHandler()
-   private let deviceLocalToolsHandler = DeviceLocalToolsHandler()
-   private let iosTranslationHandler = IosTranslationHandler()
-   private let scheduledTaskNotifications = ScheduledTaskNotifications()
-   private let incomingShareHandler = IosIncomingShareHandler()
-   private let browserViewportInsets = BrowserViewportInsetsBridge()
-   private let browserScroll = BrowserScrollBridge()
-   // The presenter is only constructed on iOS 26 and later.
-   private var iosSelectionMenuHandler: AnyObject?
+@objc class AppDelegate: FlutterAppDelegate, FlutterImplicitEngineDelegate {
+  private let safeLaunch = SafeLaunchShortcut()
+  private let fileSaveHandler = NativeFileSaveHandler()
+  private let backgroundGenerationHandler = MobileBackgroundHandler()
+  private let oauthHandler = IosOAuthHandler()
+  private let deviceLocalToolsHandler = DeviceLocalToolsHandler()
+  private let iosTranslationHandler = IosTranslationHandler()
+  private let scheduledTaskNotifications = ScheduledTaskNotifications()
+  private let incomingShareHandler = IosIncomingShareHandler()
+  private let browserViewportInsets = BrowserViewportInsetsBridge()
+  private let browserScroll = BrowserScrollBridge()
+  private var selectionMenuChannel: FlutterMethodChannel?
+  private var iosSelectionMenuHandler: AnyObject?
+  private var workspacePlugin: WorkspacePlugin?
+  private var didConfigureScene = false
 
   override func application(
     _ application: UIApplication,
     didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]?
   ) -> Bool {
-    let openingSafeLaunch = (launchOptions?[.shortcutItem] as? UIApplicationShortcutItem)
-      .map { safeLaunch.receive($0) } ?? false
     applyBackupPolicy()
-    GeneratedPluginRegistrant.register(with: self)
-    if let registrar = registrar(forPlugin: "BrowserGlass") {
-      registrar.register(
-        BrowserGlassViewFactory(messenger: registrar.messenger()),
-        withId: "app.browser_glass"
-      )
-    }
-    // FlutterAppDelegate forwards foreground presentation and cold/warm taps
-    // to flutter_local_notifications. Assigning a delegate requests no access.
+    // FlutterAppDelegate forwards notification presentation and taps to
+    // flutter_local_notifications. Assigning a delegate requests no access.
     UNUserNotificationCenter.current().delegate = self
-    if let controller = window?.rootViewController as? FlutterViewController {
-      let selectionMenuChannel = FlutterMethodChannel(name: "app.ios_selection_menu", binaryMessenger: controller.binaryMessenger)
-      if #available(iOS 26.0, *) {
-        let handler = IosSelectionMenuHandler(view: controller.view, channel: selectionMenuChannel)
-        iosSelectionMenuHandler = handler
-        selectionMenuChannel.setMethodCallHandler { [weak handler] call, result in
-          guard let handler else { result(false); return }
-          handler.handle(call, result: result)
-        }
-      } else {
-        selectionMenuChannel.setMethodCallHandler { call, result in
-          result(call.method == "isAvailable" ? false : FlutterMethodNotImplemented)
-        }
-      }
-      browserViewportInsets.register(messenger: controller.binaryMessenger, window: window) {
-        ($0 as? InAppWebView)?.browserNativeViewId
-      }
-      browserScroll.register(messenger: controller.binaryMessenger, window: window) {
-        ($0 as? InAppWebView)?.browserNativeViewId
-      }
-      safeLaunch.register(messenger: controller.binaryMessenger)
-      incomingShareHandler.register(messenger: controller.binaryMessenger)
-      let clipboardChannel = FlutterMethodChannel(name: "app.clipboard", binaryMessenger: controller.binaryMessenger)
-      clipboardChannel.setMethodCallHandler { (call: FlutterMethodCall, result: @escaping FlutterResult) in
-        if call.method == "getClipboardImages" {
-          var paths: [String] = []
-          if let image = UIPasteboard.general.image {
-            if let data = image.pngData() ?? image.jpegData(compressionQuality: 0.95) {
-              let tmp = NSTemporaryDirectory()
-              let filename = "pasted_\(Int(Date().timeIntervalSince1970 * 1000)).png"
-              let url = URL(fileURLWithPath: tmp).appendingPathComponent(filename)
-              do {
-                try data.write(to: url)
-                paths.append(url.path)
-              } catch {
-                // ignore write error
-              }
-            }
-          }
-          result(paths)
-        } else {
-          result(FlutterMethodNotImplemented)
-        }
-      }
+    return super.application(application, didFinishLaunchingWithOptions: launchOptions)
+  }
 
-      let fileSaveChannel = FlutterMethodChannel(name: "app.file_save", binaryMessenger: controller.binaryMessenger)
-      fileSaveHandler.presentingViewController = controller
-      fileSaveHandler.channel = fileSaveChannel
-      fileSaveChannel.setMethodCallHandler { [weak self] (call: FlutterMethodCall, result: @escaping FlutterResult) in
-        guard ["saveFileFromPath", "saveImageToGallery", "cancelSave"].contains(call.method) else {
-          result(FlutterMethodNotImplemented)
+  func didInitializeImplicitFlutterEngine(_ engineBridge: FlutterImplicitEngineBridge) {
+    GeneratedPluginRegistrant.register(with: engineBridge.pluginRegistry)
+
+    let registrar = engineBridge.applicationRegistrar
+    let messenger = registrar.messenger()
+    registrar.register(BrowserGlassViewFactory(messenger: messenger), withId: "app.browser_glass")
+
+    safeLaunch.register(messenger: messenger)
+    incomingShareHandler.register(messenger: messenger)
+
+    let selectionChannel = FlutterMethodChannel(
+      name: "app.ios_selection_menu",
+      binaryMessenger: messenger
+    )
+    selectionChannel.setMethodCallHandler { call, result in
+      result(call.method == "isAvailable" ? false : FlutterMethodNotImplemented)
+    }
+    selectionMenuChannel = selectionChannel
+
+    let clipboardChannel = FlutterMethodChannel(name: "app.clipboard", binaryMessenger: messenger)
+    clipboardChannel.setMethodCallHandler { call, result in
+      guard call.method == "getClipboardImages" else {
+        result(FlutterMethodNotImplemented)
+        return
+      }
+      var paths: [String] = []
+      if let image = UIPasteboard.general.image,
+         let data = image.pngData() ?? image.jpegData(compressionQuality: 0.95) {
+        let filename = "pasted_\(Int(Date().timeIntervalSince1970 * 1000)).png"
+        let url = URL(fileURLWithPath: NSTemporaryDirectory()).appendingPathComponent(filename)
+        do {
+          try data.write(to: url)
+          paths.append(url.path)
+        } catch {
+          // Ignore clipboard image write errors.
+        }
+      }
+      result(paths)
+    }
+
+    let fileSaveChannel = FlutterMethodChannel(name: "app.file_save", binaryMessenger: messenger)
+    fileSaveHandler.channel = fileSaveChannel
+    fileSaveChannel.setMethodCallHandler { [weak self] call, result in
+      guard ["saveFileFromPath", "saveImageToGallery", "cancelSave"].contains(call.method) else {
+        result(FlutterMethodNotImplemented)
+        return
+      }
+      self?.fileSaveHandler.handle(call: call, result: result)
+    }
+
+    backgroundGenerationHandler.configure(messenger: messenger)
+    scheduledTaskNotifications.configure(messenger: messenger)
+
+    let oauthChannel = FlutterMethodChannel(name: "app.oauth", binaryMessenger: messenger)
+    oauthChannel.setMethodCallHandler { [weak self] call, result in
+      self?.oauthHandler.handle(call: call, result: result)
+    }
+
+    let translationChannel = FlutterMethodChannel(name: "app.ios_translation", binaryMessenger: messenger)
+    translationChannel.setMethodCallHandler { [weak self] call, result in
+      self?.iosTranslationHandler.handle(call: call, result: result)
+    }
+
+    let deviceToolsChannel = FlutterMethodChannel(name: "app.device_tools", binaryMessenger: messenger)
+    deviceToolsChannel.setMethodCallHandler { [weak self] call, result in
+      self?.deviceLocalToolsHandler.handle(call: call, result: result)
+    }
+
+    let storageChannel = FlutterMethodChannel(name: "app.device_storage", binaryMessenger: messenger)
+    storageChannel.setMethodCallHandler { call, result in
+      switch call.method {
+      case "freeBytes":
+        guard let directory = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask).first else {
+          result(nil)
           return
         }
-        self?.fileSaveHandler.handle(call: call, result: result)
-      }
-
-      backgroundGenerationHandler.configure(messenger: controller.binaryMessenger)
-      scheduledTaskNotifications.configure(messenger: controller.binaryMessenger)
-
-      let oauthChannel = FlutterMethodChannel(name: "app.oauth", binaryMessenger: controller.binaryMessenger)
-      oauthHandler.presentationAnchor = window
-      oauthChannel.setMethodCallHandler { [weak self] call, result in
-        self?.oauthHandler.handle(call: call, result: result)
-      }
-
-      let iosTranslationChannel = FlutterMethodChannel(name: "app.ios_translation", binaryMessenger: controller.binaryMessenger)
-      iosTranslationHandler.presentingViewController = controller
-      iosTranslationChannel.setMethodCallHandler { [weak self] call, result in
-        self?.iosTranslationHandler.handle(call: call, result: result)
-      }
- 
-       let deviceToolsChannel = FlutterMethodChannel(name: "app.device_tools", binaryMessenger: controller.binaryMessenger)
-       deviceToolsChannel.setMethodCallHandler { [weak self] call, result in
-         self?.deviceLocalToolsHandler.handle(call: call, result: result)
-       }
-
-      WorkspacePlugin.register(messenger: controller.binaryMessenger, presenter: controller)
-
-      // Free space on the volume holding the app's data. Uses the "important
-      // usage" capacity, which is what iOS will actually free up for data the
-      // app cannot regenerate -- the plain available-capacity value understates
-      // it and would make the app skip copies it could have made.
-      let storageChannel = FlutterMethodChannel(name: "app.device_storage", binaryMessenger: controller.binaryMessenger)
-      storageChannel.setMethodCallHandler { call, result in
-        switch call.method {
-        case "freeBytes":
-          guard let directory = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask).first else {
-            result(nil)
+        do {
+          let values = try directory.resourceValues(forKeys: [.volumeAvailableCapacityForImportantUsageKey])
+          if let capacity = values.volumeAvailableCapacityForImportantUsage {
+            result(NSNumber(value: capacity))
             return
           }
-          do {
-            let values = try directory.resourceValues(forKeys: [.volumeAvailableCapacityForImportantUsageKey])
-            if let capacity = values.volumeAvailableCapacityForImportantUsage {
-              result(NSNumber(value: capacity))
-              return
-            }
-          } catch {
-            // Fall through: the caller treats a missing answer as "unknown".
-          }
-          result(nil)
-
-        // Keep standalone local-copy directories excluded as well as the app
-        // roots protected by AppBackupPolicy.
-        case "excludeFromBackup":
-          guard
-            let arguments = call.arguments as? [String: Any],
-            let path = arguments["path"] as? String,
-            !path.isEmpty
-          else {
-            result(FlutterError(code: "invalid_args", message: "Missing path.", details: nil))
-            return
-          }
-          var url = URL(fileURLWithPath: path)
-          var values = URLResourceValues()
-          values.isExcludedFromBackup = true
-          do {
-            try url.setResourceValues(values)
-            result(true)
-          } catch {
-            result(FlutterError(code: "exclude_failed", message: error.localizedDescription, details: nil))
-          }
-
-        default:
-          result(FlutterMethodNotImplemented)
+        } catch {
+          // Fall through when capacity cannot be queried.
         }
+        result(nil)
+      case "excludeFromBackup":
+        guard
+          let arguments = call.arguments as? [String: Any],
+          let path = arguments["path"] as? String,
+          !path.isEmpty
+        else {
+          result(FlutterError(code: "invalid_args", message: "Missing path.", details: nil))
+          return
+        }
+        var url = URL(fileURLWithPath: path)
+        var values = URLResourceValues()
+        values.isExcludedFromBackup = true
+        do {
+          try url.setResourceValues(values)
+          result(true)
+        } catch {
+          result(FlutterError(code: "exclude_failed", message: error.localizedDescription, details: nil))
+        }
+      default:
+        result(FlutterMethodNotImplemented)
       }
     }
-    let launched = super.application(application, didFinishLaunchingWithOptions: launchOptions)
-    // UIKit must not deliver a cold shortcut a second time after activation.
-    return openingSafeLaunch ? false : launched
+
+    workspacePlugin = WorkspacePlugin.register(messenger: messenger, presenter: nil)
+  }
+
+  /// Binds native features that require the scene's live Flutter view controller.
+  func sceneDidBecomeActive(window: UIWindow?) {
+    // Reapply for existing installs and directories replaced while suspended.
+    applyBackupPolicy()
+    guard
+      !didConfigureScene,
+      let window,
+      let controller = window.rootViewController as? FlutterViewController
+    else {
+      return
+    }
+    didConfigureScene = true
+
+    if #available(iOS 26.0, *), let selectionMenuChannel {
+      let handler = IosSelectionMenuHandler(view: controller.view, channel: selectionMenuChannel)
+      iosSelectionMenuHandler = handler
+      selectionMenuChannel.setMethodCallHandler { [weak handler] call, result in
+        guard let handler else { result(false); return }
+        handler.handle(call, result: result)
+      }
+    }
+
+    browserViewportInsets.register(messenger: controller.binaryMessenger, window: window) {
+      ($0 as? InAppWebView)?.browserNativeViewId
+    }
+    browserScroll.register(messenger: controller.binaryMessenger, window: window) {
+      ($0 as? InAppWebView)?.browserNativeViewId
+    }
+    fileSaveHandler.presentingViewController = controller
+    oauthHandler.presentationAnchor = window
+    iosTranslationHandler.presentingViewController = controller
+    workspacePlugin?.setPresenter(controller)
+  }
+
+  func handleShortcut(_ shortcutItem: UIApplicationShortcutItem) -> Bool {
+    safeLaunch.receive(shortcutItem)
+  }
+
+  func handleOpenURL(_ url: URL) -> Bool {
+    if backgroundGenerationHandler.receive(url) { return true }
+    if incomingShareHandler.receive(url) { return true }
+    return url.scheme == "kelivo" && url.host == "oauth-return"
   }
 
   override func application(
@@ -178,25 +198,18 @@
     performActionFor shortcutItem: UIApplicationShortcutItem,
     completionHandler: @escaping (Bool) -> Void
   ) {
-    if safeLaunch.receive(shortcutItem) {
+    if handleShortcut(shortcutItem) {
       completionHandler(true)
     } else {
       super.application(application, performActionFor: shortcutItem, completionHandler: completionHandler)
     }
   }
 
-  override func applicationDidBecomeActive(_ application: UIApplication) {
-    // Reapply for existing installs and directories replaced while suspended.
-    applyBackupPolicy()
-    super.applicationDidBecomeActive(application)
-  }
-
   private func applyBackupPolicy() {
     do {
       try AppBackupPolicy.apply(in: URL(fileURLWithPath: NSHomeDirectory(), isDirectory: true))
     } catch {
-      // Metadata errors must not stop users from accessing or exporting data.
-      // The next foreground activation retries the exclusion.
+      // Metadata errors must not stop access. A later foreground activation retries.
       NSLog("[AppBackupPolicy] Could not exclude app data from backup: %@", String(describing: error))
     }
   }
@@ -206,8 +219,6 @@
     willPresent notification: UNNotification,
     withCompletionHandler completionHandler: @escaping (UNNotificationPresentationOptions) -> Void
   ) {
-    // In the foreground the shared scheduler can execute the due task. Avoid
-    // displaying its fallback reminder immediately before its result arrives.
     if notification.request.identifier.hasPrefix("scheduled-task:"),
        notification.request.content.userInfo["scheduledPrepared"] as? Bool == false {
       completionHandler([])
@@ -228,15 +239,9 @@
     open url: URL,
     options: [UIApplication.OpenURLOptionsKey: Any] = [:]
   ) -> Bool {
-    if backgroundGenerationHandler.receive(url) { return true }
-    if incomingShareHandler.receive(url) { return true }
-    if url.scheme == "kelivo" && url.host == "oauth-return" {
-      return true
-    }
-    return super.application(app, open: url, options: options)
+    handleOpenURL(url) || super.application(app, open: url, options: options)
   }
 }
-
 /// Retain a cold action until Dart installs its handler. A warm action goes
 /// straight to the running app. Neither case persists into another launch.
 final class SafeLaunchShortcut {

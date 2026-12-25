@@ -10,9 +10,13 @@ final class WorkspaceDirectoryAccess: NSObject, UIDocumentPickerDelegate {
   private var pickerResult: FlutterResult?
   private weak var presenter: UIViewController?
 
-  init(presenter: UIViewController) {
+  init(presenter: UIViewController?) {
     self.presenter = presenter
     super.init()
+  }
+
+  func setPresenter(_ presenter: UIViewController) {
+    self.presenter = presenter
   }
 
   func pick(result: @escaping FlutterResult) {

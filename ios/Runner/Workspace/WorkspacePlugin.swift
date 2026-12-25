@@ -23,13 +23,13 @@ final class WorkspacePlugin: NSObject, FlutterStreamHandler {
   private var externalMounts: [[String: Any]] = []
   private var externalMountsApplied = false
 
-  private init(presenter: UIViewController) {
+  private init(presenter: UIViewController?) {
     directories = WorkspaceDirectoryAccess(presenter: presenter)
     super.init()
   }
 
   @discardableResult
-  static func register(messenger: FlutterBinaryMessenger, presenter: UIViewController) -> WorkspacePlugin {
+  static func register(messenger: FlutterBinaryMessenger, presenter: UIViewController?) -> WorkspacePlugin {
     let plugin = WorkspacePlugin(presenter: presenter)
     let methods = FlutterMethodChannel(name: methodChannelName, binaryMessenger: messenger)
     methods.setMethodCallHandler { [weak plugin] call, result in
@@ -54,6 +54,10 @@ final class WorkspacePlugin: NSObject, FlutterStreamHandler {
       ])
     }
     return plugin
+  }
+
+  func setPresenter(_ presenter: UIViewController) {
+    directories.setPresenter(presenter)
   }
 
   func onListen(withArguments arguments: Any?, eventSink events: @escaping FlutterEventSink)

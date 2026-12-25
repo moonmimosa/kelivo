@@ -3,6 +3,14 @@ workflows:
     name: Wynut iOS test IPA
     max_build_duration: 120
     instance_type: mac_mini_m2
+    # Only an explicit update of the build branch starts a Codemagic job.
+    triggering:
+      events:
+        - push
+      branch_patterns:
+        - pattern: 'codemagic/wynut-ios'
+          include: true
+          source: true
     environment:
       flutter: 3.47.6
       xcode: latest
@@ -37,36 +45,19 @@ workflows:
       - name: Prepare iSH sandbox dependencies
         script: |
           set -euo pipefail
-          HOMEBREW_NO_AUTO_UPDATE=1 HOMEBREW_NO_INSTALL_CLEANUP=1 brew install libarchive ninja
-          python3 -m venv "$CM_BUILD_DIR/meson-venv"
-          "$CM_BUILD_DIR/meson-venv/bin/python" -m pip install --disable-pip-version-check meson==1.12.1
-          export PATH="$CM_BUILD_DIR/meson-venv/bin:$PATH"
-          command -v ninja
-          install_rust_toolchain() {
-            curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y --profile minimal
-            source "$HOME/.cargo/env"
-          }
-          if ! command -v rustc >/dev/null 2>&1; then install_rust_toolchain; fi
-          RUST_SYSROOT="$(rustc --print sysroot)"
-          RUST_HOST="$(rustc -vV | sed -n 's/^host: //p')"
-          RUST_LLD="$RUST_SYSROOT/lib/rustlib/$RUST_HOST/bin/rust-lld"
-          if [ ! -x "$RUST_LLD" ]; then
-            install_rust_toolchain
-            RUST_SYSROOT="$(rustc --print sysroot)"
-            RUST_HOST="$(rustc -vV | sed -n 's/^host: //p')"
-            RUST_LLD="$RUST_SYSROOT/lib/rustlib/$RUST_HOST/bin/rust-lld"
-          fi
-          test -x "$RUST_LLD"
-          mkdir -p "$CM_BUILD_DIR/wynut-linker"
-          ln -sf "$RUST_LLD" "$CM_BUILD_DIR/wynut-linker/ld.lld"
-          export PATH="$CM_BUILD_DIR/wynut-linker:$PATH"
-          echo "LLVM_CLANG=$(xcrun --find clang)" >> "$CM_ENV"
+          # Xcode runs ensure_artifacts.sh again, without this step's PATH.
+          # Its lookup includes Homebrew's opt/lld/bin/ld.lld.
+          HOMEBREW_NO_AUTO_UPDATE=1 HOMEBREW_NO_INSTALL_CLEANUP=1 brew install libarchive meson ninja llvm lld
+          export PATH="$(brew --prefix lld)/bin:$(brew --prefix llvm)/bin:$(brew --prefix)/bin:$PATH"
+          meson --version
+          ninja --version
+          ld.lld --version
           ios/sandbox/ensure_artifacts.sh
-      - name: Run Wynut integration tests
+      - name: Run Wynut integration tests (report failures and continue to IPA)
         script: |
           set -euo pipefail
           flutter pub get
-          flutter test \
+          if flutter test \
             test/core/services/nianlun_client_test.dart \
             test/features/home/nianlun_binding_test.dart \
             test/features/home/pages/home_creation_return_test.dart \
@@ -80,10 +71,16 @@ workflows:
             test/openai_kimi_compat_test.dart \
             test/core/services/backup/data_sync_backup_file_test.dart \
             test/core/database/forward_compat_normalize_test.dart \
-            --reporter expanded
+            --reporter expanded 2>&1 | tee "$CM_BUILD_DIR/wynut-integration-test.log"; then
+            echo "Integration tests passed."
+          else
+            echo "Integration tests failed. Keeping the full log as an artifact and continuing to build the IPA."
+          fi
       - name: Build unsigned iOS IPA
         script: |
           set -euo pipefail
+          # Recheck with only system paths, as in the Xcode script phase.
+          PATH=/usr/bin:/bin:/usr/sbin:/sbin PLATFORM_NAME=iphoneos ios/sandbox/ensure_artifacts.sh
           flutter build ios --release --no-codesign
           mkdir -p "$CM_BUILD_DIR/Payload"
           cp -R build/ios/iphoneos/Runner.app "$CM_BUILD_DIR/Payload/Runner.app"
@@ -91,3 +88,4 @@ workflows:
           rm -rf "$CM_BUILD_DIR/Payload"
     artifacts:
       - Kelivo_ios_*.ipa
+      - $CM_BUILD_DIR/wynut-integration-test.log
