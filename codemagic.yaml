@@ -79,13 +79,8 @@ workflows:
       - name: Build unsigned iOS IPA
         script: |
           set -euo pipefail
-          # Require a linker at one of the paths checked by the Runner phase.
-          linker="$(brew --prefix lld)/bin/ld.lld"
-          if [[ ! -x "$linker" ]] || ! grep -Fq "$linker" ios/sandbox/ensure_artifacts.sh; then
-            echo "error: Xcode iSH phase cannot locate $linker" >&2
-            exit 1
-          fi
-          "$linker" --version
+          # Recheck with only system paths, as in the Xcode script phase.
+          PATH=/usr/bin:/bin:/usr/sbin:/sbin PLATFORM_NAME=iphoneos ios/sandbox/ensure_artifacts.sh
           flutter build ios --release --no-codesign
           mkdir -p "$CM_BUILD_DIR/Payload"
           cp -R build/ios/iphoneos/Runner.app "$CM_BUILD_DIR/Payload/Runner.app"
