@@ -27,7 +27,9 @@ env:
 jobs:
   ios:
     name: 构建 iOS（年轮测试包）
-    runs-on: macos-26
+    # macos-latest is the public hosted label with available capacity. It
+    # currently resolves to the current macOS/Xcode image needed for iOS 27.
+    runs-on: macos-latest
 
     steps:
       - name: 📦 检出代码
