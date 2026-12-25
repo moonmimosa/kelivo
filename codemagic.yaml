@@ -3,6 +3,14 @@ workflows:
     name: Wynut iOS test IPA
     max_build_duration: 120
     instance_type: mac_mini_m2
+    # Only an explicit update of the build branch starts a Codemagic job.
+    triggering:
+      events:
+        - push
+      branch_patterns:
+        - pattern: 'codemagic/wynut-ios'
+          include: true
+          source: true
     environment:
       flutter: 3.47.6
       xcode: latest
@@ -37,28 +45,13 @@ workflows:
       - name: Prepare iSH sandbox dependencies
         script: |
           set -euo pipefail
-          HOMEBREW_NO_AUTO_UPDATE=1 HOMEBREW_NO_INSTALL_CLEANUP=1 brew install libarchive meson ninja llvm
-          export PATH="/opt/homebrew/opt/llvm/bin:/opt/homebrew/bin:$PATH"
-          command -v ninja
-          install_rust_toolchain() {
-            curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y --profile minimal
-            source "$HOME/.cargo/env"
-          }
-          if ! command -v rustc >/dev/null 2>&1; then install_rust_toolchain; fi
-          RUST_SYSROOT="$(rustc --print sysroot)"
-          RUST_HOST="$(rustc -vV | sed -n 's/^host: //p')"
-          RUST_LLD="$RUST_SYSROOT/lib/rustlib/$RUST_HOST/bin/rust-lld"
-          if [ ! -x "$RUST_LLD" ]; then
-            install_rust_toolchain
-            RUST_SYSROOT="$(rustc --print sysroot)"
-            RUST_HOST="$(rustc -vV | sed -n 's/^host: //p')"
-            RUST_LLD="$RUST_SYSROOT/lib/rustlib/$RUST_HOST/bin/rust-lld"
-          fi
-          test -x "$RUST_LLD"
-          mkdir -p "$CM_BUILD_DIR/wynut-linker"
-          ln -sf "$RUST_LLD" "$CM_BUILD_DIR/wynut-linker/ld.lld"
-          export PATH="$CM_BUILD_DIR/wynut-linker:$PATH"
-          echo "LLVM_CLANG=$(xcrun --find clang)" >> "$CM_ENV"
+          # Xcode runs ensure_artifacts.sh again, without this step's PATH.
+          # Its lookup includes Homebrew's opt/lld/bin/ld.lld.
+          HOMEBREW_NO_AUTO_UPDATE=1 HOMEBREW_NO_INSTALL_CLEANUP=1 brew install libarchive meson ninja llvm lld
+          export PATH="$(brew --prefix lld)/bin:$(brew --prefix llvm)/bin:$(brew --prefix)/bin:$PATH"
+          meson --version
+          ninja --version
+          ld.lld --version
           ios/sandbox/ensure_artifacts.sh
       - name: Run Wynut integration tests (report failures and continue to IPA)
         script: |
@@ -86,6 +79,13 @@ workflows:
       - name: Build unsigned iOS IPA
         script: |
           set -euo pipefail
+          # Require a linker at one of the paths checked by the Runner phase.
+          linker="$(brew --prefix lld)/bin/ld.lld"
+          if [[ ! -x "$linker" ]] || ! grep -Fq "$linker" ios/sandbox/ensure_artifacts.sh; then
+            echo "error: Xcode iSH phase cannot locate $linker" >&2
+            exit 1
+          fi
+          "$linker" --version
           flutter build ios --release --no-codesign
           mkdir -p "$CM_BUILD_DIR/Payload"
           cp -R build/ios/iphoneos/Runner.app "$CM_BUILD_DIR/Payload/Runner.app"
