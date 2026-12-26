@@ -735,8 +735,6 @@
 				"$(SRCROOT)/sandbox/build/$(PLATFORM_NAME)/libish_emu.a",
 				"$(SRCROOT)/sandbox/build/$(PLATFORM_NAME)/libfakefs.a",
 				"$(SRCROOT)/sandbox/build/$(PLATFORM_NAME)/.kelivo-ish-build",
-				"$(SRCROOT)/sandbox/build/fakefsify",
-				"$(SRCROOT)/sandbox/build/ish",
 				"$(SRCROOT)/sandbox/build/include/ish/cpu-offsets.h",
 				"$(SRCROOT)/sandbox/resources/alpine-rootfs.zip",
 				"$(SRCROOT)/sandbox/resources/libvdso.so.elf",

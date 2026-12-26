@@ -108,9 +108,6 @@ for f in "$SLICE_DIR/libish.a" "$SLICE_DIR/libish_emu.a" "$SLICE_DIR/libfakefs.a
         break
     fi
 done
-if [ ! -x "$BUILD_DIR/fakefsify" ] || [ ! -x "$BUILD_DIR/ish" ]; then
-    need_ish=1
-fi
 if [ ! -d "$BUILD_DIR/include" ] || [ -z "$(ls -A "$BUILD_DIR/include" 2>/dev/null)" ]; then
     need_ish=1
 fi
@@ -141,6 +138,14 @@ else
         echo "ensure_artifacts: zip VERSION '${got:-<missing>}' != '${expected}'; rebuilding rootfs"
         need_rootfs=1
     fi
+fi
+
+# Intel can cross-compile the device libraries but cannot run the ARM iSH CLI.
+if [ "$(uname -m)" = x86_64 ]; then
+    [ "$need_rootfs" -eq 0 ] || die "Intel builds require a matching prebuilt alpine-rootfs.zip"
+    [ "$(unzip -p "$ZIP_PATH" .arch)" = aarch64 ] || die "Expected an aarch64 rootfs"
+elif [ ! -x "$BUILD_DIR/fakefsify" ] || [ ! -x "$BUILD_DIR/ish" ]; then
+    need_ish=1
 fi
 
 # prepare_alpine_rootfs.sh rewrites resources/VERSION (an Xcode inputPath).

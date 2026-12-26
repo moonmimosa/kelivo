@@ -10,7 +10,7 @@ name: Nianlun iOS build (unsigned IPA)
 
 on:
   push:
-    branches: [wynut-v1.3.10, codex/wynut-ui-preview-20261221, codex/callhome-wynut-20261221, codemagic/wynut-ios]
+    branches: [wynut-v1.3.10, codex/wynut-ui-preview-20261221, codex/callhome-wynut-20261221, codemagic/wynut-ios, ci/wynut-ios-intel]
     paths-ignore: ['**.md']
   workflow_dispatch:
 
@@ -27,9 +27,7 @@ env:
 jobs:
   ios:
     name: 构建 iOS（年轮测试包）
-    # macos-latest is the public hosted label with available capacity. It
-    # currently resolves to the current macOS/Xcode image needed for iOS 27.
-    runs-on: macos-latest
+    runs-on: ${{ github.ref == 'refs/heads/ci/wynut-ios-intel' && 'macos-26-intel' || 'macos-latest' }}
 
     steps:
       - name: 📦 检出代码
@@ -85,38 +83,31 @@ jobs:
             ios/sandbox/resources/libvdso.so.elf
           key: ${{ runner.os }}-${{ runner.arch }}-ish-sandbox-${{ hashFiles('ios/sandbox/build_ish.sh', 'ios/sandbox/ensure_artifacts.sh', 'ios/sandbox/patches/*.patch', 'ios/sandbox/prepare_alpine_rootfs.sh', 'ios/sandbox/resources/VERSION') }}
 
-      - name: 🧰 准备 iSH 沙箱产物
+      - name: 取用同版本的 Alpine 文件系统（Intel 构建机）
+        if: runner.arch == 'X64'
+        shell: bash
         run: |
-          HOMEBREW_NO_AUTO_UPDATE=1 HOMEBREW_NO_INSTALL_CLEANUP=1 brew install libarchive
-          python3 -m venv "$RUNNER_TEMP/meson-venv"
-          "$RUNNER_TEMP/meson-venv/bin/python" -m pip install --disable-pip-version-check meson==1.12.1
-          echo "$RUNNER_TEMP/meson-venv/bin" >> "$GITHUB_PATH"
-          export PATH="$RUNNER_TEMP/meson-venv/bin:$PATH"
-          command -v meson
-          command -v ninja
-          install_rust_toolchain() {
-            curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y --profile minimal
-            source "$HOME/.cargo/env"
-          }
-          if ! command -v rustc >/dev/null 2>&1; then
-            install_rust_toolchain
-          fi
-          RUST_SYSROOT="$(rustc --print sysroot)"
-          RUST_HOST="$(rustc -vV | sed -n 's/^host: //p')"
-          RUST_LLD="$RUST_SYSROOT/lib/rustlib/$RUST_HOST/bin/rust-lld"
-          if [ ! -x "$RUST_LLD" ]; then
-            install_rust_toolchain
-            RUST_SYSROOT="$(rustc --print sysroot)"
-            RUST_HOST="$(rustc -vV | sed -n 's/^host: //p')"
-            RUST_LLD="$RUST_SYSROOT/lib/rustlib/$RUST_HOST/bin/rust-lld"
-          fi
-          test -x "$RUST_LLD"
-          mkdir -p "$RUNNER_TEMP/wynut-linker"
-          ln -sf "$RUST_LLD" "$RUNNER_TEMP/wynut-linker/ld.lld"
-          echo "$RUNNER_TEMP/wynut-linker" >> "$GITHUB_PATH"
-          export PATH="$RUNNER_TEMP/wynut-linker:$PATH"
-          echo "LLVM_CLANG=$(xcrun --find clang)" >> "$GITHUB_ENV"
+          set -euo pipefail
+          # The Intel host cannot run the ARM-only iSH CLI that builds the rootfs.
+          # Release 47 used these same sandbox sources and alpine-3.21.3-r5.
+          cd "$RUNNER_TEMP"
+          curl -fsSL --retry 3 \
+            -o release-47.ipa \
+            'https://github.com/moonmimosa/kelivo/releases/download/nianlun-ios-47/Kelivo_ios_1.3.10%2B96_wynut_c07f5eafe.ipa'
+          echo 'ef7c52d9e48d75918fb8101a606f6f80689e6911a681a56e51a3907c18508827  release-47.ipa' | shasum -a 256 -c -
+          rootfs="$GITHUB_WORKSPACE/ios/sandbox/resources/alpine-rootfs.zip"
+          unzip -p release-47.ipa Payload/Runner.app/alpine-rootfs.zip > "$rootfs"
+          unzip -tq "$rootfs"
+          test "$(unzip -p "$rootfs" .arch)" = aarch64
+          test "$(unzip -p "$rootfs" VERSION)" = "$(cat "$GITHUB_WORKSPACE/ios/sandbox/resources/VERSION")"
+
+      - name: 🧰 准备 iSH 沙箱产物
+        shell: bash
+        run: |
+          set -euo pipefail
+          HOMEBREW_NO_AUTO_UPDATE=1 HOMEBREW_NO_INSTALL_CLEANUP=1 brew install libarchive meson ninja lld
           ios/sandbox/ensure_artifacts.sh
+          PATH=/usr/bin:/bin:/usr/sbin:/sbin PLATFORM_NAME=iphoneos ios/sandbox/ensure_artifacts.sh
 
       - name: 🧪 Wynut 集成测试
         shell: bash
@@ -134,20 +125,36 @@ jobs:
               tail -n 120 "$test_log"
               echo '```'
             } >> "$GITHUB_STEP_SUMMARY"
-            echo 'Tests failed. Continuing to build the IPA and upload the full log.'
+            echo '::warning::Integration tests failed. See the test log before using this test IPA.'
+            if [[ "$GITHUB_REF" != refs/heads/ci/wynut-ios-intel && "$GITHUB_REF" != refs/heads/codemagic/wynut-ios ]]; then
+              exit 1
+            fi
           fi
 
       - name: 🏗️ 构建 iOS (无签名)
         run: |
           flutter build ios --release --no-codesign
           cd build/ios/iphoneos
+          python3 - <<'PY'
+          from pathlib import Path
+          import plistlib
+          app = Path("Runner.app")
+          info = plistlib.loads((app / "Info.plist").read_bytes())
+          scene = info["UIApplicationSceneManifest"]["UISceneConfigurations"]["UIWindowSceneSessionRoleApplication"][0]
+          assert info["CFBundleIdentifier"] == "psyche.kelivo.nianlun"
+          assert scene["UISceneDelegateClassName"] == "Runner.SceneDelegate", scene
+          assert scene["UISceneStoryboardFile"] == "Main"
+          assert any((app / folder / "Main.storyboardc").exists() for folder in ("", "Base.lproj"))
+          assert b"SceneDelegate" in (app / info["CFBundleExecutable"]).read_bytes()
+          print(info["CFBundleIdentifier"], scene)
+          PY
           mkdir Payload
           cp -r Runner.app Payload/
           zip -qr ../../../Kelivo_ios_${VERSION}.ipa Payload
-          ls -la ../../../Kelivo_ios_*.ipa
+          unzip -tq "../../../Kelivo_ios_${VERSION}.ipa"
 
       - name: 📄 上传集成测试日志
-        if: always() && hashFiles(format('{0}/wynut-integration-test.log', runner.temp)) != ''
+        if: always()
         uses: actions/upload-artifact@v4
         with:
           name: wynut-integration-test-log
@@ -159,6 +166,7 @@ jobs:
         with:
           name: iOS-IPA-nianlun
           path: Kelivo_ios_*.ipa
+          if-no-files-found: error
 
       - name: 🚀 发布测试包（prerelease）
         if: contains(github.event.head_commit.message, '[publish-release]')

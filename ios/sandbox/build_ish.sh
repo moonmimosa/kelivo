@@ -513,7 +513,10 @@ main() {
     [ -n "$headers_from" ] || log_error "no SDK built"
     copy_headers "$headers_from"
     build_vdso_once
-    build_host_tools
+    # The host CLI is only used to prepare the rootfs on Apple Silicon.
+    if [ "$(uname -m)" != x86_64 ]; then
+        build_host_tools
+    fi
     # Keep the compatibility scripts exactly aligned with the pinned iSH.
     local patch_bundle="$ISH_DIR/app/RootfsPatch.bundle"
     [ -s "$patch_bundle/manifest.plist" ] || log_error "RootfsPatch manifest missing"
