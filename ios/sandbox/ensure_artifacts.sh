@@ -33,60 +33,6 @@ die() {
     exit 1
 }
 
-# Xcode script phases do not inherit Homebrew's PATH. Locate the required
-# Prefer Homebrew LLVM where available, then use Xcode Clang for the iOS slices.
-export PATH="/opt/homebrew/bin:/usr/local/bin:${PATH}"
-
-missing=()
-command -v meson >/dev/null 2>&1 || missing+=(meson)
-command -v ninja >/dev/null 2>&1 || missing+=(ninja)
-
-LLVM_CLANG=""
-for clang_path in \
-    "/opt/homebrew/opt/llvm/bin/clang" \
-    "/usr/local/opt/llvm/bin/clang"; do
-    if [ -x "$clang_path" ]; then
-        LLVM_CLANG="$clang_path"
-        break
-    fi
-done
-if [ -z "$LLVM_CLANG" ]; then
-    LLVM_CLANG="$(xcrun --find clang 2>/dev/null || true)"
-fi
-if [ -z "$LLVM_CLANG" ]; then
-    missing+=(clang)
-else
-    export PATH="$(dirname "$LLVM_CLANG"):${PATH}"
-fi
-
-LLD=""
-for lld_path in \
-    "/opt/homebrew/opt/lld/bin/ld.lld" \
-    "/opt/homebrew/opt/llvm/bin/ld.lld" \
-    "/usr/local/opt/lld/bin/ld.lld" \
-    "/usr/local/opt/llvm/bin/ld.lld"; do
-    if [ -x "$lld_path" ]; then
-        LLD="$lld_path"
-        break
-    fi
-done
-if [ -z "$LLD" ]; then
-    if command -v ld.lld >/dev/null 2>&1; then
-        LLD="$(command -v ld.lld)"
-    elif command -v lld >/dev/null 2>&1; then
-        LLD="$(command -v lld)"
-    fi
-fi
-if [ -z "$LLD" ]; then
-    missing+=(lld)
-else
-    export PATH="$(dirname "$LLD"):${PATH}"
-fi
-
-if [ "${#missing[@]}" -gt 0 ]; then
-    die "missing ${missing[*]}; install Meson and Ninja, and provide Clang and ld.lld"
-fi
-
 # Pre-Strategy-A layout stored device libs at build/*.a.
 if [ -f "$BUILD_DIR/libish.a" ] && [ ! -f "$BUILD_DIR/iphoneos/libish.a" ]; then
     mkdir -p "$BUILD_DIR/iphoneos"
@@ -173,6 +119,60 @@ if [ "$need_ish" -eq 0 ] && [ "$need_rootfs" -eq 0 ]; then
     echo "ensure_artifacts: $SDK iSH libs and alpine-rootfs.zip are up to date"
     stamp_outputs
     exit 0
+fi
+
+# Xcode can reuse the validated outputs without CI's temporary toolchain.
+# Only a rebuild needs Meson, Ninja and the cross linker.
+export PATH="/opt/homebrew/bin:/usr/local/bin:${PATH}"
+
+missing=()
+command -v meson >/dev/null 2>&1 || missing+=(meson)
+command -v ninja >/dev/null 2>&1 || missing+=(ninja)
+
+LLVM_CLANG=""
+for clang_path in \
+    "/opt/homebrew/opt/llvm/bin/clang" \
+    "/usr/local/opt/llvm/bin/clang"; do
+    if [ -x "$clang_path" ]; then
+        LLVM_CLANG="$clang_path"
+        break
+    fi
+done
+if [ -z "$LLVM_CLANG" ]; then
+    LLVM_CLANG="$(xcrun --find clang 2>/dev/null || true)"
+fi
+if [ -z "$LLVM_CLANG" ]; then
+    missing+=(clang)
+else
+    export PATH="$(dirname "$LLVM_CLANG"):${PATH}"
+fi
+
+LLD=""
+for lld_path in \
+    "/opt/homebrew/opt/lld/bin/ld.lld" \
+    "/opt/homebrew/opt/llvm/bin/ld.lld" \
+    "/usr/local/opt/lld/bin/ld.lld" \
+    "/usr/local/opt/llvm/bin/ld.lld"; do
+    if [ -x "$lld_path" ]; then
+        LLD="$lld_path"
+        break
+    fi
+done
+if [ -z "$LLD" ]; then
+    if command -v ld.lld >/dev/null 2>&1; then
+        LLD="$(command -v ld.lld)"
+    elif command -v lld >/dev/null 2>&1; then
+        LLD="$(command -v lld)"
+    fi
+fi
+if [ -z "$LLD" ]; then
+    missing+=(lld)
+else
+    export PATH="$(dirname "$LLD"):${PATH}"
+fi
+
+if [ "${#missing[@]}" -gt 0 ]; then
+    die "missing ${missing[*]}; install Meson and Ninja, and provide Clang and ld.lld"
 fi
 
 if [ "$need_ish" -eq 1 ]; then

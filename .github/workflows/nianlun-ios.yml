@@ -101,11 +101,31 @@ jobs:
           test "$(unzip -p "$rootfs" .arch)" = aarch64
           test "$(unzip -p "$rootfs" VERSION)" = "$(cat "$GITHUB_WORKSPACE/ios/sandbox/resources/VERSION")"
 
+      - name: 配置 iSH 编译工具
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [[ "$RUNNER_ARCH" == X64 ]]; then
+            # Use the hosted image's Ninja and Rust linker. Intel runners
+            # otherwise have to compile LLVM and its dependencies from source.
+            python3 -m venv "$RUNNER_TEMP/ish-tools"
+            tools="$RUNNER_TEMP/ish-tools/bin"
+            "$tools/python" -m pip install --disable-pip-version-check meson==1.12.1
+            host="$(rustc -vV | sed -n 's/^host: //p')"
+            linker="$(rustc --print sysroot)/lib/rustlib/$host/bin/rust-lld"
+            test -x "$linker"
+            ln -s "$linker" "$tools/ld.lld"
+            "$tools/ld.lld" --version
+            ninja --version
+            echo "$tools" >> "$GITHUB_PATH"
+          else
+            HOMEBREW_NO_AUTO_UPDATE=1 HOMEBREW_NO_INSTALL_CLEANUP=1 brew install libarchive meson ninja lld
+          fi
+
       - name: 🧰 准备 iSH 沙箱产物
         shell: bash
         run: |
           set -euo pipefail
-          HOMEBREW_NO_AUTO_UPDATE=1 HOMEBREW_NO_INSTALL_CLEANUP=1 brew install libarchive meson ninja lld
           ios/sandbox/ensure_artifacts.sh
           PATH=/usr/bin:/bin:/usr/sbin:/sbin PLATFORM_NAME=iphoneos ios/sandbox/ensure_artifacts.sh
 
