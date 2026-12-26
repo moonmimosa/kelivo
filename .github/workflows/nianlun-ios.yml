@@ -13,6 +13,12 @@ on:
     branches: [wynut-v1.3.10, codex/wynut-ui-preview-20261221, codex/callhome-wynut-20261221, codemagic/wynut-ios, ci/wynut-ios-intel]
     paths-ignore: ['**.md']
   workflow_dispatch:
+    inputs:
+      run_integration_tests:
+        description: 'Run the Wynut integration tests before building'
+        required: true
+        default: true
+        type: boolean
 
 permissions:
   contents: write
@@ -130,6 +136,7 @@ jobs:
           PATH=/usr/bin:/bin:/usr/sbin:/sbin PLATFORM_NAME=iphoneos ios/sandbox/ensure_artifacts.sh
 
       - name: 🧪 Wynut 集成测试
+        if: github.event_name == 'push' || inputs.run_integration_tests
         shell: bash
         run: |
           set -o pipefail

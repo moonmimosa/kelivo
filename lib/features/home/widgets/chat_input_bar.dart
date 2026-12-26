@@ -914,6 +914,9 @@ class _ChatInputBarState extends State<ChatInputBar>
   // so attachments, tools and send stay in reach while editing long text.
   static const int _collapsedMaxLines = 5;
   static const double _expandButtonExtent = 28; // 16 glyph + 2 × 6 padding
+  static const double _mobileGlassSurfaceHeight = 46;
+  static const double _mobileGlassContentHeight = 52;
+  static const double _mobileGlassTopInset = 6;
   bool _isExpanded = false;
   bool _canExpand = false;
   bool _expandCheckScheduled = false;
@@ -4885,39 +4888,57 @@ class _ChatInputBarState extends State<ChatInputBar>
         if (!separateMobileInputRow) sendButton,
       ],
     );
+    final iosMobileGlass =
+        separateMobileInputRow && defaultTargetPlatform == TargetPlatform.iOS;
+    final mobileEditorSurface = Container(
+      constraints: const BoxConstraints(minHeight: _mobileGlassContentHeight),
+      decoration: BoxDecoration(
+        color: iosMobileGlass
+            ? inputFillColor.withValues(
+                alpha: inputFillColor.a.clamp(0.0, 0.60).toDouble(),
+              )
+            : inputFillColor,
+        borderRadius: inputRadius,
+        border: Border.all(
+          color: isDark
+              ? theme.colorScheme.onSurface.withValues(alpha: 0.10)
+              : theme.colorScheme.outline.withValues(
+                  alpha: iosMobileGlass ? 0.36 : 0.20,
+                ),
+          width: 1,
+        ),
+      ),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.center,
+        children: [
+          if (voiceAction != null) ...[
+            voiceAction,
+            const SizedBox(width: 2),
+          ],
+          Expanded(child: editor),
+          if (widget.showMoreButton && !widget.subagentReply) ...[
+            const SizedBox(width: 2),
+            mobilePlusAction,
+          ],
+        ],
+      ),
+    );
     final mobileEditor = ClipRRect(
+      key: const ValueKey('mobile-chat-input-editor-surface'),
       borderRadius: inputRadius,
       child: BackdropFilter(
         enabled: !widget.subagentReply || widget.backgroundImageActive,
-        filter: ui.ImageFilter.blur(sigmaX: 14, sigmaY: 14),
-        child: Container(
-          key: const ValueKey('mobile-chat-input-editor-surface'),
-          constraints: const BoxConstraints(minHeight: 52),
-          decoration: BoxDecoration(
-            color: inputFillColor,
-            borderRadius: inputRadius,
-            border: Border.all(
-              color: isDark
-                  ? theme.colorScheme.onSurface.withValues(alpha: 0.10)
-                  : theme.colorScheme.outline.withValues(alpha: 0.20),
-              width: 1,
-            ),
-          ),
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.center,
-            children: [
-              if (voiceAction != null) ...[
-                voiceAction,
-                const SizedBox(width: 2),
-              ],
-              Expanded(child: editor),
-              if (widget.showMoreButton && !widget.subagentReply) ...[
-                const SizedBox(width: 2),
-                mobilePlusAction,
-              ],
-            ],
-          ),
+        filter: ui.ImageFilter.blur(
+          sigmaX: iosMobileGlass ? 20 : 14,
+          sigmaY: iosMobileGlass ? 20 : 14,
         ),
+        child: iosMobileGlass
+            ? _IosMobileGlassSurface(
+                topInset: _mobileGlassTopInset,
+                minHeight: _mobileGlassSurfaceHeight,
+                child: mobileEditorSurface,
+              )
+            : mobileEditorSurface,
       ),
     );
     return PopScope(
@@ -5285,7 +5306,11 @@ class _ChatInputBarState extends State<ChatInputBar>
                                                     ),
                                                 child: Row(
                                                   crossAxisAlignment:
-                                                      CrossAxisAlignment.center,
+                                                      iosMobileGlass
+                                                          ? CrossAxisAlignment
+                                                                .end
+                                                          : CrossAxisAlignment
+                                                                .center,
                                                   children: [
                                                     Expanded(
                                                       child: mobileEditor,
@@ -5631,6 +5656,48 @@ String? _reasoningCompactLabel(
 
 double _reasoningButtonWidth(String label) {
   return (32.0 + label.length * 7.0).clamp(48.0, 76.0);
+}
+
+class _IosMobileGlassSurface extends SingleChildRenderObjectWidget {
+  const _IosMobileGlassSurface({
+    required this.topInset,
+    required this.minHeight,
+    required super.child,
+  });
+
+  final double topInset;
+  final double minHeight;
+
+  @override
+  RenderObject createRenderObject(BuildContext context) =>
+      _RenderIosMobileGlassSurface(topInset: topInset, minHeight: minHeight);
+}
+
+class _RenderIosMobileGlassSurface extends RenderShiftedBox {
+  _RenderIosMobileGlassSurface({
+    required this.topInset,
+    required this.minHeight,
+  }) : super(null);
+
+  final double topInset;
+  final double minHeight;
+
+  @override
+  void performLayout() {
+    final child = this.child;
+    if (child == null) {
+      size = constraints.smallest;
+      return;
+    }
+
+    child.layout(constraints, parentUsesSize: true);
+    final childSize = child.size;
+    size = constraints.constrain(
+      Size(childSize.width, math.max(minHeight, childSize.height - topInset)),
+    );
+    final childParentData = child.parentData! as BoxParentData;
+    childParentData.offset = Offset(0, size.height - childSize.height);
+  }
 }
 
 class _CompactIconButton extends StatelessWidget {

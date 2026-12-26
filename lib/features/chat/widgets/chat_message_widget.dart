@@ -1567,6 +1567,20 @@ class ChatMessageWidget extends StatefulWidget {
 }
 
 class _ChatMessageWidgetState extends State<ChatMessageWidget> {
+  static const double _mobileMessageHorizontalInset = 28;
+  static const double _mobileMessageAvatarSize = 40;
+
+  // Leave the width of the opposite avatar clear at the end of each bubble.
+  double _mobileMessageBubbleMaxWidth(BuildContext context) {
+    final width = MediaQuery.sizeOf(context).width;
+    if (widget.embeddedTranscript || PlatformUtils.isDesktopTarget) {
+      return width * 0.75;
+    }
+    final maxWidth =
+        width - 2 * _mobileMessageHorizontalInset - _mobileMessageAvatarSize;
+    return maxWidth > 0 ? maxWidth : 0;
+  }
+
   final _historicalImageFiles = <String, Future<String?>>{};
 
   Future<String?> _historicalImageFile(String uri) {
@@ -2159,7 +2173,9 @@ class _ChatMessageWidgetState extends State<ChatMessageWidget> {
     ColorScheme cs, {
     required bool squareChatAvatars,
   }) {
-    final size = PlatformUtils.isDesktopTarget ? 32.0 : 40.0;
+    final size = PlatformUtils.isDesktopTarget
+        ? 32.0
+        : _mobileMessageAvatarSize;
     final borderRadius = squareChatAvatars ? BorderRadius.circular(5) : null;
     Widget avatarContent;
 
@@ -2374,7 +2390,9 @@ class _ChatMessageWidgetState extends State<ChatMessageWidget> {
       padding: EdgeInsets.symmetric(
         horizontal: widget.embeddedTranscript
             ? 0
-            : (PlatformUtils.isDesktopTarget ? 16 : 28),
+            : (PlatformUtils.isDesktopTarget
+                  ? 16
+                  : _mobileMessageHorizontalInset),
         vertical: widget.embeddedTranscript ? 6 : 12,
       ),
       child: Column(
@@ -2447,7 +2465,7 @@ class _ChatMessageWidgetState extends State<ChatMessageWidget> {
             child: Container(
               key: _userBubbleKey,
               constraints: BoxConstraints(
-                maxWidth: MediaQuery.sizeOf(context).width * 0.75,
+                maxWidth: _mobileMessageBubbleMaxWidth(context),
               ),
               child: Column(
                 key: ValueKey('user-message-content:${widget.message.id}'),
@@ -2467,7 +2485,7 @@ class _ChatMessageWidgetState extends State<ChatMessageWidget> {
               alignment: Alignment.centerRight,
               child: ConstrainedBox(
                 constraints: BoxConstraints(
-                  maxWidth: MediaQuery.sizeOf(context).width * 0.75,
+                  maxWidth: _mobileMessageBubbleMaxWidth(context),
                 ),
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.end,
@@ -3168,7 +3186,7 @@ class _ChatMessageWidgetState extends State<ChatMessageWidget> {
     final radius = BorderRadius.circular(compactMobileBubble ? 12 : 16);
     final padding = EdgeInsets.symmetric(
       horizontal: compactMobileBubble ? 10 : 12,
-      vertical: compactMobileBubble ? 8 : 12,
+      vertical: compactMobileBubble ? 10 : 12,
     );
     final showBubble =
         isUser ||
@@ -4475,7 +4493,7 @@ class _ChatMessageWidgetState extends State<ChatMessageWidget> {
             if (!widget.embeddedTranscript && !PlatformUtils.isDesktopTarget)
               ConstrainedBox(
                 constraints: BoxConstraints(
-                  maxWidth: MediaQuery.sizeOf(context).width * 0.75,
+                  maxWidth: _mobileMessageBubbleMaxWidth(context),
                 ),
                 child: buildMessageContent(),
               )
@@ -4821,7 +4839,9 @@ class _ChatMessageWidgetState extends State<ChatMessageWidget> {
     ColorScheme cs, {
     required bool squareChatAvatars,
   }) {
-    final size = PlatformUtils.isDesktopTarget ? 32.0 : 40.0;
+    final size = PlatformUtils.isDesktopTarget
+        ? 32.0
+        : _mobileMessageAvatarSize;
     final borderRadius = squareChatAvatars ? BorderRadius.circular(5) : null;
     final av = (widget.assistantAvatar ?? '').trim();
     if (av.isNotEmpty) {
@@ -4859,7 +4879,9 @@ class _ChatMessageWidgetState extends State<ChatMessageWidget> {
   }
 
   Widget _assistantInitial(ColorScheme cs, {required bool squareChatAvatars}) {
-    final size = PlatformUtils.isDesktopTarget ? 32.0 : 40.0;
+    final size = PlatformUtils.isDesktopTarget
+        ? 32.0
+        : _mobileMessageAvatarSize;
     final borderRadius = squareChatAvatars ? BorderRadius.circular(5) : null;
     final name = (widget.assistantName ?? '').trim();
     final ch = name.isNotEmpty ? name.characters.first.toUpperCase() : 'A';

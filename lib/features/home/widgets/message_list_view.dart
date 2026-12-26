@@ -933,8 +933,13 @@ class _MessageListViewState extends State<MessageListView> {
 
     final fontSize = 15.6 * fontScale;
     final lineHeight = fontSize * 1.5;
-    // User bubbles are inset and never span the full width.
-    final bubbleWidth = crossAxisExtent * (message.role == 'user' ? 0.85 : 1.0);
+    // Leave the opposite avatar's column available to each long message.
+    final avatarAlignedMessage =
+        !_isDesktopPlatform &&
+        (message.role == 'user' || message.role == 'assistant');
+    final bubbleWidth = avatarAlignedMessage
+        ? (crossAxisExtent - 96).clamp(0.0, double.infinity)
+        : crossAxisExtent * (message.role == 'user' ? 0.85 : 1.0);
     final textWidth = math.max(80.0, bubbleWidth - 28);
     final toolImageMaxWidth =
         crossAxisExtent -

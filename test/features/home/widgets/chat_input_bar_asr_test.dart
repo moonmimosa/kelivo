@@ -138,9 +138,10 @@ void main() {
       expect(microphoneRect.right, lessThanOrEqualTo(editorRect.right));
       expect(addButtonRect.left, greaterThanOrEqualTo(editorRect.left));
       expect(addButtonRect.right, lessThanOrEqualTo(editorRect.right));
-      expect(editorRect.height, greaterThanOrEqualTo(52));
+      expect(editorRect.height, closeTo(46, 1));
       final sendButton = tester.getRect(find.byIcon(Lucide.ArrowUp));
       expect(sendButton.height, closeTo(48, 1));
+      expect(editorRect.bottom, closeTo(sendButton.bottom, 0.1));
       expect(sendButton.left, greaterThan(editorRect.right));
     },
     variant: TargetPlatformVariant.only(TargetPlatform.iOS),
