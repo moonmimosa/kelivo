@@ -54,6 +54,7 @@ class AppSelectionArea extends StatefulWidget {
     this.sourceMap,
     this.onQuoteSelected,
     this.quoteTextOnly = false,
+    this.messageActionsBuilder,
   });
 
   final Widget child;
@@ -69,6 +70,13 @@ class AppSelectionArea extends StatefulWidget {
 
   /// Capture a quote chip without linking its text to message body offsets.
   final bool quoteTextOnly;
+
+  final Widget Function(
+    Offset anchor,
+    VoidCallback dismiss,
+    VoidCallback selectText,
+  )?
+  messageActionsBuilder;
 
   @override
   State<AppSelectionArea> createState() => _AppSelectionAreaState();
@@ -467,6 +475,26 @@ class _AppSelectionAreaState extends State<AppSelectionArea>
     final text = _selectedText;
     // Reading these anchors consumes Flutter's saved right-click position.
     final anchors = region.contextMenuAnchors;
+    if (widget.messageActionsBuilder case final buildActions?) {
+      var showTextActions = false;
+      return StatefulBuilder(
+        builder: (context, setState) => showTextActions
+            ? _buildSelectionMenu(context, region, text, anchors)
+            : buildActions(anchors.primaryAnchor, () {
+                region.hideToolbar();
+                region.clearSelection();
+              }, () => setState(() => showTextActions = true)),
+      );
+    }
+    return _buildSelectionMenu(context, region, text, anchors);
+  }
+
+  Widget _buildSelectionMenu(
+    BuildContext context,
+    SelectableRegionState region,
+    String text,
+    TextSelectionToolbarAnchors anchors,
+  ) {
     final snapshot = _captureSelection();
     if (widget.message != null && snapshot != null) {
       return _buildMessageMenu(context, region, snapshot, anchors);
@@ -781,7 +809,9 @@ class _AppSelectionAreaState extends State<AppSelectionArea>
                 onPointerUp: (_) {
                   _pointerSelecting = false;
                   _keyboardSelecting = false;
-                  _scheduleQuickToolbar();
+                  if (widget.messageActionsBuilder == null) {
+                    _scheduleQuickToolbar();
+                  }
                 },
                 onPointerCancel: (_) {
                   _pointerSelecting = false;

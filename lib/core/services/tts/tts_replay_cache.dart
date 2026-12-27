@@ -40,6 +40,72 @@ class TtsReplayCache {
 
   static String chunkKey(String serviceKey, String text) => '$serviceKey:$text';
 
+  Future<({List<File> files, int chunkLimit})?> readVoice(
+    String voiceId,
+  ) async {
+    try {
+      final root = await _root();
+      final manifest = _voiceManifest(root, voiceId);
+      final data = jsonDecode(await manifest.readAsString()) as Map;
+      final limit = data['chunkLimit'] as int;
+      final files = <File>[
+        for (final name in data['files'] as List)
+          File(p.normalize(p.join(root.path, name as String))),
+      ];
+      if (files.isEmpty || limit < 2) return null;
+      for (final file in files) {
+        if (!p.isWithin(root.path, file.path) || await file.length() == 0) {
+          return null;
+        }
+      }
+      return (files: files, chunkLimit: limit);
+    } on FileSystemException {
+      return null;
+    } on FormatException {
+      return null;
+    } on TypeError {
+      return null;
+    }
+  }
+
+  Future<void> rememberVoice(
+    String voiceId,
+    List<File> files,
+    int chunkLimit,
+  ) async {
+    final root = await _root();
+    if (files.isEmpty ||
+        files.any((file) => !p.isWithin(root.path, file.path))) {
+      return;
+    }
+    final manifest = _voiceManifest(root, voiceId);
+    await manifest.parent.create(recursive: true);
+    final staging = File(p.join(manifest.parent.path, const Uuid().v4()));
+    try {
+      await staging.writeAsString(
+        jsonEncode({
+          'files': [
+            for (final file in files) p.relative(file.path, from: root.path),
+          ],
+          'chunkLimit': chunkLimit,
+        }),
+        flush: true,
+      );
+      await staging.rename(manifest.path);
+    } finally {
+      if (await staging.exists()) await staging.delete();
+    }
+  }
+
+  Future<Directory> _root() async => Directory(
+    p.join((await getApplicationCacheDirectory()).path, 'tts_replay'),
+  );
+
+  File _voiceManifest(Directory root, String voiceId) {
+    final digest = sha256.convert(utf8.encode(voiceId)).toString();
+    return File(p.join(root.path, 'voices', '$digest.json'));
+  }
+
   Future<File> audioFile({
     required String key,
     required Future<File> Function(
@@ -64,9 +130,9 @@ class TtsReplayCache {
     _PendingAudio pending,
     Future<File> Function(String, http.Client, bool Function()) generate,
   ) async {
-    final root = await getApplicationCacheDirectory();
+    final root = await _root();
     final digest = sha256.convert(utf8.encode(key)).toString();
-    final entry = Directory(p.join(root.path, 'tts_replay', digest));
+    final entry = Directory(p.join(root.path, digest));
     if (await entry.exists()) {
       await for (final file in entry.list(followLinks: false)) {
         if (file is File &&

@@ -1,6 +1,7 @@
 import '../../../support/business_test_harness.dart';
 
 import 'package:Kelivo/core/models/chat_message.dart';
+import 'package:Kelivo/features/home/services/local_tools_service.dart';
 import 'package:Kelivo/core/providers/settings_provider.dart';
 import 'package:Kelivo/core/providers/tts_provider.dart';
 import 'package:Kelivo/features/chat/widgets/chat_message_widget.dart';
@@ -18,6 +19,91 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:provider/provider.dart';
 
 void main() {
+  testWidgets(
+    'iOS voice and reasoning stay in the conversation without an action row',
+    (tester) async {
+      tester.view.physicalSize = const Size(390, 844);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      var copies = 0;
+      final settings = SettingsProvider(createBusinessTestPreferences());
+      await settings.loaded;
+      await settings.setEnableAssistantMarkdown(false);
+      addTearDown(settings.dispose);
+      await tester.pumpWidget(
+        MultiProvider(
+          providers: [
+            ChangeNotifierProvider.value(value: settings),
+            ChangeNotifierProvider(create: (_) => ToolApprovalService()),
+            ChangeNotifierProvider(create: (_) => AskUserInteractionService()),
+          ],
+          child: MaterialApp(
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
+            home: Scaffold(
+              body: SingleChildScrollView(
+                child: ChatMessageWidget(
+                  compactIosChat: true,
+                  message: ChatMessage(
+                    id: 'ios-reply',
+                    role: 'assistant',
+                    conversationId: 'chat',
+                    content: 'Long press this reply',
+                    totalTokens: 514,
+                  ),
+                  showModelIcon: true,
+                  showThinkingCards: true,
+                  showToolCards: false,
+                  reasoningText: 'Reasoning available in the cloud',
+                  showTokenStats: true,
+                  onCopy: () => copies++,
+                  toolParts: [
+                    ToolUIPart(
+                      id: 'voice',
+                      toolName: LocalToolNames.textToSpeech,
+                      arguments: {'text': 'A voice message'},
+                      content: 'success',
+                      loading: false,
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(find.text('Reasoning available in the cloud'), findsNothing);
+      expect(
+        find.byKey(const ValueKey('assistant-voice-playback')),
+        findsOneWidget,
+      );
+      expect(find.byType(TokenDisplayWidget), findsNothing);
+      final cloud = find.byKey(const ValueKey('assistant-thinking-cloud'));
+      expect(cloud, findsOneWidget);
+      await tester.tap(cloud);
+      await tester.pumpAndSettle();
+      expect(find.text('Reasoning available in the cloud'), findsOneWidget);
+      Navigator.of(
+        tester.element(find.text('Reasoning available in the cloud')),
+      ).pop();
+      await tester.pumpAndSettle();
+      await tester.longPress(find.text('Long press this reply'));
+      await tester.pumpAndSettle();
+      expect(
+        find.byKey(const ValueKey('assistant-actions-popup')),
+        findsOneWidget,
+      );
+      expect(find.byType(TokenDisplayWidget), findsOneWidget);
+      await tester.tap(find.byIcon(Lucide.Copy));
+      await tester.pumpAndSettle();
+      expect(copies, 1);
+      expect(find.byType(TokenDisplayWidget), findsNothing);
+      expect(tester.takeException(), isNull);
+    },
+    variant: TargetPlatformVariant.only(TargetPlatform.iOS),
+  );
+
   for (final layout in [
     (width: 343.0, selectionGutter: 0.0, textScale: 1.0, tokens: 2705),
     (width: 390.0, selectionGutter: 44.0, textScale: 1.0, tokens: 2705),

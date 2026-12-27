@@ -103,6 +103,7 @@ class _RecordingTtsProvider extends TtsProvider {
   @override
   Future<void> speak(
     String text, {
+    (String, String, String)? voiceId,
     bool flush = true,
     bool waitForCompletion = true,
     bool plainText = false,

@@ -376,7 +376,8 @@ class TimelineProjection {
 /// One visible assistant block after role settings and approval filters.
 class TimelineVisibleBlock {
   const TimelineVisibleBlock.text(this.text, {this.uiSource, this.sourceMap})
-    : imageCallOrdinal = null,
+    : voiceStep = null,
+      imageCallOrdinal = null,
       imageUri = null,
       imageKey = null,
       aspectRatio = null,
@@ -386,14 +387,16 @@ class TimelineVisibleBlock {
     this.imageUri, {
     this.imageKey,
     this.aspectRatio,
-  }) : imageCallOrdinal = null,
+  }) : voiceStep = null,
+       imageCallOrdinal = null,
        text = null,
        uiSource = null,
        sourceMap = null,
        thinkingSteps = const [];
 
   const TimelineVisibleBlock.thinking(this.thinkingSteps)
-    : imageCallOrdinal = null,
+    : voiceStep = null,
+      imageCallOrdinal = null,
       text = null,
       uiSource = null,
       sourceMap = null,
@@ -402,7 +405,8 @@ class TimelineVisibleBlock {
       aspectRatio = null;
 
   const TimelineVisibleBlock.chatImage(this.imageCallOrdinal)
-    : text = null,
+    : voiceStep = null,
+      text = null,
       uiSource = null,
       sourceMap = null,
       imageUri = null,
@@ -410,6 +414,17 @@ class TimelineVisibleBlock {
       aspectRatio = null,
       thinkingSteps = const [];
 
+  const TimelineVisibleBlock.voice(this.voiceStep)
+    : imageCallOrdinal = null,
+      text = null,
+      uiSource = null,
+      sourceMap = null,
+      imageUri = null,
+      imageKey = null,
+      aspectRatio = null,
+      thinkingSteps = const [];
+
+  final TimelineProjectedStep? voiceStep;
   final int? imageCallOrdinal;
   final String? text;
   final UiTextSlice? uiSource;
@@ -1369,6 +1384,7 @@ List<TimelineVisibleBlock> visibleAssistantTimeline(
   required bool showThinkingCards,
   required bool showToolCards,
   Set<int> imageCallOrdinals = const {},
+  bool showVoiceBubbles = false,
   required bool Function(TimelineToolRef tool) isPendingApproval,
 }) {
   final visible = <TimelineVisibleBlock>[];
@@ -1379,6 +1395,7 @@ List<TimelineVisibleBlock> visibleAssistantTimeline(
       showThinkingCards: showThinkingCards,
       showToolCards: showToolCards,
       imageCallOrdinals: imageCallOrdinals,
+      showVoiceBubbles: showVoiceBubbles,
       isPendingApproval: isPendingApproval,
     );
   }
@@ -1391,6 +1408,7 @@ void _appendVisibleAssistantBlock(
   required bool showThinkingCards,
   required bool showToolCards,
   required Set<int> imageCallOrdinals,
+  required bool showVoiceBubbles,
   required bool Function(TimelineToolRef tool) isPendingApproval,
 }) {
   void append(TimelineProjectedBlock part) {
@@ -1404,17 +1422,28 @@ void _appendVisibleAssistantBlock(
   }
 
   var start = 0;
-  if (imageCallOrdinals.isNotEmpty) {
+  if (imageCallOrdinals.isNotEmpty || showVoiceBubbles) {
     for (var i = 0; i < block.steps.length; i++) {
       final step = block.steps[i];
-      if (step.tool?.toolName != LocalToolNames.generateImage ||
-          !imageCallOrdinals.contains(step.sourceOrdinal)) {
-        continue;
-      }
+      final tool = step.tool;
+      if (tool == null) continue;
+      final image =
+          tool.toolName == LocalToolNames.generateImage &&
+          imageCallOrdinals.contains(step.sourceOrdinal);
+      final voice =
+          showVoiceBubbles &&
+          tool.toolName == LocalToolNames.textToSpeech &&
+          (tool.arguments['text']?.toString().trim().isNotEmpty ?? false) &&
+          (!tool.loading || !isPendingApproval(tool));
+      if (!image && !voice) continue;
       if (start < i) {
         append(TimelineProjectedBlock.thinking(block.steps.sublist(start, i)));
       }
-      visible.add(TimelineVisibleBlock.chatImage(step.sourceOrdinal));
+      visible.add(
+        image
+            ? TimelineVisibleBlock.chatImage(step.sourceOrdinal)
+            : TimelineVisibleBlock.voice(step),
+      );
       start = i + 1;
     }
   }
@@ -1432,7 +1461,7 @@ class TimelineVisibilityCache {
   List<TimelineVisibleBlock> _visible = const [];
   final _visiblePrefixCounts = <int>[0];
   Set<int> _imageCallOrdinals = const {};
-  bool? _showThinkingCards, _showToolCards;
+  bool? _showThinkingCards, _showToolCards, _showVoiceBubbles;
   int filteredBlockCount = 0;
 
   List<TimelineVisibleBlock> project(
@@ -1440,12 +1469,15 @@ class TimelineVisibilityCache {
     required bool showThinkingCards,
     required bool showToolCards,
     Set<int> imageCallOrdinals = const {},
+    bool showVoiceBubbles = false,
     required bool Function(TimelineToolRef tool) isPendingApproval,
   }) {
     final canReuse =
         showToolCards &&
+        !showVoiceBubbles &&
         setEquals(_imageCallOrdinals, imageCallOrdinals) &&
         _showToolCards == showToolCards &&
+        _showVoiceBubbles == showVoiceBubbles &&
         _showThinkingCards == showThinkingCards;
     if (canReuse && identical(projection, _projection)) return _visible;
     final prefix =
@@ -1462,6 +1494,7 @@ class TimelineVisibilityCache {
         visible,
         projection.blocks[i],
         imageCallOrdinals: imageCallOrdinals,
+        showVoiceBubbles: showVoiceBubbles,
         showThinkingCards: showThinkingCards,
         showToolCards: showToolCards,
         isPendingApproval: isPendingApproval,
@@ -1472,6 +1505,7 @@ class TimelineVisibilityCache {
     _projection = projection;
     _showThinkingCards = showThinkingCards;
     _showToolCards = showToolCards;
+    _showVoiceBubbles = showVoiceBubbles;
     return _visible = List.unmodifiable(visible);
   }
 }

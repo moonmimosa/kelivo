@@ -1013,16 +1013,27 @@ class ToolHandlerService {
                 throw StateError('Text-to-speech is unavailable.');
               }
               unawaited(
-                tts.speak(text).catchError((Object error, StackTrace stack) {
-                  FlutterError.reportError(
-                    FlutterErrorDetails(
-                      exception: error,
-                      stack: stack,
-                      library: 'Kelivo local tools',
-                      context: ErrorDescription('while playing text-to-speech'),
-                    ),
-                  );
-                }),
+                tts
+                    .speak(
+                      text,
+                      voiceId: (
+                        conversationId ?? '',
+                        toolCallId?.trim() ?? '',
+                        text,
+                      ),
+                    )
+                    .catchError((Object error, StackTrace stack) {
+                      FlutterError.reportError(
+                        FlutterErrorDetails(
+                          exception: error,
+                          stack: stack,
+                          library: 'Kelivo local tools',
+                          context: ErrorDescription(
+                            'while playing text-to-speech',
+                          ),
+                        ),
+                      );
+                    }),
               );
             },
           );

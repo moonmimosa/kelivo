@@ -914,9 +914,7 @@ class _ChatInputBarState extends State<ChatInputBar>
   // so attachments, tools and send stay in reach while editing long text.
   static const int _collapsedMaxLines = 5;
   static const double _expandButtonExtent = 28; // 16 glyph + 2 × 6 padding
-  static const double _mobileGlassSurfaceHeight = 46;
-  static const double _mobileGlassContentHeight = 52;
-  static const double _mobileGlassTopInset = 6;
+  static const double _mobileGlassSurfaceHeight = 38;
   bool _isExpanded = false;
   bool _canExpand = false;
   bool _expandCheckScheduled = false;
@@ -4709,14 +4707,18 @@ class _ChatInputBarState extends State<ChatInputBar>
         !widget.subagentReply &&
         (isDesktop || !isMobileLayout) &&
         (widget.conversationId?.isNotEmpty ?? false);
-    final editorFontSize = isDesktop ? 14.0 : 15.0;
     final expandedLayout = _expandedLayout;
     final separateMobileInputRow =
         isMobileLayout && !widget.subagentReply && !expandedLayout;
+    final iosMobileGlass =
+        separateMobileInputRow && defaultTargetPlatform == TargetPlatform.iOS;
+    final editorFontSize = isDesktop ? 14.0 : (iosMobileGlass ? 17.0 : 15.0);
     if (!widget.subagentReply && !expandedLayout) _scheduleExpandCheck();
     _hostDrawer = InteractiveDrawer.maybeControllerOf(context);
 
-    final inputRadius = BorderRadius.circular(widget.subagentReply ? 24 : 20);
+    final inputRadius = BorderRadius.circular(
+      iosMobileGlass ? 22 : (widget.subagentReply ? 24 : 20),
+    );
     final editor = Stack(
       key: _textAreaKey,
       fit: expandedLayout ? StackFit.expand : StackFit.loose,
@@ -4726,13 +4728,17 @@ class _ChatInputBarState extends State<ChatInputBar>
               ? const EdgeInsetsDirectional.fromSTEB(11, 0, 6, 0)
               : EdgeInsetsDirectional.fromSTEB(
                   separateMobileInputRow ? 2 : AppSpacing.md,
-                  isDesktop ? AppSpacing.xs : AppSpacing.xxs,
+                  iosMobileGlass
+                      ? 2
+                      : (isDesktop ? AppSpacing.xs : AppSpacing.xxs),
                   expandedLayout || _canExpand
                       ? _expandButtonExtent + AppSpacing.xs
                       : separateMobileInputRow
                       ? 2
                       : AppSpacing.md,
-                  isDesktop ? AppSpacing.sm : AppSpacing.xs,
+                  iosMobileGlass
+                      ? 2
+                      : (isDesktop ? AppSpacing.sm : AppSpacing.xs),
                 ),
           child: Focus(
             onKeyEvent: _handleKeyEvent,
@@ -4778,8 +4784,11 @@ class _ChatInputBarState extends State<ChatInputBar>
                     onKeyEvent: _handleKeyEvent,
                     autofocus: false,
                     decoration: InputDecoration(
-                      isDense: widget.subagentReply ? true : null,
+                      isDense: widget.subagentReply || iosMobileGlass
+                          ? true
+                          : null,
                       hintText: _hint(context),
+                      hintMaxLines: iosMobileGlass ? 1 : null,
                       hintFadeDuration: Duration.zero,
                       hintStyle: TextStyle(
                         color: theme.colorScheme.onSurface.withValues(
@@ -4867,8 +4876,9 @@ class _ChatInputBarState extends State<ChatInputBar>
       color: theme.colorScheme.primary,
       icon: Lucide.ArrowUp,
       tooltip: widget.sendButtonTooltip,
-      size: separateMobileInputRow ? 48 : 32,
-      iconSize: separateMobileInputRow ? 22 : 18,
+      size: iosMobileGlass ? 44 : (separateMobileInputRow ? 48 : 32),
+      visualSize: iosMobileGlass ? 36 : null,
+      iconSize: !iosMobileGlass && separateMobileInputRow ? 22 : 18,
     );
     final sendActions = Row(
       mainAxisSize: MainAxisSize.min,
@@ -4888,10 +4898,16 @@ class _ChatInputBarState extends State<ChatInputBar>
         if (!separateMobileInputRow) sendButton,
       ],
     );
-    final iosMobileGlass =
-        separateMobileInputRow && defaultTargetPlatform == TargetPlatform.iOS;
     final mobileEditorSurface = Container(
-      constraints: const BoxConstraints(minHeight: _mobileGlassContentHeight),
+      constraints: BoxConstraints(
+        minHeight: iosMobileGlass ? _mobileGlassSurfaceHeight : 52,
+      ),
+      padding: iosMobileGlass
+          ? EdgeInsetsDirectional.only(
+              start: voiceAction == null ? 12 : 6,
+              end: 6,
+            )
+          : null,
       decoration: BoxDecoration(
         color: iosMobileGlass
             ? inputFillColor.withValues(
@@ -4900,21 +4916,18 @@ class _ChatInputBarState extends State<ChatInputBar>
             : inputFillColor,
         borderRadius: inputRadius,
         border: Border.all(
-          color: isDark
-              ? theme.colorScheme.onSurface.withValues(alpha: 0.10)
-              : theme.colorScheme.outline.withValues(
-                  alpha: iosMobileGlass ? 0.36 : 0.20,
-                ),
+          color: iosMobileGlass
+              ? Colors.white.withValues(alpha: isDark ? 0.16 : 0.42)
+              : (isDark
+                    ? theme.colorScheme.onSurface.withValues(alpha: 0.10)
+                    : theme.colorScheme.outline.withValues(alpha: 0.20)),
           width: 1,
         ),
       ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.center,
         children: [
-          if (voiceAction != null) ...[
-            voiceAction,
-            const SizedBox(width: 2),
-          ],
+          if (voiceAction != null) ...[voiceAction, const SizedBox(width: 2)],
           Expanded(child: editor),
           if (widget.showMoreButton && !widget.subagentReply) ...[
             const SizedBox(width: 2),
@@ -4932,13 +4945,7 @@ class _ChatInputBarState extends State<ChatInputBar>
           sigmaX: iosMobileGlass ? 20 : 14,
           sigmaY: iosMobileGlass ? 20 : 14,
         ),
-        child: iosMobileGlass
-            ? _IosMobileGlassSurface(
-                topInset: _mobileGlassTopInset,
-                minHeight: _mobileGlassSurfaceHeight,
-                child: mobileEditorSurface,
-              )
-            : mobileEditorSurface,
+        child: mobileEditorSurface,
       ),
     );
     return PopScope(
@@ -5300,17 +5307,17 @@ class _ChatInputBarState extends State<ChatInputBar>
                                                     vertical: 2,
                                                   ),
                                               child: ConstrainedBox(
-                                                constraints:
-                                                    const BoxConstraints(
-                                                      minHeight: 52,
-                                                    ),
+                                                constraints: BoxConstraints(
+                                                  minHeight: iosMobileGlass
+                                                      ? 44
+                                                      : 52,
+                                                ),
                                                 child: Row(
                                                   crossAxisAlignment:
                                                       iosMobileGlass
-                                                          ? CrossAxisAlignment
-                                                                .end
-                                                          : CrossAxisAlignment
-                                                                .center,
+                                                      ? CrossAxisAlignment.end
+                                                      : CrossAxisAlignment
+                                                            .center,
                                                   children: [
                                                     Expanded(
                                                       child: mobileEditor,
@@ -5658,48 +5665,6 @@ double _reasoningButtonWidth(String label) {
   return (32.0 + label.length * 7.0).clamp(48.0, 76.0);
 }
 
-class _IosMobileGlassSurface extends SingleChildRenderObjectWidget {
-  const _IosMobileGlassSurface({
-    required this.topInset,
-    required this.minHeight,
-    required super.child,
-  });
-
-  final double topInset;
-  final double minHeight;
-
-  @override
-  RenderObject createRenderObject(BuildContext context) =>
-      _RenderIosMobileGlassSurface(topInset: topInset, minHeight: minHeight);
-}
-
-class _RenderIosMobileGlassSurface extends RenderShiftedBox {
-  _RenderIosMobileGlassSurface({
-    required this.topInset,
-    required this.minHeight,
-  }) : super(null);
-
-  final double topInset;
-  final double minHeight;
-
-  @override
-  void performLayout() {
-    final child = this.child;
-    if (child == null) {
-      size = constraints.smallest;
-      return;
-    }
-
-    child.layout(constraints, parentUsesSize: true);
-    final childSize = child.size;
-    size = constraints.constrain(
-      Size(childSize.width, math.max(minHeight, childSize.height - topInset)),
-    );
-    final childParentData = child.parentData! as BoxParentData;
-    childParentData.offset = Offset(0, size.height - childSize.height);
-  }
-}
-
 class _CompactIconButton extends StatelessWidget {
   const _CompactIconButton({
     super.key,
@@ -5828,6 +5793,7 @@ class _CompactSendButton extends StatelessWidget {
     this.onStop,
     this.tooltip,
     this.size = 32,
+    this.visualSize,
     this.iconSize = 18,
   });
 
@@ -5839,6 +5805,7 @@ class _CompactSendButton extends StatelessWidget {
   final IconData icon;
   final String? tooltip;
   final double size;
+  final double? visualSize;
   final double iconSize;
 
   @override
@@ -5851,8 +5818,9 @@ class _CompactSendButton extends StatelessWidget {
         ? cs.onPrimary
         : cs.onSurface.withValues(alpha: 0.38);
 
+    final faceSize = visualSize ?? size;
     final button = Material(
-      color: bg,
+      type: MaterialType.transparency,
       shape: const CircleBorder(),
       child: InkWell(
         customBorder: const CircleBorder(),
@@ -5861,27 +5829,41 @@ class _CompactSendButton extends StatelessWidget {
         child: SizedBox(
           width: size,
           height: size,
-          child: Center(
-            child: AnimatedSwitcher(
-              duration: const Duration(milliseconds: 200),
-              transitionBuilder: (child, anim) => ScaleTransition(
-                scale: anim,
-                child: FadeTransition(opacity: anim, child: child),
+          child: Align(
+            alignment: visualSize == null
+                ? Alignment.center
+                : Alignment.bottomCenter,
+            child: Ink(
+              key: const ValueKey('chat-send-button-face'),
+              width: faceSize,
+              height: faceSize,
+              decoration: ShapeDecoration(
+                color: bg,
+                shape: const CircleBorder(),
               ),
-              child: loading
-                  ? SvgPicture.asset(
-                      key: const ValueKey('stop'),
-                      'assets/icons/stop.svg',
-                      width: iconSize,
-                      height: iconSize,
-                      colorFilter: ColorFilter.mode(fg, BlendMode.srcIn),
-                    )
-                  : Icon(
-                      icon,
-                      key: const ValueKey('send'),
-                      size: iconSize,
-                      color: fg,
-                    ),
+              child: Center(
+                child: AnimatedSwitcher(
+                  duration: const Duration(milliseconds: 200),
+                  transitionBuilder: (child, anim) => ScaleTransition(
+                    scale: anim,
+                    child: FadeTransition(opacity: anim, child: child),
+                  ),
+                  child: loading
+                      ? SvgPicture.asset(
+                          key: const ValueKey('stop'),
+                          'assets/icons/stop.svg',
+                          width: iconSize,
+                          height: iconSize,
+                          colorFilter: ColorFilter.mode(fg, BlendMode.srcIn),
+                        )
+                      : Icon(
+                          icon,
+                          key: const ValueKey('send'),
+                          size: iconSize,
+                          color: fg,
+                        ),
+                ),
+              ),
             ),
           ),
         ),

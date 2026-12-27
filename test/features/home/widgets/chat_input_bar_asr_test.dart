@@ -21,7 +21,6 @@ import 'package:Kelivo/core/services/asr/asr_audio_capture.dart';
 import 'package:Kelivo/core/services/asr/asr_service_options.dart';
 import 'package:Kelivo/core/services/asr/system_asr_service.dart';
 import 'package:Kelivo/features/home/widgets/chat_input_bar.dart';
-import 'package:Kelivo/icons/lucide_adapter.dart';
 import 'package:Kelivo/l10n/app_localizations.dart';
 
 void main() {
@@ -138,9 +137,11 @@ void main() {
       expect(microphoneRect.right, lessThanOrEqualTo(editorRect.right));
       expect(addButtonRect.left, greaterThanOrEqualTo(editorRect.left));
       expect(addButtonRect.right, lessThanOrEqualTo(editorRect.right));
-      expect(editorRect.height, closeTo(46, 1));
-      final sendButton = tester.getRect(find.byIcon(Lucide.ArrowUp));
-      expect(sendButton.height, closeTo(48, 1));
+      expect(editorRect.height, closeTo(38, 1));
+      final sendButton = tester.getRect(
+        find.byKey(const ValueKey('chat-send-button-face')),
+      );
+      expect(sendButton.height, closeTo(36, 1));
       expect(editorRect.bottom, closeTo(sendButton.bottom, 0.1));
       expect(sendButton.left, greaterThan(editorRect.right));
     },

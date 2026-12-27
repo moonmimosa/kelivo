@@ -82,6 +82,8 @@ class TtsProvider extends ChangeNotifier {
   bool _networkSeekInterruptedChunk = false;
   String? _error;
   String? _lastReplayContent;
+  (String, String, String)? _activeVoiceId;
+  List<io.File>? _recordedVoiceFiles;
   TtsServiceOptions? _lastReplayNetworkService;
   String? _networkServiceKey;
 
@@ -140,6 +142,7 @@ class TtsProvider extends ChangeNotifier {
   String? get engineId => _engineId;
   String? get languageTag => _languageTag;
   TtsPlaybackState get playbackState => _playbackState;
+  (String, String, String)? get activeVoiceId => _activeVoiceId;
   Duration get seekStep => _seekStep;
   bool get canSaveNetworkAudio =>
       _readySessionId == _sessionId &&
@@ -470,16 +473,31 @@ class TtsProvider extends ChangeNotifier {
   /// neither a network response nor the spoken audio blocks that handoff.
   Future<void> speak(
     String text, {
+    (String, String, String)? voiceId,
     bool flush = true,
     bool waitForCompletion = true,
     bool plainText = false,
   }) async {
     if (!_initialized) return;
+    if (voiceId != null) {
+      final saved = await _replayCache.readVoice(_voiceCacheKey(voiceId));
+      if (saved != null) {
+        return _speakQueued(
+          text,
+          voiceId: voiceId,
+          recordedVoice: saved,
+          flush: flush,
+          waitForCompletion: waitForCompletion,
+          plainText: plainText,
+        );
+      }
+    }
     final selected = await _getSelectedNetworkService();
     if (selected != null && selected.enabled) {
       return _speakQueued(
         text,
         networkService: selected,
+        voiceId: voiceId,
         flush: flush,
         waitForCompletion: waitForCompletion,
         plainText: plainText,
@@ -487,6 +505,7 @@ class TtsProvider extends ChangeNotifier {
     }
     return _speakQueued(
       text,
+      voiceId: voiceId,
       flush: flush,
       waitForCompletion: waitForCompletion,
       plainText: plainText,
@@ -516,9 +535,14 @@ class TtsProvider extends ChangeNotifier {
     );
   }
 
+  String _voiceCacheKey((String, String, String) id) =>
+      jsonEncode([id.$1, id.$2, id.$3]);
+
   Future<void> _speakQueued(
     String text, {
     TtsServiceOptions? networkService,
+    (String, String, String)? voiceId,
+    ({List<io.File> files, int chunkLimit})? recordedVoice,
     bool flush = true,
     bool waitForCompletion = true,
     bool plainText = false,
@@ -532,13 +556,25 @@ class TtsProvider extends ChangeNotifier {
     final previousService = _lastReplayNetworkService;
     _speakingCompleter?.complete();
     _speakingCompleter = null;
-    final chunks = TtsTextChunker.split(
-      content,
-      maxChunkLength: networkService == null
-          ? _systemChunkMaxLength
-          : networkTtsMaxCharsPerRequest(networkService),
-    );
-    final useCache = _cacheNetworkAudioForReplay && networkService != null;
+    final chunkLimit =
+        recordedVoice?.chunkLimit ??
+        (networkService == null
+            ? _systemChunkMaxLength
+            : networkTtsMaxCharsPerRequest(networkService));
+    final chunks = TtsTextChunker.split(content, maxChunkLength: chunkLimit);
+    if (recordedVoice != null && recordedVoice.files.length != chunks.length) {
+      return _speakQueued(
+        text,
+        voiceId: voiceId,
+        networkService: await _getSelectedNetworkService(),
+        flush: flush,
+        waitForCompletion: waitForCompletion,
+        plainText: plainText,
+      );
+    }
+    final useCache =
+        (_cacheNetworkAudioForReplay || voiceId != null) &&
+        networkService != null;
     final serviceKey = useCache
         ? await TtsReplayCache.serviceKey(networkService)
         : null;
@@ -565,9 +601,11 @@ class TtsProvider extends ChangeNotifier {
     _readySessionId = session;
     _lastReplayContent = content;
     _lastReplayNetworkService = networkService;
+    _activeVoiceId = voiceId;
+    _recordedVoiceFiles = recordedVoice?.files;
 
     _previewPlaying = false;
-    _usingNetwork = networkService != null;
+    _usingNetwork = networkService != null || recordedVoice != null;
     _networkCache.clear();
     _chunks
       ..clear()
@@ -603,7 +641,7 @@ class TtsProvider extends ChangeNotifier {
     }
     if (session != _sessionId) return;
     if (_usingNetwork) {
-      unawaited(_runNetworkQueue(session, networkService!));
+      unawaited(_runNetworkQueue(session, networkService, chunkLimit));
     } else if (!_isPaused) {
       final playback = _ensureBound().then(
         (_) => _speakCurrentSystemChunk(session),
@@ -702,6 +740,10 @@ class TtsProvider extends ChangeNotifier {
     final content = _lastReplayContent;
     if (content == null || content.isEmpty) return;
     final networkService = _lastReplayNetworkService;
+    if (_activeVoiceId case final id?) {
+      await speak(content, voiceId: id, plainText: true);
+      return;
+    }
     await _speakQueued(
       content,
       networkService: networkService,
@@ -798,7 +840,11 @@ class TtsProvider extends ChangeNotifier {
     }
   }
 
-  Future<void> _runNetworkQueue(int session, TtsServiceOptions service) async {
+  Future<void> _runNetworkQueue(
+    int session,
+    TtsServiceOptions? service,
+    int chunkLimit,
+  ) async {
     try {
       while (session == _sessionId && _currentChunkIndex < _chunks.length) {
         if (_isPaused) {
@@ -807,7 +853,9 @@ class TtsProvider extends ChangeNotifier {
         }
         final chunkIndex = _currentChunkIndex;
         _networkSeekInterruptedChunk = false;
-        _prefetchNetworkChunks(service, session, chunkIndex);
+        if (service != null) {
+          _prefetchNetworkChunks(service, session, chunkIndex);
+        }
         _currentChunkPosition = Duration.zero;
         _currentChunkDuration = null;
         _updatePlaybackState(
@@ -815,12 +863,14 @@ class TtsProvider extends ChangeNotifier {
           currentChunkIndex: chunkIndex,
         );
         _releaseSpeechAudio();
-        final file = await _networkFileFor(
-          service,
-          session,
-          chunkIndex,
-          consume: true,
-        );
+        final file = service == null
+            ? _recordedVoiceFiles![chunkIndex]
+            : await _networkFileFor(
+                service,
+                session,
+                chunkIndex,
+                consume: true,
+              );
         if (!_backgroundSpeechAllowed && session == _sessionId) {
           _isPaused = true;
           _updatePlaybackState(status: TtsPlaybackStatus.paused);
@@ -842,6 +892,24 @@ class TtsProvider extends ChangeNotifier {
         final wasInterruptedForSeek = _networkSeekInterruptedChunk;
         if (_currentChunkIndex == chunkIndex && !wasInterruptedForSeek) {
           _currentChunkIndex++;
+        }
+      }
+      final voiceId = _activeVoiceId;
+      if (session == _sessionId && service != null && voiceId != null) {
+        final files = <io.File>[
+          for (var index = 0; index < _chunks.length; index++)
+            if (_resolvedNetworkChunks[index] case final file?) file,
+        ];
+        if (files.length == _chunks.length) {
+          try {
+            await _replayCache.rememberVoice(
+              _voiceCacheKey(voiceId),
+              files,
+              chunkLimit,
+            );
+          } on io.FileSystemException catch (error) {
+            debugPrint('Could not save speech for replay: $error');
+          }
         }
       }
       if (session == _sessionId) {
@@ -906,7 +974,8 @@ class TtsProvider extends ChangeNotifier {
     int index,
   ) async {
     final resolved = _resolvedNetworkChunks[index];
-    final cacheForReplay = _cacheNetworkAudioForReplay;
+    final cacheForReplay =
+        _cacheNetworkAudioForReplay || _activeVoiceId != null;
     if (!cacheForReplay && resolved != null && await resolved.exists()) {
       return resolved;
     }
@@ -1370,6 +1439,8 @@ class TtsProvider extends ChangeNotifier {
     _usingNetwork = false;
     _lastReplayContent = null;
     _lastReplayNetworkService = null;
+    _activeVoiceId = null;
+    _recordedVoiceFiles = null;
     _networkServiceKey = null;
     _timeline = TtsPlaybackTimeline(const <TtsTextChunk>[]);
     _playbackState = TtsPlaybackState(speed: _playbackState.speed);

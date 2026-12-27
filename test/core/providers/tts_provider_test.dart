@@ -1070,6 +1070,50 @@ void main() {
   }
 
   test(
+    'voice bubbles replay recorded audio after changing TTS settings',
+    () async {
+      var requests = 0;
+      final (provider, service) = await networkPlayer((request) async {
+        await request.drain<void>();
+        requests++;
+        request.response.add([1, 2, 3, 4]);
+        await request.response.close();
+      }, cache: false);
+      await session.preferences.setString(
+        'tts_services_v1',
+        jsonEncode([service.toJson()]),
+      );
+      await session.preferences.setString(
+        'tts_selected_service_id_v1',
+        service.id,
+      );
+      const text = 'Previous voice message';
+      const voice = ('conversation', 'tool-call', text);
+      Future<void> finish() async {
+        await _waitUntil(
+          () => provider.playbackState.status == TtsPlaybackStatus.playing,
+        );
+        expect(provider.activeVoiceId, voice);
+        await _emitAudioEvent(audioPlayerEventChannel!, {
+          'event': 'audio.onComplete',
+        });
+      }
+
+      final original = provider.speak(text, voiceId: voice);
+      await finish();
+      await original;
+      expect(requests, 1);
+      await provider.stop();
+      await session.preferences.setString('tts_services_v1', '[]');
+      final replay = provider.speak(text, voiceId: voice);
+      await finish();
+      await replay;
+      expect(requests, 1);
+      expect(spokenTexts, isEmpty);
+    },
+  );
+
+  test(
     'Gemini replay replaces audio cached with the old PCM decoder',
     () async {
       var requests = 0;

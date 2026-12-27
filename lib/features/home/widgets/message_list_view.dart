@@ -17,6 +17,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
+import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 import '../../../core/providers/message_favorites_provider.dart';
 import 'package:super_sliver_list/super_sliver_list.dart';
@@ -782,6 +783,66 @@ class _MessageListViewState extends State<MessageListView> {
   /// When that lands across two frames the timeline visibly flicks away from
   /// the bottom and back. A content-derived estimate keeps those corrections
   /// small; it does not need to be exact, only the right order of magnitude.
+  bool get _useCompactIosChat => defaultTargetPlatform == TargetPlatform.iOS;
+
+  static const _timestampGap = Duration(minutes: 5);
+
+  DateTime? _timestampAt(int index) {
+    if (!_useCompactIosChat || index >= _effectiveRenderModels.length) {
+      return null;
+    }
+    final settings = context.read<SettingsProvider>();
+    bool showTimestamp(ChatMessage message) => switch (message.role) {
+      'user' => settings.showUserTimestamp,
+      'assistant' => settings.showModelTimestamp,
+      _ => false,
+    };
+    final message = _effectiveRenderModels[index].message;
+    if (!showTimestamp(message)) return null;
+    final time = message.timestamp.toLocal();
+    for (var i = index - 1; i >= 0; i--) {
+      final previous = _effectiveRenderModels[i].message;
+      if (!showTimestamp(previous)) continue;
+      final previousTime = previous.timestamp.toLocal();
+      if (DateUtils.isSameDay(time, previousTime) &&
+          time.difference(previousTime).abs() < _timestampGap) {
+        return null;
+      }
+      break;
+    }
+    return time;
+  }
+
+  Widget _groupTimestamp(BuildContext context, DateTime timestamp) {
+    final material = MaterialLocalizations.of(context);
+    final time = material.formatTimeOfDay(
+      TimeOfDay.fromDateTime(timestamp),
+      alwaysUse24HourFormat: MediaQuery.alwaysUse24HourFormatOf(context),
+    );
+    final now = DateTime.now();
+    final showYear = context.read<SettingsProvider>().showTimestampYear;
+    final locale = Localizations.localeOf(context).toString();
+    final date = DateUtils.isSameDay(now, timestamp)
+        ? ''
+        : showYear || now.year != timestamp.year
+        ? material.formatShortDate(timestamp)
+        : now.difference(timestamp).abs() < const Duration(days: 7)
+        ? DateFormat.EEEE(locale).format(timestamp)
+        : material.formatShortMonthDay(timestamp);
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(12, 4, 12, 2),
+      child: Text(
+        date.isEmpty ? time : '$date $time',
+        key: const ValueKey('chat-group-timestamp'),
+        textAlign: TextAlign.center,
+        style: TextStyle(
+          fontSize: 11,
+          color: Theme.of(context).colorScheme.onSurfaceVariant,
+        ),
+      ),
+    );
+  }
+
   double _estimateItemExtent(int? index, double crossAxisExtent) {
     if (index == null) return 0;
     if (_effectiveRenderModels.isEmpty && _hasFooter) return _footerExtent;
@@ -801,6 +862,7 @@ class _MessageListViewState extends State<MessageListView> {
               .length;
     return _estimateMessageExtent(index, crossAxisExtent) +
         footerExtent +
+        (_timestampAt(index) == null ? 0 : 20 * (_estimatedFontScale ?? 1)) +
         (nodes + (_taskAt(index) ? 1 : 0)) *
             (28 + widget.dividerPadding.vertical);
   }
@@ -1144,6 +1206,7 @@ class _MessageListViewState extends State<MessageListView> {
       imageCallOrdinals: placement?.atCall.keys.toSet() ?? const {},
       showThinkingCards: settings.showThinkingCards,
       showToolCards: settings.showToolCards,
+      showVoiceBubbles: _useCompactIosChat,
       isPendingApproval: isPending,
     )) {
       if (block.isImage || block.imageCallOrdinal != null) {
@@ -1171,6 +1234,10 @@ class _MessageListViewState extends State<MessageListView> {
               ) *
               lineHeight,
         );
+        continue;
+      }
+      if (block.voiceStep != null) {
+        addVisible(42 * fontScale.clamp(1.0, 1.4));
         continue;
       }
       if (!block.isThinking) continue;
@@ -1955,7 +2022,7 @@ class _MessageListViewState extends State<MessageListView> {
     _estimateSettings = _EstimateSettings(
       collapseThinking: widget.collapseThinking,
       collapseThinkingSteps: widget.collapseThinkingSteps,
-      showThinkingCards: widget.showThinkingCards,
+      showThinkingCards: widget.showThinkingCards && !_useCompactIosChat,
       showToolCards: widget.showToolCards,
       inlineChatImages: widget.inlineChatImages,
       showToolResultSummary: widget.showToolResultSummary,
@@ -1970,6 +2037,15 @@ class _MessageListViewState extends State<MessageListView> {
       _invalidateExtentsForApprovalChange(previousApprovals, pendingApprovals);
     }
     _invalidateEstimatesIfScaleChanged();
+    if (_useCompactIosChat) {
+      context.select<SettingsProvider, (bool, bool, bool)>(
+        (settings) => (
+          settings.showModelTimestamp,
+          settings.showUserTimestamp,
+          settings.showTimestampYear,
+        ),
+      );
+    }
     if (_awaitingAttachFlush && widget.listController.isAttached) {
       _scheduleAttachAwareFlush();
     }
@@ -2435,6 +2511,9 @@ class _MessageListViewState extends State<MessageListView> {
       key: ValueKey<String>('timeline-slot:${_slotId(message)}'),
       mainAxisSize: MainAxisSize.min,
       children: [
+        if ((importedEntry == null ? _timestampAt(index) : null)
+            case final timestamp?)
+          _groupTimestamp(context, timestamp),
         for (final operation in widget.contextOperations)
           if (operation.isFixedStart &&
               _showsOperationDivider(operation, message))
@@ -2797,6 +2876,7 @@ class _MessageListViewState extends State<MessageListView> {
         PageStorageBucket.new,
       ),
       message: message,
+      compactIosChat: _useCompactIosChat,
       enableStreamingTextMotion: enableStreamingTextMotion,
       versionIndex: currentIdx < 0 ? selectedIdx : currentIdx,
       versionCount: availableVersions.length,
