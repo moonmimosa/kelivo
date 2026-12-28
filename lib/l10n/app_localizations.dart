@@ -5308,6 +5308,24 @@ abstract class AppLocalizations {
   /// **'Translate'**
   String get chatMessageWidgetTranslateTooltip;
 
+  /// Long-press action label on an assistant voice bubble that opens the generated speech text.
+  ///
+  /// In en, this message translates to:
+  /// **'Show text'**
+  String get chatMessageWidgetVoiceShowText;
+
+  /// Action on a voice bubble to collapse its inline transcript.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide text'**
+  String get chatMessageWidgetVoiceTextTitle;
+
+  /// Small poetic footer under a translated chat bubble.
+  ///
+  /// In en, this message translates to:
+  /// **'Silent snow, a heart beyond words…'**
+  String get chatMessageWidgetTranslationAttribution;
+
   /// Note/label for the option to hide built-in search tool cards in chat.
   ///
   /// In en, this message translates to:
@@ -6214,10 +6232,10 @@ abstract class AppLocalizations {
   /// **'Rename'**
   String get sideDrawerRename;
 
-  /// Placeholder text in the chat input field prompting the user to type a message to the AI.
+  /// Fixed English phrase in the chat composer. Keep the lowercase spelling and punctuation in all languages.
   ///
   /// In en, this message translates to:
-  /// **'Type a message for AI'**
+  /// **'for you, from me'**
   String get chatInputBarHint;
 
   /// Tooltip and menu label for the button that opens model selection.
@@ -10633,10 +10651,10 @@ abstract class AppLocalizations {
   /// **'Show year in message timestamps'**
   String get displaySettingsPageShowTimestampYearTitle;
 
-  /// Toggle row label in display settings that shows or hides the timestamp on user messages.
+  /// Toggle row label in display settings controlling the centered timestamp markers between chat message groups.
   ///
   /// In en, this message translates to:
-  /// **'Show User Timestamp'**
+  /// **'Show timestamps'**
   String get displaySettingsPageShowUserTimestampTitle;
 
   /// Toggle row label in display settings controlling action buttons (copy, resend, more) under user messages.
@@ -10669,10 +10687,10 @@ abstract class AppLocalizations {
   /// **'Show Model Name'**
   String get displaySettingsPageShowModelNameTitle;
 
-  /// Toggle row label in display settings that shows or hides the timestamp on model messages.
+  /// Toggle row label in display settings controlling compact timestamps beside individual chat messages.
   ///
   /// In en, this message translates to:
-  /// **'Show Model Timestamp'**
+  /// **'Message-side timestamps'**
   String get displaySettingsPageShowModelTimestampTitle;
 
   /// Toggle row label in display settings that appends the provider name after the model name in chat messages.
@@ -17959,16 +17977,16 @@ abstract class AppLocalizations {
   /// **'Dark'**
   String get messageStyleSettingsPageDark;
 
-  /// Hint text shown when the default bubble style is selected, explaining it follows the theme with no adjustable options.
+  /// Hint in Message Style explaining that default colors follow the theme while the layout is adjustable.
   ///
   /// In en, this message translates to:
-  /// **'Default style follows the current theme and has no extra controls.'**
+  /// **'The theme sets the colors. You can still adjust the layout.'**
   String get messageStyleSettingsPageDefaultHint;
 
-  /// Subtitle under the Default background style option noting it follows the theme and cannot be customized.
+  /// Subtitle under the default message style indicating that it uses the theme colors.
   ///
   /// In en, this message translates to:
-  /// **'Follows the theme; not customizable'**
+  /// **'Theme colors'**
   String get messageStyleSettingsPageStyleDefaultSubtitle;
 
   /// Switch label in Message Style settings for Frosted Glass and Solid styles. Controls the bubble around the main assistant reply, independently of user messages and cards.
@@ -17998,8 +18016,68 @@ abstract class AppLocalizations {
   /// Switch label to split an assistant reply into separate bubbles at blank lines.
   ///
   /// In en, this message translates to:
-  /// **'Split paragraphs into bubbles'**
+  /// **'Split AI messages by blank lines'**
   String get messageStyleSettingsPageAssistantSplitParagraphs;
+
+  /// Switch label in Message Style settings to split user messages into separate bubbles at blank lines.
+  ///
+  /// In en, this message translates to:
+  /// **'Split user messages by blank lines'**
+  String get messageStyleSettingsPageUserSplitParagraphs;
+
+  /// Slider label in Message Style settings controlling the vertical gap between chat bubbles.
+  ///
+  /// In en, this message translates to:
+  /// **'Bubble spacing'**
+  String get messageStyleSettingsPageBubbleGap;
+
+  /// Slider label in Message Style settings controlling horizontal padding between bubble text and its edges.
+  ///
+  /// In en, this message translates to:
+  /// **'Side padding'**
+  String get messageStyleSettingsPageBubbleHorizontalPadding;
+
+  /// Slider label in Message Style settings controlling vertical padding between bubble text and its edges.
+  ///
+  /// In en, this message translates to:
+  /// **'Top and bottom padding'**
+  String get messageStyleSettingsPageBubbleVerticalPadding;
+
+  /// Switch label in Message Style settings showing or hiding the small pointed tails on each chat bubble.
+  ///
+  /// In en, this message translates to:
+  /// **'Show bubble tails'**
+  String get messageStyleSettingsPageBubbleTails;
+
+  /// Slider label controlling the vertical position of the tail on user bubbles.
+  ///
+  /// In en, this message translates to:
+  /// **'User tail position'**
+  String get messageStyleSettingsPageUserTailPosition;
+
+  /// Slider label controlling the vertical position of the tail on assistant bubbles.
+  ///
+  /// In en, this message translates to:
+  /// **'AI tail position'**
+  String get messageStyleSettingsPageAssistantTailPosition;
+
+  /// Switch label in Message Style settings moving chat avatars from the heading row to beside the message body.
+  ///
+  /// In en, this message translates to:
+  /// **'Place avatars beside messages'**
+  String get messageStyleSettingsPageAvatarBesideMessage;
+
+  /// Slider label controlling the size of user and assistant chat avatars.
+  ///
+  /// In en, this message translates to:
+  /// **'Avatar size'**
+  String get messageStyleSettingsPageAvatarSize;
+
+  /// Slider label controlling the corner radius used by square chat avatars.
+  ///
+  /// In en, this message translates to:
+  /// **'Avatar corner radius'**
+  String get messageStyleSettingsPageAvatarRadius;
 
   /// Subtitle explaining that blank lines in an assistant reply create one bubble per paragraph.
   ///
@@ -36742,6 +36820,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Could not read Apple Health. Check access or choose a date yourself.'**
   String get periodReminderHealthFailed;
+
+  /// Expandable group for bubbles in Message Style settings.
+  ///
+  /// In en, this message translates to:
+  /// **'Bubbles'**
+  String get messageStyleSettingsPageBubbles;
+
+  /// Expandable group for avatars in Message Style settings.
+  ///
+  /// In en, this message translates to:
+  /// **'Avatars'**
+  String get messageStyleSettingsPageAvatars;
+
+  /// Expandable group for tails in Message Style settings.
+  ///
+  /// In en, this message translates to:
+  /// **'Tails'**
+  String get messageStyleSettingsPageTails;
 }
 
 class _AppLocalizationsDelegate

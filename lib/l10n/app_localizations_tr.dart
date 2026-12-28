@@ -2911,6 +2911,16 @@ class AppLocalizationsTr extends AppLocalizations {
   String get chatMessageWidgetTranslateTooltip => 'Çevir';
 
   @override
+  String get chatMessageWidgetVoiceShowText => 'Metni göster';
+
+  @override
+  String get chatMessageWidgetVoiceTextTitle => 'Metni gizle';
+
+  @override
+  String get chatMessageWidgetTranslationAttribution =>
+      'Kar sessiz, kalbi çevirmek zor…';
+
+  @override
   String get chatMessageWidgetBuiltinSearchHideNote =>
       'Yerleşik arama aracı kartlarını gizle';
 
@@ -3442,7 +3452,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get sideDrawerRename => 'Yeniden Adlandır';
 
   @override
-  String get chatInputBarHint => 'AI\'ya mesaj yazın';
+  String get chatInputBarHint => 'for you, from me';
 
   @override
   String get chatInputBarSelectModelTooltip => 'Model Seç';
@@ -5932,7 +5942,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get displaySettingsPageShowUserTimestampTitle =>
-      'Kullanıcı Zaman Damgasını Göster';
+      'Zaman damgalarını göster';
 
   @override
   String get displaySettingsPageShowUserMessageActionsTitle =>
@@ -5955,7 +5965,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get displaySettingsPageShowModelTimestampTitle =>
-      'Model Zaman Damgasını Göster';
+      'Mesajın yanında saat';
 
   @override
   String get displaySettingsPageShowProviderInChatMessageTitle =>
@@ -10119,11 +10129,10 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get messageStyleSettingsPageDefaultHint =>
-      'Varsayılan stil geçerli temayı izler ve ek ayar içermez.';
+      'Renkler temaya uyar. Düzeni ayrıca değiştirebilirsiniz.';
 
   @override
-  String get messageStyleSettingsPageStyleDefaultSubtitle =>
-      'Temayı izler; özelleştirilemez';
+  String get messageStyleSettingsPageStyleDefaultSubtitle => 'Tema renkleri';
 
   @override
   String get messageStyleSettingsPageShowAssistantBodyBubble =>
@@ -10143,7 +10152,42 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get messageStyleSettingsPageAssistantSplitParagraphs =>
-      'Paragrafları ayrı balonlara böl';
+      'Yapay zekâ mesajlarını boş satırlardan böl';
+
+  @override
+  String get messageStyleSettingsPageUserSplitParagraphs =>
+      'Mesajlarımı boş satırlardan böl';
+
+  @override
+  String get messageStyleSettingsPageBubbleGap => 'Balon aralığı';
+
+  @override
+  String get messageStyleSettingsPageBubbleHorizontalPadding => 'Yan boşluk';
+
+  @override
+  String get messageStyleSettingsPageBubbleVerticalPadding =>
+      'Üst ve alt boşluk';
+
+  @override
+  String get messageStyleSettingsPageBubbleTails => 'Balon kuyruklarını göster';
+
+  @override
+  String get messageStyleSettingsPageUserTailPosition =>
+      'Kullanıcı kuyruğunun konumu';
+
+  @override
+  String get messageStyleSettingsPageAssistantTailPosition =>
+      'Yapay zekâ kuyruğunun konumu';
+
+  @override
+  String get messageStyleSettingsPageAvatarBesideMessage =>
+      'Avatarlar mesajların yanında';
+
+  @override
+  String get messageStyleSettingsPageAvatarSize => 'Avatar boyutu';
+
+  @override
+  String get messageStyleSettingsPageAvatarRadius => 'Avatar köşe yarıçapı';
 
   @override
   String get messageStyleSettingsPageAssistantSplitParagraphsSubtitle =>
@@ -21448,4 +21492,13 @@ class AppLocalizationsTr extends AppLocalizations {
   @override
   String get periodReminderHealthFailed =>
       'Apple Sağlık verileri okunamadı. Erişimi kontrol edin veya tarihi kendiniz seçin.';
+
+  @override
+  String get messageStyleSettingsPageBubbles => 'Balonlar ve aralıklar';
+
+  @override
+  String get messageStyleSettingsPageAvatars => 'Avatarlar';
+
+  @override
+  String get messageStyleSettingsPageTails => 'Kuyruklar';
 }

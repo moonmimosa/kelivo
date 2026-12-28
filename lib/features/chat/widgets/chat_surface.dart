@@ -5,6 +5,7 @@ import 'package:Kelivo/core/providers/settings_provider.dart';
 import 'package:Kelivo/theme/app_semantic_colors.dart';
 import 'package:Kelivo/theme/chat_bubble_style.dart';
 
+import 'bubble_outline.dart';
 import 'frosted/chat_frosted_backdrop.dart';
 import 'frosted/frosted_surface.dart';
 import 'package:Kelivo/shared/markdown/markdown_surface_scope.dart';
@@ -53,6 +54,7 @@ Widget buildSharedChatSurface(
   required BorderRadius borderRadius,
   required EdgeInsetsGeometry padding,
   Color? defaultColor,
+  double? tailPosition,
   bool bare = false,
   ChatBubbleStyleTarget target = ChatBubbleStyleTarget.assistant,
 }) {
@@ -72,6 +74,20 @@ Widget buildSharedChatSurface(
   }
   if (bare) return content;
 
+  final isDefault = style == ChatMessageBackgroundStyle.defaultStyle;
+  final outline = tailPosition == null
+      ? null
+      : BubbleOutline(
+          right: target == ChatBubbleStyleTarget.user,
+          position: tailPosition,
+          radius: isDefault ? borderRadius.topLeft.x : resolved.radius,
+          side: isDefault
+              ? BorderSide.none
+              : BorderSide(color: resolved.border, width: resolved.borderWidth),
+        );
+  if (outline != null) {
+    content = Padding(padding: outline.dimensions, child: content);
+  }
   final customBackgroundArgb = theme.brightness == Brightness.dark
       ? overrides.backgroundArgbDark
       : overrides.backgroundArgbLight;
@@ -87,6 +103,7 @@ Widget buildSharedChatSurface(
       final radius = BorderRadius.circular(resolved.radius);
       return FrostedSurface(
         style: resolved,
+        outline: outline,
         borderRadius: radius,
         isUser: target == ChatBubbleStyleTarget.user,
         child: MarkdownSurfaceScope(
@@ -99,14 +116,16 @@ Widget buildSharedChatSurface(
     case ChatMessageBackgroundStyle.solid:
       final radius = BorderRadius.circular(resolved.radius);
       return DecoratedBox(
-        decoration: BoxDecoration(
-          color: resolved.background,
-          borderRadius: radius,
-          border: Border.all(
-            color: resolved.border,
-            width: resolved.borderWidth,
-          ),
-        ),
+        decoration: outline != null
+            ? ShapeDecoration(shape: outline, color: resolved.background)
+            : BoxDecoration(
+                color: resolved.background,
+                borderRadius: radius,
+                border: Border.all(
+                  color: resolved.border,
+                  width: resolved.borderWidth,
+                ),
+              ),
         child: MarkdownSurfaceScope(
           kind: surfaceKind,
           backgroundColor: resolved.background,
@@ -119,10 +138,9 @@ Widget buildSharedChatSurface(
         return content;
       }
       return DecoratedBox(
-        decoration: BoxDecoration(
-          color: defaultColor,
-          borderRadius: borderRadius,
-        ),
+        decoration: outline != null
+            ? ShapeDecoration(shape: outline, color: defaultColor)
+            : BoxDecoration(color: defaultColor, borderRadius: borderRadius),
         child: MarkdownSurfaceScope(
           kind: MarkdownSurfaceKind.tinted,
           backgroundColor: defaultColor,

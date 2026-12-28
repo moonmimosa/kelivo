@@ -50,12 +50,12 @@ void main() {
 
       expect(find.text('Message Style'), findsOneWidget);
       expect(find.text('Show assistant reply bubbles'), findsNothing);
-      expect(find.text('Split paragraphs into bubbles'), findsOneWidget);
+      expect(find.text('Split AI messages by blank lines'), findsOneWidget);
       expect(find.text('Customize thinking and tool cards'), findsNothing);
       expect(find.text('This is a user message'), findsWidgets);
       expect(
         find.text(
-          'Default style follows the current theme and has no extra controls.',
+          'The theme sets the colors. You can still adjust the layout.',
         ),
         findsOneWidget,
       );
@@ -77,9 +77,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(
-      find.text(
-        'Default style follows the current theme and has no extra controls.',
-      ),
+      find.text('The theme sets the colors. You can still adjust the layout.'),
       findsNothing,
     );
     expect(find.text('Blur'), findsOneWidget);
@@ -114,14 +112,14 @@ void main() {
     expect(previewBubble('Thinking'), findsOneWidget);
     expect(previewBubble('This is a user message'), findsOneWidget);
     expect(find.text('Fit assistant bubble to content'), findsNothing);
-    expect(find.text('Split paragraphs into bubbles'), findsNothing);
+    expect(find.text('Split AI messages by blank lines'), findsNothing);
     expect(find.text('Customize thinking and tool cards'), findsOneWidget);
 
     await tester.tap(toggle);
     await tester.pumpAndSettle();
     expect(previewBubble('This is an assistant reply.'), findsOneWidget);
     expect(find.text('Fit assistant bubble to content'), findsOneWidget);
-    expect(find.text('Split paragraphs into bubbles'), findsOneWidget);
+    expect(find.text('Split AI messages by blank lines'), findsOneWidget);
   });
 
   testWidgets('single reply bubble supports a separate card style preview', (

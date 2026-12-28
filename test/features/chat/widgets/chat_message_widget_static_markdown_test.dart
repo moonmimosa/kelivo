@@ -22,8 +22,11 @@ void main() {
       await tester.runAsync(() async {
         settings = SettingsProvider(createBusinessTestPreferences());
         await settings.loaded;
+        await settings.setShowModelTimestamp(false);
+        await settings.setBubbleTailsVisible(false);
         await settings.setEnableUserMarkdown(false);
         await settings.setEnableAssistantMarkdown(false);
+        await settings.setUserBubbleSplitParagraphs(false);
       });
       addTearDown(settings.dispose);
       const source = '中文 Gemini שלום\r\n\r\nGemini چیه؟\nTranslate «مرحبا»';
@@ -104,6 +107,12 @@ void main() {
           await tester.runAsync(() async {
             settings = SettingsProvider(createBusinessTestPreferences());
             await settings.loaded;
+            await settings.setUserBubbleSplitParagraphs(false);
+            await settings.setShowModelTimestamp(false);
+            await settings.setBubbleTailsVisible(false);
+            await settings.setBubbleHorizontalPadding(
+              platform == TargetPlatform.android ? 12 : 10,
+            );
           });
           addTearDown(settings.dispose);
           final source = ValueNotifier(

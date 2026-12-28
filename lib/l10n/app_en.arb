@@ -1427,6 +1427,9 @@
   "chatMessageWidgetStopTooltip": "Stop",
   "chatMessageWidgetSpeakTooltip": "Speak",
   "chatMessageWidgetTranslateTooltip": "Translate",
+  "chatMessageWidgetVoiceShowText": "Show text",
+  "chatMessageWidgetVoiceTextTitle": "Hide text",
+  "chatMessageWidgetTranslationAttribution": "Silent snow, a heart beyond words…",
   "chatMessageWidgetBuiltinSearchHideNote": "Hide builtin search tool cards",
   "chatMessageWidgetDeepThinking": "Deep Thinking",
   "chatMessageWidgetWebSearch": "Web Search: {query}",
@@ -1720,7 +1723,7 @@
   "sideDrawerNicknameLabel": "Nickname",
   "sideDrawerNicknameHint": "Enter new nickname",
   "sideDrawerRename": "Rename",
-  "chatInputBarHint": "Type a message for AI",
+  "chatInputBarHint": "for you, from me",
   "chatInputBarSelectModelTooltip": "Select Model",
   "chatInputBarOnlineSearchTooltip": "Online Search",
   "chatInputBarReasoningStrengthTooltip": "Reasoning Strength",
@@ -3160,13 +3163,13 @@
   "displaySettingsPageShowUserNameTimestampSubtitle": "Show user name and the timestamp below it in chat messages",
   "displaySettingsPageShowUserNameTitle": "Show User Name",
   "displaySettingsPageShowTimestampYearTitle": "Show year in message timestamps",
-  "displaySettingsPageShowUserTimestampTitle": "Show User Timestamp",
+  "displaySettingsPageShowUserTimestampTitle": "Show timestamps",
   "displaySettingsPageShowUserMessageActionsTitle": "Show User Message Actions",
   "displaySettingsPageShowUserMessageActionsSubtitle": "Display copy, resend, and more buttons below your messages",
   "displaySettingsPageShowModelNameTimestampTitle": "Show Model Name & Timestamp",
   "displaySettingsPageShowModelNameTimestampSubtitle": "Show model name and the timestamp below it in chat messages",
   "displaySettingsPageShowModelNameTitle": "Show Model Name",
-  "displaySettingsPageShowModelTimestampTitle": "Show Model Timestamp",
+  "displaySettingsPageShowModelTimestampTitle": "Message-side timestamps",
   "displaySettingsPageShowProviderInChatMessageTitle": "Show Provider After Model Name",
   "displaySettingsPageShowProviderInChatMessageSubtitle": "Display provider name after the model ID in chat messages (e.g. model | provider)",
   "displaySettingsPageChatModelIconTitle": "Chat Model Icon",
@@ -5041,13 +5044,23 @@
   "messageStyleSettingsPageCancel": "Cancel",
   "messageStyleSettingsPageLight": "Light",
   "messageStyleSettingsPageDark": "Dark",
-  "messageStyleSettingsPageDefaultHint": "Default style follows the current theme and has no extra controls.",
-  "messageStyleSettingsPageStyleDefaultSubtitle": "Follows the theme; not customizable",
+  "messageStyleSettingsPageDefaultHint": "The theme sets the colors. You can still adjust the layout.",
+  "messageStyleSettingsPageStyleDefaultSubtitle": "Theme colors",
   "messageStyleSettingsPageShowAssistantBodyBubble": "Show assistant reply bubbles",
   "messageStyleSettingsPageShowAssistantBodyBubbleSubtitle": "Turn off to show reply text directly on the chat background",
   "messageStyleSettingsPageAssistantFitContent": "Fit assistant bubble to content",
   "messageStyleSettingsPageAssistantFitContentSubtitle": "Assistant bubbles hug their text instead of filling the row",
-  "messageStyleSettingsPageAssistantSplitParagraphs": "Split paragraphs into bubbles",
+  "messageStyleSettingsPageAssistantSplitParagraphs": "Split AI messages by blank lines",
+  "messageStyleSettingsPageUserSplitParagraphs": "Split user messages by blank lines",
+  "messageStyleSettingsPageBubbleGap": "Bubble spacing",
+  "messageStyleSettingsPageBubbleHorizontalPadding": "Side padding",
+  "messageStyleSettingsPageBubbleVerticalPadding": "Top and bottom padding",
+  "messageStyleSettingsPageBubbleTails": "Show bubble tails",
+  "messageStyleSettingsPageUserTailPosition": "User tail position",
+  "messageStyleSettingsPageAssistantTailPosition": "AI tail position",
+  "messageStyleSettingsPageAvatarBesideMessage": "Place avatars beside messages",
+  "messageStyleSettingsPageAvatarSize": "Avatar size",
+  "messageStyleSettingsPageAvatarRadius": "Avatar corner radius",
   "messageStyleSettingsPageAssistantSplitParagraphsSubtitle": "Blank lines break an assistant reply into one bubble per paragraph",
   "messageStyleSettingsPageCustomizeThinkingToolCards": "Customize thinking and tool cards",
   "messageStyleSettingsPageCustomizeThinkingToolCardsSubtitle": "Give thinking and tool calls their own appearance",
@@ -12125,6 +12138,15 @@
   "@chatMessageWidgetTranslateTooltip": {
     "description": "Label/tooltip for the translate action button, also used on translate pages."
   },
+  "@chatMessageWidgetVoiceShowText": {
+    "description": "Long-press action label on an assistant voice bubble that opens the generated speech text."
+  },
+  "@chatMessageWidgetVoiceTextTitle": {
+    "description": "Action on a voice bubble to collapse its inline transcript."
+  },
+  "@chatMessageWidgetTranslationAttribution": {
+    "description": "Small poetic footer under a translated chat bubble."
+  },
   "@chatMessageWidgetBuiltinSearchHideNote": {
     "description": "Note/label for the option to hide built-in search tool cards in chat."
   },
@@ -12528,7 +12550,7 @@
     "description": "Action label to rename an item such as a conversation."
   },
   "@chatInputBarHint": {
-    "description": "Placeholder text in the chat input field prompting the user to type a message to the AI."
+    "description": "Fixed English phrase in the chat composer. Keep the lowercase spelling and punctuation in all languages."
   },
   "@chatInputBarSelectModelTooltip": {
     "description": "Tooltip and menu label for the button that opens model selection."
@@ -14354,7 +14376,7 @@
     "description": "Toggle row label in display settings that shows or hides the user's name on chat messages."
   },
   "@displaySettingsPageShowUserTimestampTitle": {
-    "description": "Toggle row label in display settings that shows or hides the timestamp on user messages."
+    "description": "Toggle row label in display settings controlling the centered timestamp markers between chat message groups."
   },
   "@displaySettingsPageShowUserMessageActionsTitle": {
     "description": "Toggle row label in display settings controlling action buttons (copy, resend, more) under user messages."
@@ -14372,7 +14394,7 @@
     "description": "Toggle row label in display settings that shows or hides the model name on assistant messages."
   },
   "@displaySettingsPageShowModelTimestampTitle": {
-    "description": "Toggle row label in display settings that shows or hides the timestamp on model messages."
+    "description": "Toggle row label in display settings controlling compact timestamps beside individual chat messages."
   },
   "@displaySettingsPageShowProviderInChatMessageTitle": {
     "description": "Toggle row label in display settings that appends the provider name after the model name in chat messages."
@@ -17772,10 +17794,10 @@
     "description": "Right segment label of the light/dark toggle for editing message style in dark mode."
   },
   "@messageStyleSettingsPageDefaultHint": {
-    "description": "Hint text shown when the default bubble style is selected, explaining it follows the theme with no adjustable options."
+    "description": "Hint in Message Style explaining that default colors follow the theme while the layout is adjustable."
   },
   "@messageStyleSettingsPageStyleDefaultSubtitle": {
-    "description": "Subtitle under the Default background style option noting it follows the theme and cannot be customized."
+    "description": "Subtitle under the default message style indicating that it uses the theme colors."
   },
   "@messageStyleSettingsPageShowAssistantBodyBubble": {
     "description": "Switch label in Message Style settings for Frosted Glass and Solid styles. Controls the bubble around the main assistant reply, independently of user messages and cards."
@@ -17791,6 +17813,36 @@
   },
   "@messageStyleSettingsPageAssistantSplitParagraphs": {
     "description": "Switch label to split an assistant reply into separate bubbles at blank lines."
+  },
+  "@messageStyleSettingsPageUserSplitParagraphs": {
+    "description": "Switch label in Message Style settings to split user messages into separate bubbles at blank lines."
+  },
+  "@messageStyleSettingsPageBubbleGap": {
+    "description": "Slider label in Message Style settings controlling the vertical gap between chat bubbles."
+  },
+  "@messageStyleSettingsPageBubbleHorizontalPadding": {
+    "description": "Slider label in Message Style settings controlling horizontal padding between bubble text and its edges."
+  },
+  "@messageStyleSettingsPageBubbleVerticalPadding": {
+    "description": "Slider label in Message Style settings controlling vertical padding between bubble text and its edges."
+  },
+  "@messageStyleSettingsPageBubbleTails": {
+    "description": "Switch label in Message Style settings showing or hiding the small pointed tails on each chat bubble."
+  },
+  "@messageStyleSettingsPageUserTailPosition": {
+    "description": "Slider label controlling the vertical position of the tail on user bubbles."
+  },
+  "@messageStyleSettingsPageAssistantTailPosition": {
+    "description": "Slider label controlling the vertical position of the tail on assistant bubbles."
+  },
+  "@messageStyleSettingsPageAvatarBesideMessage": {
+    "description": "Switch label in Message Style settings moving chat avatars from the heading row to beside the message body."
+  },
+  "@messageStyleSettingsPageAvatarSize": {
+    "description": "Slider label controlling the size of user and assistant chat avatars."
+  },
+  "@messageStyleSettingsPageAvatarRadius": {
+    "description": "Slider label controlling the corner radius used by square chat avatars."
   },
   "@messageStyleSettingsPageAssistantSplitParagraphsSubtitle": {
     "description": "Subtitle explaining that blank lines in an assistant reply create one bubble per paragraph."
@@ -27145,7 +27197,11 @@
   "subagentGroupWorking": "{count, plural, =1{1 subtask} other{{count} subtasks}}",
   "@subagentGroupWorking": {
     "description": "Title of the delegation step while some subtasks are still running, queued or awaiting approval.",
-    "placeholders": {"count": {"type": "int"}}
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
   },
   "@subagentDescription": {
     "description": "Field label for the short description that helps a parent choose a subagent."
@@ -27177,7 +27233,11 @@
   "subagentModelChoicesCount": "{count, plural, =0{None} other{{count} selected}}",
   "@subagentModelChoicesCount": {
     "description": "Value on the model picker row in delegation settings. {count} is the number of selected, available chat models for explicit overrides. Zero means overrides are disabled.",
-    "placeholders": {"count": {"type": "int"}}
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
   },
   "modelSelectSheetClearSelection": "Clear",
   "@modelSelectSheetClearSelection": {
@@ -27220,7 +27280,11 @@
   "subagentFailedCount": "{count, plural, =1{1 failed} other{{count} failed}}",
   "@subagentFailedCount": {
     "description": "Status at the right of the delegation timeline header when some subtasks failed. Count is the number of failed subtasks.",
-    "placeholders": {"count": {"type": "int"}}
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
   },
   "@subagentFailed": {
     "description": "Subtask row status after an unsuccessful model request."
@@ -27595,5 +27659,17 @@
   "periodReminderHealthFailed": "Could not read Apple Health. Check access or choose a date yourself.",
   "@periodReminderHealthFailed": {
     "description": "Error when the on-device Apple Health query fails."
+  },
+  "messageStyleSettingsPageBubbles": "Bubbles",
+  "@messageStyleSettingsPageBubbles": {
+    "description": "Expandable group for bubbles in Message Style settings."
+  },
+  "messageStyleSettingsPageAvatars": "Avatars",
+  "@messageStyleSettingsPageAvatars": {
+    "description": "Expandable group for avatars in Message Style settings."
+  },
+  "messageStyleSettingsPageTails": "Tails",
+  "@messageStyleSettingsPageTails": {
+    "description": "Expandable group for tails in Message Style settings."
   }
 }

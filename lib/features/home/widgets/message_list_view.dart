@@ -788,15 +788,12 @@ class _MessageListViewState extends State<MessageListView> {
   static const _timestampGap = Duration(minutes: 5);
 
   DateTime? _timestampAt(int index) {
-    if (!_useCompactIosChat || index >= _effectiveRenderModels.length) {
+    if (index >= _effectiveRenderModels.length ||
+        !context.read<SettingsProvider>().showUserTimestamp) {
       return null;
     }
-    final settings = context.read<SettingsProvider>();
-    bool showTimestamp(ChatMessage message) => switch (message.role) {
-      'user' => settings.showUserTimestamp,
-      'assistant' => settings.showModelTimestamp,
-      _ => false,
-    };
+    bool showTimestamp(ChatMessage message) =>
+        message.role == 'user' || message.role == 'assistant';
     final message = _effectiveRenderModels[index].message;
     if (!showTimestamp(message)) return null;
     final time = message.timestamp.toLocal();
@@ -830,7 +827,7 @@ class _MessageListViewState extends State<MessageListView> {
         ? DateFormat.EEEE(locale).format(timestamp)
         : material.formatShortMonthDay(timestamp);
     return Padding(
-      padding: const EdgeInsets.fromLTRB(12, 4, 12, 2),
+      padding: const EdgeInsets.fromLTRB(12, 18, 12, 18),
       child: Text(
         date.isEmpty ? time : '$date $time',
         key: const ValueKey('chat-group-timestamp'),
@@ -862,7 +859,9 @@ class _MessageListViewState extends State<MessageListView> {
               .length;
     return _estimateMessageExtent(index, crossAxisExtent) +
         footerExtent +
-        (_timestampAt(index) == null ? 0 : 20 * (_estimatedFontScale ?? 1)) +
+        (_timestampAt(index) == null
+            ? 0
+            : 36 + 14 * (_estimatedFontScale ?? 1)) +
         (nodes + (_taskAt(index) ? 1 : 0)) *
             (28 + widget.dividerPadding.vertical);
   }
@@ -2037,15 +2036,20 @@ class _MessageListViewState extends State<MessageListView> {
       _invalidateExtentsForApprovalChange(previousApprovals, pendingApprovals);
     }
     _invalidateEstimatesIfScaleChanged();
-    if (_useCompactIosChat) {
-      context.select<SettingsProvider, (bool, bool, bool)>(
-        (settings) => (
-          settings.showModelTimestamp,
-          settings.showUserTimestamp,
-          settings.showTimestampYear,
-        ),
-      );
-    }
+    context.select<
+      SettingsProvider,
+      (bool, bool, double, double, double, bool, bool)
+    >(
+      (s) => (
+        s.showUserTimestamp,
+        s.showTimestampYear,
+        s.chatAvatarSize,
+        s.chatAvatarRadius,
+        s.bubbleGap,
+        s.chatAvatarBesideMessage,
+        s.showModelTimestamp,
+      ),
+    );
     if (_awaitingAttachFlush && widget.listController.isAttached) {
       _scheduleAttachAwareFlush();
     }
@@ -2901,9 +2905,11 @@ class _MessageListViewState extends State<MessageListView> {
           ? CurrentModelIcon(
               providerKey: message.providerId,
               modelId: message.modelId,
-              size: _isDesktopPlatform ? 30 : 40,
+              size: context.read<SettingsProvider>().chatAvatarSize,
               borderRadius: presentation.squareChatAvatars
-                  ? BorderRadius.circular(5)
+                  ? BorderRadius.circular(
+                      context.read<SettingsProvider>().chatAvatarRadius,
+                    )
                   : null,
             )
           : null,

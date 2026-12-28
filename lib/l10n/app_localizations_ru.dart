@@ -2932,6 +2932,16 @@ class AppLocalizationsRu extends AppLocalizations {
   String get chatMessageWidgetTranslateTooltip => 'Перевести';
 
   @override
+  String get chatMessageWidgetVoiceShowText => 'Показать текст';
+
+  @override
+  String get chatMessageWidgetVoiceTextTitle => 'Скрыть текст';
+
+  @override
+  String get chatMessageWidgetTranslationAttribution =>
+      'Снег безмолвен, сердце не перевести…';
+
+  @override
   String get chatMessageWidgetBuiltinSearchHideNote =>
       'Скрыть карточки встроенного инструмента поиска';
 
@@ -3461,7 +3471,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get sideDrawerRename => 'Переименовать';
 
   @override
-  String get chatInputBarHint => 'Введите сообщение для ИИ';
+  String get chatInputBarHint => 'for you, from me';
 
   @override
   String get chatInputBarSelectModelTooltip => 'Выбрать модель';
@@ -5963,8 +5973,7 @@ class AppLocalizationsRu extends AppLocalizations {
       'Показывать год во времени сообщений';
 
   @override
-  String get displaySettingsPageShowUserTimestampTitle =>
-      'Показывать время пользователя';
+  String get displaySettingsPageShowUserTimestampTitle => 'Показывать время';
 
   @override
   String get displaySettingsPageShowUserMessageActionsTitle =>
@@ -5988,7 +5997,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get displaySettingsPageShowModelTimestampTitle =>
-      'Показывать время модели';
+      'Время рядом с сообщениями';
 
   @override
   String get displaySettingsPageShowProviderInChatMessageTitle =>
@@ -10192,11 +10201,10 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get messageStyleSettingsPageDefaultHint =>
-      'Стиль по умолчанию следует текущей теме и не имеет дополнительных настроек.';
+      'Цвета задаёт тема. Расположение элементов можно изменить.';
 
   @override
-  String get messageStyleSettingsPageStyleDefaultSubtitle =>
-      'Следует теме; не настраивается';
+  String get messageStyleSettingsPageStyleDefaultSubtitle => 'Цвета темы';
 
   @override
   String get messageStyleSettingsPageShowAssistantBodyBubble =>
@@ -10216,7 +10224,43 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get messageStyleSettingsPageAssistantSplitParagraphs =>
-      'Разделять абзацы на пузыри';
+      'Делить ответы ИИ по пустым строкам';
+
+  @override
+  String get messageStyleSettingsPageUserSplitParagraphs =>
+      'Делить мои сообщения по пустым строкам';
+
+  @override
+  String get messageStyleSettingsPageBubbleGap => 'Интервал между сообщениями';
+
+  @override
+  String get messageStyleSettingsPageBubbleHorizontalPadding =>
+      'Отступы по бокам';
+
+  @override
+  String get messageStyleSettingsPageBubbleVerticalPadding =>
+      'Отступы сверху и снизу';
+
+  @override
+  String get messageStyleSettingsPageBubbleTails => 'Показывать хвостики';
+
+  @override
+  String get messageStyleSettingsPageUserTailPosition =>
+      'Положение моего хвостика';
+
+  @override
+  String get messageStyleSettingsPageAssistantTailPosition =>
+      'Положение хвостика ИИ';
+
+  @override
+  String get messageStyleSettingsPageAvatarBesideMessage =>
+      'Аватары рядом с сообщениями';
+
+  @override
+  String get messageStyleSettingsPageAvatarSize => 'Размер аватара';
+
+  @override
+  String get messageStyleSettingsPageAvatarRadius => 'Скругление аватара';
 
   @override
   String get messageStyleSettingsPageAssistantSplitParagraphsSubtitle =>
@@ -21759,4 +21803,13 @@ class AppLocalizationsRu extends AppLocalizations {
   @override
   String get periodReminderHealthFailed =>
       'Не удалось прочитать данные Apple «Здоровье». Проверьте разрешения или выберите дату вручную.';
+
+  @override
+  String get messageStyleSettingsPageBubbles => 'Сообщения и отступы';
+
+  @override
+  String get messageStyleSettingsPageAvatars => 'Аватары';
+
+  @override
+  String get messageStyleSettingsPageTails => 'Хвостики';
 }

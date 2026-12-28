@@ -2822,6 +2822,15 @@ class AppLocalizationsKo extends AppLocalizations {
   String get chatMessageWidgetTranslateTooltip => '번역';
 
   @override
+  String get chatMessageWidgetVoiceShowText => '텍스트 보기';
+
+  @override
+  String get chatMessageWidgetVoiceTextTitle => '텍스트 접기';
+
+  @override
+  String get chatMessageWidgetTranslationAttribution => '눈은 소리 없고 마음은 옮기기 어려워…';
+
+  @override
   String get chatMessageWidgetBuiltinSearchHideNote => '내장 검색 도구 카드 숨기기';
 
   @override
@@ -3332,7 +3341,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get sideDrawerRename => '이름 변경';
 
   @override
-  String get chatInputBarHint => 'AI에게 메시지 보내기';
+  String get chatInputBarHint => 'for you, from me';
 
   @override
   String get chatInputBarSelectModelTooltip => '모델 선택';
@@ -5739,7 +5748,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get displaySettingsPageShowTimestampYearTitle => '메시지 시간에 연도 표시';
 
   @override
-  String get displaySettingsPageShowUserTimestampTitle => '사용자 타임스탬프 표시';
+  String get displaySettingsPageShowUserTimestampTitle => '시간 표시';
 
   @override
   String get displaySettingsPageShowUserMessageActionsTitle => '사용자 메시지 작업 표시';
@@ -5760,7 +5769,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get displaySettingsPageShowModelNameTitle => '모델 이름 표시';
 
   @override
-  String get displaySettingsPageShowModelTimestampTitle => '모델 타임스탬프 표시';
+  String get displaySettingsPageShowModelTimestampTitle => '메시지 옆에 시간 표시';
 
   @override
   String get displaySettingsPageShowProviderInChatMessageTitle =>
@@ -9759,11 +9768,10 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get messageStyleSettingsPageDefaultHint =>
-      '기본 스타일은 현재 테마를 따르며 조정할 수 있는 항목이 없습니다.';
+      '색상은 테마를 따르며 배치는 따로 조절할 수 있어요.';
 
   @override
-  String get messageStyleSettingsPageStyleDefaultSubtitle =>
-      '테마를 따르며 사용자 지정 불가';
+  String get messageStyleSettingsPageStyleDefaultSubtitle => '테마 색상 사용';
 
   @override
   String get messageStyleSettingsPageShowAssistantBodyBubble =>
@@ -9783,7 +9791,37 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get messageStyleSettingsPageAssistantSplitParagraphs =>
-      '문단을 말풍선으로 나누기';
+      'AI 메시지를 빈 줄로 나누기';
+
+  @override
+  String get messageStyleSettingsPageUserSplitParagraphs => '내 메시지를 빈 줄로 나누기';
+
+  @override
+  String get messageStyleSettingsPageBubbleGap => '말풍선 간격';
+
+  @override
+  String get messageStyleSettingsPageBubbleHorizontalPadding => '좌우 여백';
+
+  @override
+  String get messageStyleSettingsPageBubbleVerticalPadding => '위아래 여백';
+
+  @override
+  String get messageStyleSettingsPageBubbleTails => '말풍선 꼬리 표시';
+
+  @override
+  String get messageStyleSettingsPageUserTailPosition => '내 말풍선 꼬리 위치';
+
+  @override
+  String get messageStyleSettingsPageAssistantTailPosition => 'AI 말풍선 꼬리 위치';
+
+  @override
+  String get messageStyleSettingsPageAvatarBesideMessage => '메시지 옆에 아바타 표시';
+
+  @override
+  String get messageStyleSettingsPageAvatarSize => '아바타 크기';
+
+  @override
+  String get messageStyleSettingsPageAvatarRadius => '아바타 모서리 반경';
 
   @override
   String get messageStyleSettingsPageAssistantSplitParagraphsSubtitle =>
@@ -20668,4 +20706,13 @@ class AppLocalizationsKo extends AppLocalizations {
   @override
   String get periodReminderHealthFailed =>
       'Apple 건강에서 읽을 수 없어요. 접근 권한을 확인하거나 날짜를 직접 선택하세요.';
+
+  @override
+  String get messageStyleSettingsPageBubbles => '말풍선과 간격';
+
+  @override
+  String get messageStyleSettingsPageAvatars => '아바타';
+
+  @override
+  String get messageStyleSettingsPageTails => '꼬리';
 }

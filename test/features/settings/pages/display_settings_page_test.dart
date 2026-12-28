@@ -33,7 +33,7 @@ void main() {
         ),
       ),
     );
-    final row = find.text('Chat Font Size');
+    final row = find.text('Global Font Size');
     await tester.ensureVisible(row);
     await tester.pumpAndSettle();
     await tester.tap(row);
@@ -47,8 +47,8 @@ void main() {
       final settings = await openChatFontSize(tester);
       final slider = find.byType(SfSlider);
       final track = tester.getRect(slider);
-      final decrease = find.byTooltip('Decrease Chat Font Size');
-      final increase = find.byTooltip('Increase Chat Font Size');
+      final decrease = find.byTooltip('Decrease Global Font Size');
+      final increase = find.byTooltip('Increase Global Font Size');
       Future<void> tap(Finder button) async {
         await tester.tap(button);
         await tester.pumpAndSettle();
@@ -157,7 +157,7 @@ void main() {
     addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
     await settings.setAppFontScale(1.28);
     await tester.pumpAndSettle();
-    final increase = find.byTooltip('Increase Chat Font Size');
+    final increase = find.byTooltip('Increase Global Font Size');
     final point = tester.getCenter(increase);
     for (var i = 0; i < 2; i++) {
       await tester.tapAt(point);
@@ -172,7 +172,7 @@ void main() {
 
     await settings.setAppFontScale(1);
     await tester.pumpAndSettle();
-    final decrease = find.byTooltip('Decrease Chat Font Size');
+    final decrease = find.byTooltip('Decrease Global Font Size');
     final minus = tester.getCenter(decrease);
     await tester.tapAt(minus);
     await tester.pumpAndSettle();

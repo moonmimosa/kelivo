@@ -1527,6 +1527,15 @@ class ChatItemDisplaySettingsPage extends StatelessWidget {
               _iosDivider(context),
               _iosSwitchRow(
                 context,
+                icon: Lucide.clock,
+                label: l10n.displaySettingsPageShowModelTimestampTitle,
+                value: sp.showModelTimestamp,
+                onChanged: (v) =>
+                    context.read<SettingsProvider>().setShowModelTimestamp(v),
+              ),
+              _iosDivider(context),
+              _iosSwitchRow(
+                context,
                 icon: Lucide.Calendar,
                 label: l10n.displaySettingsPageShowTimestampYearTitle,
                 value: sp.showTimestampYear,
@@ -1570,15 +1579,6 @@ class ChatItemDisplaySettingsPage extends StatelessWidget {
                 value: sp.showModelName,
                 onChanged: (v) =>
                     context.read<SettingsProvider>().setShowModelName(v),
-              ),
-              _iosDivider(context),
-              _iosSwitchRow(
-                context,
-                icon: Lucide.clock,
-                label: l10n.displaySettingsPageShowModelTimestampTitle,
-                value: sp.showModelTimestamp,
-                onChanged: (v) =>
-                    context.read<SettingsProvider>().setShowModelTimestamp(v),
               ),
               _iosDivider(context),
               _iosSwitchRow(

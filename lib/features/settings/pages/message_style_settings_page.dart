@@ -17,6 +17,7 @@ import '../../../theme/chat_bubble_style.dart';
 import '../../../theme/custom_theme.dart';
 import '../../../theme/palettes.dart';
 import '../../../theme/theme_factory.dart';
+import '../../chat/widgets/chat_surface.dart';
 import '../../chat/widgets/frosted/chat_frosted_backdrop.dart';
 import '../../chat/widgets/frosted/frosted_surface.dart';
 import '../../home/pages/home_mobile_layout.dart';
@@ -72,6 +73,16 @@ Future<void> resetMessageStyleSettings(BuildContext context) async {
     settings.setChatBubbleStyleOverrides(const ChatBubbleStyleOverrides()),
     settings.resetThinkingToolCardStyle(),
     settings.setShowAssistantBodyBubble(true),
+    settings.setUserBubbleSplitParagraphs(true),
+    settings.setBubbleTailsVisible(true),
+    settings.setUserBubbleTailPosition(.5),
+    settings.setAssistantBubbleTailPosition(.5),
+    settings.setBubbleGap(8),
+    settings.setBubbleHorizontalPadding(10),
+    settings.setBubbleVerticalPadding(10),
+    settings.setChatAvatarSize(40),
+    settings.setChatAvatarRadius(5),
+    settings.setChatAvatarBesideMessage(false),
   ]);
 }
 
@@ -229,6 +240,127 @@ class _MessageStyleSettingsBodyState extends State<MessageStyleSettingsBody> {
             },
           ),
         ],
+      ],
+    );
+
+    Widget slider(
+      String label,
+      double value,
+      double min,
+      double max,
+      ValueChanged<double> change, {
+      bool percent = false,
+    }) => _SliderRow(
+      label: label,
+      valueText: percent
+          ? '${(value * 100).round()}%'
+          : value.round().toString(),
+      child: _ThemedSlider(
+        value: value,
+        min: min,
+        max: max,
+        stepSize: percent ? .05 : 1,
+        onChanged: change,
+      ),
+    );
+
+    Widget group(String title, IconData icon, List<Widget> children) =>
+        ExpansionTile(
+          title: Text(
+            title,
+            style: TextStyle(fontSize: 15, fontWeight: AppFontWeights.medium),
+          ),
+          leading: Icon(icon, size: 18),
+          shape: const Border(),
+          collapsedShape: const Border(),
+          tilePadding: const EdgeInsets.symmetric(horizontal: 14),
+          children: children,
+        );
+
+    final geometry = SectionCard(
+      children: [
+        group(l10n.messageStyleSettingsPageBubbles, Lucide.MessageCircle, [
+          _SwitchRow(
+            label: l10n.messageStyleSettingsPageUserSplitParagraphs,
+            value: settings.userBubbleSplitParagraphs,
+            onChanged: settings.setUserBubbleSplitParagraphs,
+          ),
+          slider(
+            l10n.messageStyleSettingsPageBubbleGap,
+            settings.bubbleGap,
+            2,
+            16,
+            settings.setBubbleGap,
+          ),
+          slider(
+            l10n.messageStyleSettingsPageBubbleHorizontalPadding,
+            settings.bubbleHorizontalPadding,
+            4,
+            24,
+            settings.setBubbleHorizontalPadding,
+          ),
+          slider(
+            l10n.messageStyleSettingsPageBubbleVerticalPadding,
+            settings.bubbleVerticalPadding,
+            4,
+            20,
+            settings.setBubbleVerticalPadding,
+          ),
+        ]),
+        _iosDivider(context),
+        group(l10n.messageStyleSettingsPageTails, Lucide.MessageSquare, [
+          _SwitchRow(
+            label: l10n.messageStyleSettingsPageBubbleTails,
+            value: settings.bubbleTailsVisible,
+            onChanged: settings.setBubbleTailsVisible,
+          ),
+          if (settings.bubbleTailsVisible) ...[
+            slider(
+              l10n.messageStyleSettingsPageAssistantTailPosition,
+              settings.assistantBubbleTailPosition,
+              .1,
+              .9,
+              settings.setAssistantBubbleTailPosition,
+              percent: true,
+            ),
+            slider(
+              l10n.messageStyleSettingsPageUserTailPosition,
+              settings.userBubbleTailPosition,
+              .1,
+              .9,
+              settings.setUserBubbleTailPosition,
+              percent: true,
+            ),
+          ],
+        ]),
+        _iosDivider(context),
+        group(l10n.messageStyleSettingsPageAvatars, Lucide.User, [
+          _SwitchRow(
+            label: l10n.messageStyleSettingsPageAvatarBesideMessage,
+            value: settings.chatAvatarBesideMessage,
+            onChanged: settings.setChatAvatarBesideMessage,
+          ),
+          slider(
+            l10n.messageStyleSettingsPageAvatarSize,
+            settings.chatAvatarSize,
+            28,
+            56,
+            settings.setChatAvatarSize,
+          ),
+          _SwitchRow(
+            label: l10n.displaySettingsPageSquareChatAvatarsTitle,
+            value: settings.squareChatAvatars,
+            onChanged: settings.setSquareChatAvatars,
+          ),
+          if (settings.squareChatAvatars)
+            slider(
+              l10n.messageStyleSettingsPageAvatarRadius,
+              settings.chatAvatarRadius.clamp(0.0, settings.chatAvatarSize / 2),
+              0,
+              (settings.chatAvatarSize / 2).ceilToDouble(),
+              settings.setChatAvatarRadius,
+            ),
+        ]),
       ],
     );
 
@@ -447,6 +579,8 @@ class _MessageStyleSettingsBodyState extends State<MessageStyleSettingsBody> {
             ],
             const SizedBox(height: 12),
             preview,
+            const SizedBox(height: 12),
+            geometry,
             if (isDefault)
               Padding(
                 padding: const EdgeInsets.fromLTRB(12, 12, 12, 0),
@@ -683,7 +817,7 @@ class _StyleRow extends StatelessWidget {
 class _SwitchRow extends StatelessWidget {
   const _SwitchRow({
     required this.label,
-    required this.subtitle,
+    this.subtitle = '',
     required this.value,
     required this.onChanged,
   });
@@ -711,15 +845,16 @@ class _SwitchRow extends StatelessWidget {
                     color: cs.onSurface.withValues(alpha: 0.9),
                   ),
                 ),
-                const SizedBox(height: 2),
-                Text(
-                  subtitle,
-                  style: TextStyle(
-                    fontSize: 12,
-                    height: 1.25,
-                    color: cs.onSurface.withValues(alpha: 0.52),
+                if (subtitle.isNotEmpty) const SizedBox(height: 2),
+                if (subtitle.isNotEmpty)
+                  Text(
+                    subtitle,
+                    style: TextStyle(
+                      fontSize: 12,
+                      height: 1.25,
+                      color: cs.onSurface.withValues(alpha: 0.52),
+                    ),
                   ),
-                ),
               ],
             ),
           ),
@@ -1114,7 +1249,14 @@ class _PreviewPanel extends StatelessWidget {
         ),
       ),
       child: SizedBox(
-        height: 220,
+        height:
+            202 +
+            context.select<SettingsProvider, double>(
+              (s) =>
+                  s.bubbleVerticalPadding * 4 +
+                  s.bubbleGap * 2 +
+                  (s.chatAvatarBesideMessage ? 0 : s.chatAvatarSize * 2 + 12),
+            ),
         child: Theme(
           key: ValueKey<bool>(editingDark),
           data: theme,
@@ -1174,6 +1316,95 @@ class _PreviewScene extends StatelessWidget {
       return Opacity(opacity: 0.45, child: child);
     }
 
+    final settings = context.watch<SettingsProvider>();
+    final gap = settings.bubbleGap;
+    Widget sample(bool user) {
+      final size = settings.chatAvatarSize;
+      final avatar = Container(
+        width: size,
+        height: size,
+        decoration: BoxDecoration(
+          color: cs.primary.withValues(alpha: .12),
+          borderRadius: BorderRadius.circular(
+            settings.squareChatAvatars ? settings.chatAvatarRadius : size / 2,
+          ),
+        ),
+        child: Icon(
+          user ? Lucide.User : Lucide.Bot,
+          size: size * .5,
+          color: cs.primary,
+        ),
+      );
+      final avatarAndCoconut = avatar;
+      final target = user
+          ? ChatBubbleStyleTarget.user
+          : ChatBubbleStyleTarget.assistant;
+      final bubble = maybeDim(
+        active: editingTarget == target,
+        child: buildSharedChatSurface(
+          context,
+          target: target,
+          defaultColor: user
+              ? cs.primary.withValues(
+                  alpha: brightness == Brightness.dark ? .15 : .08,
+                )
+              : cs.surfaceContainerHigh,
+          bare:
+              !user &&
+              !settings.assistantBodyBubbleVisible &&
+              style != ChatMessageBackgroundStyle.defaultStyle,
+          tailPosition: settings.bubbleTailsVisible
+              ? (user
+                    ? settings.userBubbleTailPosition
+                    : settings.assistantBubbleTailPosition)
+              : null,
+          borderRadius: BorderRadius.circular(12),
+          padding: EdgeInsets.symmetric(
+            horizontal: settings.bubbleHorizontalPadding,
+            vertical: settings.bubbleVerticalPadding,
+          ),
+          child: Text(
+            user
+                ? l10n.messageStyleSettingsPagePreviewUser
+                : l10n.messageStyleSettingsPagePreviewAssistant,
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
+            style: TextStyle(
+              fontSize: 14,
+              height: 1.4,
+              color: style == ChatMessageBackgroundStyle.defaultStyle
+                  ? cs.onSurface
+                  : (user ? userResolved : assistantResolved).text,
+            ),
+          ),
+        ),
+      );
+      if (settings.chatAvatarBesideMessage) {
+        return Row(
+          mainAxisAlignment: user
+              ? MainAxisAlignment.end
+              : MainAxisAlignment.start,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            if (!user) ...[avatarAndCoconut, const SizedBox(width: 6)],
+            Flexible(child: bubble),
+            if (user) ...[const SizedBox(width: 6), avatarAndCoconut],
+          ],
+        );
+      }
+      return Column(
+        crossAxisAlignment: user
+            ? CrossAxisAlignment.end
+            : CrossAxisAlignment.start,
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          if (!user) avatarAndCoconut else avatar,
+          const SizedBox(height: 6),
+          bubble,
+        ],
+      );
+    }
+
     return ChatFrostedBackdrop(
       backdrop: Stack(
         fit: StackFit.expand,
@@ -1186,39 +1417,13 @@ class _PreviewScene extends StatelessWidget {
         fit: StackFit.expand,
         children: [
           Padding(
-            padding: const EdgeInsets.fromLTRB(12, 14, 12, 14),
+            padding: const EdgeInsets.symmetric(horizontal: 12),
             child: Column(
-              mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+              mainAxisAlignment: MainAxisAlignment.center,
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                Align(
-                  alignment: Alignment.centerRight,
-                  child: ConstrainedBox(
-                    constraints: const BoxConstraints(maxWidth: 240),
-                    child: maybeDim(
-                      active: editingTarget == ChatBubbleStyleTarget.user,
-                      child: _PreviewSurface(
-                        style: style,
-                        resolved: userResolved,
-                        defaultColor: brightness == Brightness.dark
-                            ? cs.primary.withValues(alpha: 0.15)
-                            : cs.primary.withValues(alpha: 0.08),
-                        padding: const EdgeInsets.all(11),
-                        child: Text(
-                          l10n.messageStyleSettingsPagePreviewUser,
-                          style: TextStyle(
-                            fontSize: 14,
-                            height: 1.35,
-                            color:
-                                style == ChatMessageBackgroundStyle.defaultStyle
-                                ? cs.onSurface
-                                : userResolved.text,
-                          ),
-                        ),
-                      ),
-                    ),
-                  ),
-                ),
+                sample(true),
+                SizedBox(height: gap),
                 maybeDim(
                   active:
                       editingTarget ==
@@ -1254,34 +1459,8 @@ class _PreviewScene extends StatelessWidget {
                     ),
                   ),
                 ),
-                Align(
-                  alignment: Alignment.centerLeft,
-                  child: ConstrainedBox(
-                    constraints: const BoxConstraints(maxWidth: 260),
-                    child: maybeDim(
-                      active: editingTarget == ChatBubbleStyleTarget.assistant,
-                      child: _PreviewSurface(
-                        style: style,
-                        resolved: assistantResolved,
-                        bare: !context.select<SettingsProvider, bool>(
-                          (s) => s.assistantBodyBubbleVisible,
-                        ),
-                        padding: const EdgeInsets.all(11),
-                        child: Text(
-                          l10n.messageStyleSettingsPagePreviewAssistant,
-                          style: TextStyle(
-                            fontSize: 14,
-                            height: 1.45,
-                            color:
-                                style == ChatMessageBackgroundStyle.defaultStyle
-                                ? cs.onSurface
-                                : assistantResolved.text,
-                          ),
-                        ),
-                      ),
-                    ),
-                  ),
-                ),
+                SizedBox(height: gap),
+                sample(false),
               ],
             ),
           ),
@@ -1309,7 +1488,6 @@ class _PreviewSurface extends StatelessWidget {
     required this.padding,
     required this.child,
     this.defaultColor,
-    this.bare = false,
   });
 
   final ChatMessageBackgroundStyle style;
@@ -1317,11 +1495,9 @@ class _PreviewSurface extends StatelessWidget {
   final EdgeInsetsGeometry padding;
   final Widget child;
   final Color? defaultColor;
-  final bool bare;
 
   @override
   Widget build(BuildContext context) {
-    if (bare) return child;
     final padded = Padding(padding: padding, child: child);
     switch (style) {
       case ChatMessageBackgroundStyle.frosted:

@@ -20,48 +20,52 @@ class FrostedSurface extends StatelessWidget {
     required this.borderRadius,
     required this.child,
     this.isUser = false,
+    this.outline,
   });
 
   final ResolvedBubbleStyle style;
   final BorderRadius borderRadius;
   final Widget child;
   final bool isUser;
+  final ShapeBorder? outline;
 
   @override
   Widget build(BuildContext context) {
     final scope = ChatFrostedBackdropScope.maybeOf(context);
-    return ClipRRect(
-      borderRadius: borderRadius,
-      clipBehavior: Clip.antiAlias,
-      child: ListenableBuilder(
-        listenable: scope?.controller ?? const AlwaysStoppedAnimation(0),
-        child: _tint(child),
-        builder: (context, content) {
-          final sigma = style.blurSigma;
-          final live =
-              sigma > 0 &&
-              (debugFrostedForceLiveBackdropFilter ||
-                  scope?.controller.mode ==
-                      FrostedRenderMode.liveBackdropFilter);
-          return BackdropFilter.grouped(
-            enabled: live,
-            filter: ui.ImageFilter.blur(sigmaX: sigma, sigmaY: sigma),
-            child: Stack(
-              // Keep the filter, tint and content at the same element paths.
-              // Disabled filters create no BackdropFilterLayer; live filters
-              // retain the original compositing order around the foreground.
-              fit: StackFit.passthrough,
-              children: [
-                Positioned.fill(
-                  child: IgnorePointer(child: _backdrop(scope?.controller)),
-                ),
-                content!,
-              ],
-            ),
-          );
-        },
-      ),
+    final surface = ListenableBuilder(
+      listenable: scope?.controller ?? const AlwaysStoppedAnimation(0),
+      child: _tint(child),
+      builder: (context, content) {
+        final sigma = style.blurSigma;
+        final live =
+            sigma > 0 &&
+            (debugFrostedForceLiveBackdropFilter ||
+                scope?.controller.mode == FrostedRenderMode.liveBackdropFilter);
+        return BackdropFilter.grouped(
+          enabled: live,
+          filter: ui.ImageFilter.blur(sigmaX: sigma, sigmaY: sigma),
+          child: Stack(
+            // Keep the filter, tint and content at the same element paths.
+            // Disabled filters create no BackdropFilterLayer; live filters
+            // retain the original compositing order around the foreground.
+            fit: StackFit.passthrough,
+            children: [
+              Positioned.fill(
+                child: IgnorePointer(child: _backdrop(scope?.controller)),
+              ),
+              content!,
+            ],
+          ),
+        );
+      },
     );
+    if (outline case final shape?) {
+      return ClipPath(
+        clipper: ShapeBorderClipper(shape: shape),
+        child: surface,
+      );
+    }
+    return ClipRRect(borderRadius: borderRadius, child: surface);
   }
 
   Widget _backdrop(ChatFrostedBackdropController? controller) {
@@ -80,6 +84,12 @@ class FrostedSurface extends StatelessWidget {
   }
 
   Widget _tint(Widget child) {
+    if (outline case final shape?) {
+      return DecoratedBox(
+        decoration: ShapeDecoration(color: style.background, shape: shape),
+        child: child,
+      );
+    }
     return DecoratedBox(
       decoration: BoxDecoration(
         color: style.background,

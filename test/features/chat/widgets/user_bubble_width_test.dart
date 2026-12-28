@@ -36,6 +36,8 @@ void main() {
           final settings = SettingsProvider(harness.preferences);
           addTearDown(settings.dispose);
           await settings.loaded;
+          await settings.setShowModelTimestamp(false);
+          await settings.setBubbleTailsVisible(false);
           await settings.setEnableUserMarkdown(markdown);
           await settings.setCollapseLongUserMessages(collapse);
           await settings.setCollapseLongUserMessageChars(

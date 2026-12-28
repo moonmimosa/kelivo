@@ -2887,6 +2887,16 @@ class AppLocalizationsEn extends AppLocalizations {
   String get chatMessageWidgetTranslateTooltip => 'Translate';
 
   @override
+  String get chatMessageWidgetVoiceShowText => 'Show text';
+
+  @override
+  String get chatMessageWidgetVoiceTextTitle => 'Hide text';
+
+  @override
+  String get chatMessageWidgetTranslationAttribution =>
+      'Silent snow, a heart beyond words…';
+
+  @override
   String get chatMessageWidgetBuiltinSearchHideNote =>
       'Hide builtin search tool cards';
 
@@ -3415,7 +3425,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get sideDrawerRename => 'Rename';
 
   @override
-  String get chatInputBarHint => 'Type a message for AI';
+  String get chatInputBarHint => 'for you, from me';
 
   @override
   String get chatInputBarSelectModelTooltip => 'Select Model';
@@ -5884,7 +5894,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'Show year in message timestamps';
 
   @override
-  String get displaySettingsPageShowUserTimestampTitle => 'Show User Timestamp';
+  String get displaySettingsPageShowUserTimestampTitle => 'Show timestamps';
 
   @override
   String get displaySettingsPageShowUserMessageActionsTitle =>
@@ -5907,7 +5917,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get displaySettingsPageShowModelTimestampTitle =>
-      'Show Model Timestamp';
+      'Message-side timestamps';
 
   @override
   String get displaySettingsPageShowProviderInChatMessageTitle =>
@@ -10043,11 +10053,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get messageStyleSettingsPageDefaultHint =>
-      'Default style follows the current theme and has no extra controls.';
+      'The theme sets the colors. You can still adjust the layout.';
 
   @override
-  String get messageStyleSettingsPageStyleDefaultSubtitle =>
-      'Follows the theme; not customizable';
+  String get messageStyleSettingsPageStyleDefaultSubtitle => 'Theme colors';
 
   @override
   String get messageStyleSettingsPageShowAssistantBodyBubble =>
@@ -10067,7 +10076,41 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get messageStyleSettingsPageAssistantSplitParagraphs =>
-      'Split paragraphs into bubbles';
+      'Split AI messages by blank lines';
+
+  @override
+  String get messageStyleSettingsPageUserSplitParagraphs =>
+      'Split user messages by blank lines';
+
+  @override
+  String get messageStyleSettingsPageBubbleGap => 'Bubble spacing';
+
+  @override
+  String get messageStyleSettingsPageBubbleHorizontalPadding => 'Side padding';
+
+  @override
+  String get messageStyleSettingsPageBubbleVerticalPadding =>
+      'Top and bottom padding';
+
+  @override
+  String get messageStyleSettingsPageBubbleTails => 'Show bubble tails';
+
+  @override
+  String get messageStyleSettingsPageUserTailPosition => 'User tail position';
+
+  @override
+  String get messageStyleSettingsPageAssistantTailPosition =>
+      'AI tail position';
+
+  @override
+  String get messageStyleSettingsPageAvatarBesideMessage =>
+      'Place avatars beside messages';
+
+  @override
+  String get messageStyleSettingsPageAvatarSize => 'Avatar size';
+
+  @override
+  String get messageStyleSettingsPageAvatarRadius => 'Avatar corner radius';
 
   @override
   String get messageStyleSettingsPageAssistantSplitParagraphsSubtitle =>
@@ -21336,4 +21379,13 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get periodReminderHealthFailed =>
       'Could not read Apple Health. Check access or choose a date yourself.';
+
+  @override
+  String get messageStyleSettingsPageBubbles => 'Bubbles';
+
+  @override
+  String get messageStyleSettingsPageAvatars => 'Avatars';
+
+  @override
+  String get messageStyleSettingsPageTails => 'Tails';
 }

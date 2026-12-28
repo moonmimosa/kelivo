@@ -8,7 +8,6 @@ import '../../native_compaction_context.dart';
 import '../../request_history_context.dart';
 import '../../request_token_estimate.dart';
 import '../../../custom_request_merger.dart';
-import '../../../../models/provider_oauth.dart';
 
 import 'dart:async';
 import 'dart:convert';
@@ -689,9 +688,9 @@ Stream<StreamChunk> sendOpenAIStream(
                     name: (entry.value.value['name'] ?? '').toString(),
                     arguments: () {
                       try {
-                        return (jsonDecode(
-                          entry.value.value['args'] ?? '{}',
-                        ) as Map).cast<String, dynamic>();
+                        return (jsonDecode(entry.value.value['args'] ?? '{}')
+                                as Map)
+                            .cast<String, dynamic>();
                       } catch (_) {
                         return <String, dynamic>{};
                       }

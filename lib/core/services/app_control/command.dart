@@ -480,11 +480,11 @@ const settingFields = {
     kind: ValueKind.boolean,
   ),
   'user-time': ControlOption(
-    'Show the user time in chat.',
+    'Show centered timestamps between message groups.',
     kind: ValueKind.boolean,
   ),
   'assistant-time': ControlOption(
-    'Show the assistant time in chat.',
+    'Show hours and minutes beside both sides of the chat.',
     kind: ValueKind.boolean,
   ),
 

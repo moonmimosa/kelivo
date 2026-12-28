@@ -2764,6 +2764,15 @@ class AppLocalizationsZh extends AppLocalizations {
   String get chatMessageWidgetTranslateTooltip => '翻译';
 
   @override
+  String get chatMessageWidgetVoiceShowText => '显示文字';
+
+  @override
+  String get chatMessageWidgetVoiceTextTitle => '收起文字';
+
+  @override
+  String get chatMessageWidgetTranslationAttribution => '雪无声 心难译…';
+
+  @override
   String get chatMessageWidgetBuiltinSearchHideNote => '隐藏内置搜索工具卡片';
 
   @override
@@ -3267,7 +3276,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get sideDrawerRename => '重命名';
 
   @override
-  String get chatInputBarHint => '输入消息与AI聊天';
+  String get chatInputBarHint => 'for you, from me';
 
   @override
   String get chatInputBarSelectModelTooltip => '选择模型';
@@ -5643,7 +5652,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get displaySettingsPageShowTimestampYearTitle => '时间显示年份';
 
   @override
-  String get displaySettingsPageShowUserTimestampTitle => '显示用户时间戳';
+  String get displaySettingsPageShowUserTimestampTitle => '显示时间戳';
 
   @override
   String get displaySettingsPageShowUserMessageActionsTitle => '显示用户消息操作按钮';
@@ -5663,7 +5672,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get displaySettingsPageShowModelNameTitle => '显示模型名称';
 
   @override
-  String get displaySettingsPageShowModelTimestampTitle => '显示模型时间戳';
+  String get displaySettingsPageShowModelTimestampTitle => '消息旁时间戳';
 
   @override
   String get displaySettingsPageShowProviderInChatMessageTitle => '模型名称后显示供应商';
@@ -9591,10 +9600,10 @@ class AppLocalizationsZh extends AppLocalizations {
   String get messageStyleSettingsPageDark => '深色';
 
   @override
-  String get messageStyleSettingsPageDefaultHint => '默认样式跟随当前主题，没有可调参数。';
+  String get messageStyleSettingsPageDefaultHint => '颜色跟随主题，气泡和头像布局可以单独调整。';
 
   @override
-  String get messageStyleSettingsPageStyleDefaultSubtitle => '跟随主题，不可调节';
+  String get messageStyleSettingsPageStyleDefaultSubtitle => '颜色跟随主题';
 
   @override
   String get messageStyleSettingsPageShowAssistantBodyBubble => '助手正文显示气泡';
@@ -9611,7 +9620,37 @@ class AppLocalizationsZh extends AppLocalizations {
       '助手气泡按文字宽度收缩，不再占满整行';
 
   @override
-  String get messageStyleSettingsPageAssistantSplitParagraphs => '分段显示为多个气泡';
+  String get messageStyleSettingsPageAssistantSplitParagraphs => 'AI 消息按空行分气泡';
+
+  @override
+  String get messageStyleSettingsPageUserSplitParagraphs => '用户消息按空行分气泡';
+
+  @override
+  String get messageStyleSettingsPageBubbleGap => '气泡上下间距';
+
+  @override
+  String get messageStyleSettingsPageBubbleHorizontalPadding => '气泡左右留白';
+
+  @override
+  String get messageStyleSettingsPageBubbleVerticalPadding => '气泡上下留白';
+
+  @override
+  String get messageStyleSettingsPageBubbleTails => '显示气泡小尾巴';
+
+  @override
+  String get messageStyleSettingsPageUserTailPosition => '用户气泡尾巴位置';
+
+  @override
+  String get messageStyleSettingsPageAssistantTailPosition => 'AI 气泡尾巴位置';
+
+  @override
+  String get messageStyleSettingsPageAvatarBesideMessage => '头像放在消息旁边';
+
+  @override
+  String get messageStyleSettingsPageAvatarSize => '头像大小';
+
+  @override
+  String get messageStyleSettingsPageAvatarRadius => '头像圆角';
 
   @override
   String get messageStyleSettingsPageAssistantSplitParagraphsSubtitle =>
@@ -20019,6 +20058,15 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get periodReminderHealthFailed => '读取苹果健康失败，可以检查授权或自己选日期。';
+
+  @override
+  String get messageStyleSettingsPageBubbles => '气泡与间距';
+
+  @override
+  String get messageStyleSettingsPageAvatars => '头像';
+
+  @override
+  String get messageStyleSettingsPageTails => '小尾巴';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hans`).
@@ -22781,6 +22829,15 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String get chatMessageWidgetTranslateTooltip => '翻译';
 
   @override
+  String get chatMessageWidgetVoiceShowText => '显示文字';
+
+  @override
+  String get chatMessageWidgetVoiceTextTitle => '收起文字';
+
+  @override
+  String get chatMessageWidgetTranslationAttribution => '雪无声 心难译…';
+
+  @override
   String get chatMessageWidgetBuiltinSearchHideNote => '隐藏内置搜索工具卡片';
 
   @override
@@ -23284,7 +23341,7 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String get sideDrawerRename => '重命名';
 
   @override
-  String get chatInputBarHint => '输入消息与AI聊天';
+  String get chatInputBarHint => 'for you, from me';
 
   @override
   String get chatInputBarSelectModelTooltip => '选择模型';
@@ -25660,7 +25717,7 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String get displaySettingsPageShowTimestampYearTitle => '时间显示年份';
 
   @override
-  String get displaySettingsPageShowUserTimestampTitle => '显示用户时间戳';
+  String get displaySettingsPageShowUserTimestampTitle => '显示时间戳';
 
   @override
   String get displaySettingsPageShowUserMessageActionsTitle => '显示用户消息操作按钮';
@@ -25680,7 +25737,7 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String get displaySettingsPageShowModelNameTitle => '显示模型名称';
 
   @override
-  String get displaySettingsPageShowModelTimestampTitle => '显示模型时间戳';
+  String get displaySettingsPageShowModelTimestampTitle => '消息旁时间戳';
 
   @override
   String get displaySettingsPageShowProviderInChatMessageTitle => '模型名称后显示供应商';
@@ -29608,10 +29665,10 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String get messageStyleSettingsPageDark => '深色';
 
   @override
-  String get messageStyleSettingsPageDefaultHint => '默认样式跟随当前主题，没有可调参数。';
+  String get messageStyleSettingsPageDefaultHint => '颜色跟随主题，气泡和头像布局可以单独调整。';
 
   @override
-  String get messageStyleSettingsPageStyleDefaultSubtitle => '跟随主题，不可调节';
+  String get messageStyleSettingsPageStyleDefaultSubtitle => '颜色跟随主题';
 
   @override
   String get messageStyleSettingsPageShowAssistantBodyBubble => '助手正文显示气泡';
@@ -29628,7 +29685,37 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
       '助手气泡按文字宽度收缩，不再占满整行';
 
   @override
-  String get messageStyleSettingsPageAssistantSplitParagraphs => '分段显示为多个气泡';
+  String get messageStyleSettingsPageAssistantSplitParagraphs => 'AI 消息按空行分气泡';
+
+  @override
+  String get messageStyleSettingsPageUserSplitParagraphs => '用户消息按空行分气泡';
+
+  @override
+  String get messageStyleSettingsPageBubbleGap => '气泡上下间距';
+
+  @override
+  String get messageStyleSettingsPageBubbleHorizontalPadding => '气泡左右留白';
+
+  @override
+  String get messageStyleSettingsPageBubbleVerticalPadding => '气泡上下留白';
+
+  @override
+  String get messageStyleSettingsPageBubbleTails => '显示气泡小尾巴';
+
+  @override
+  String get messageStyleSettingsPageUserTailPosition => '用户气泡尾巴位置';
+
+  @override
+  String get messageStyleSettingsPageAssistantTailPosition => 'AI 气泡尾巴位置';
+
+  @override
+  String get messageStyleSettingsPageAvatarBesideMessage => '头像放在消息旁边';
+
+  @override
+  String get messageStyleSettingsPageAvatarSize => '头像大小';
+
+  @override
+  String get messageStyleSettingsPageAvatarRadius => '头像圆角';
 
   @override
   String get messageStyleSettingsPageAssistantSplitParagraphsSubtitle =>
@@ -40036,6 +40123,15 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get periodReminderHealthFailed => '读取苹果健康失败，可以检查授权或自己选日期。';
+
+  @override
+  String get messageStyleSettingsPageBubbles => '气泡与间距';
+
+  @override
+  String get messageStyleSettingsPageAvatars => '头像';
+
+  @override
+  String get messageStyleSettingsPageTails => '小尾巴';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hant`).
@@ -42808,6 +42904,15 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get chatMessageWidgetTranslateTooltip => '翻譯';
 
   @override
+  String get chatMessageWidgetVoiceShowText => '顯示文字';
+
+  @override
+  String get chatMessageWidgetVoiceTextTitle => '收起文字';
+
+  @override
+  String get chatMessageWidgetTranslationAttribution => '雪無聲 心難譯…';
+
+  @override
   String get chatMessageWidgetBuiltinSearchHideNote => '隱藏內建搜尋工具卡片';
 
   @override
@@ -43311,7 +43416,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get sideDrawerRename => '重新命名';
 
   @override
-  String get chatInputBarHint => '輸入訊息與AI聊天';
+  String get chatInputBarHint => 'for you, from me';
 
   @override
   String get chatInputBarSelectModelTooltip => '選擇模型';
@@ -45692,7 +45797,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get displaySettingsPageShowTimestampYearTitle => '時間顯示年份';
 
   @override
-  String get displaySettingsPageShowUserTimestampTitle => '顯示使用者時間戳';
+  String get displaySettingsPageShowUserTimestampTitle => '顯示時間戳記';
 
   @override
   String get displaySettingsPageShowUserMessageActionsTitle => '顯示使用者訊息操作按鈕';
@@ -45712,7 +45817,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get displaySettingsPageShowModelNameTitle => '顯示模型名稱';
 
   @override
-  String get displaySettingsPageShowModelTimestampTitle => '顯示模型時間戳';
+  String get displaySettingsPageShowModelTimestampTitle => '訊息旁時間戳記';
 
   @override
   String get displaySettingsPageShowProviderInChatMessageTitle => '模型名稱後顯示供應商';
@@ -49647,10 +49752,10 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get messageStyleSettingsPageDark => '深色';
 
   @override
-  String get messageStyleSettingsPageDefaultHint => '預設樣式跟隨目前主題，沒有可調參數。';
+  String get messageStyleSettingsPageDefaultHint => '顏色跟隨主題，氣泡和頭像配置可單獨調整。';
 
   @override
-  String get messageStyleSettingsPageStyleDefaultSubtitle => '跟隨主題，不可調節';
+  String get messageStyleSettingsPageStyleDefaultSubtitle => '顏色跟隨主題';
 
   @override
   String get messageStyleSettingsPageShowAssistantBodyBubble => '顯示助手回覆氣泡';
@@ -49667,7 +49772,38 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
       '助手氣泡按文字寬度收縮，不再佔滿整行';
 
   @override
-  String get messageStyleSettingsPageAssistantSplitParagraphs => '分段顯示為多個氣泡';
+  String get messageStyleSettingsPageAssistantSplitParagraphs =>
+      'AI 訊息依空白行分成氣泡';
+
+  @override
+  String get messageStyleSettingsPageUserSplitParagraphs => '使用者訊息依空白行分成氣泡';
+
+  @override
+  String get messageStyleSettingsPageBubbleGap => '氣泡上下間距';
+
+  @override
+  String get messageStyleSettingsPageBubbleHorizontalPadding => '氣泡左右留白';
+
+  @override
+  String get messageStyleSettingsPageBubbleVerticalPadding => '氣泡上下留白';
+
+  @override
+  String get messageStyleSettingsPageBubbleTails => '顯示氣泡小尾巴';
+
+  @override
+  String get messageStyleSettingsPageUserTailPosition => '使用者氣泡尾巴位置';
+
+  @override
+  String get messageStyleSettingsPageAssistantTailPosition => 'AI 氣泡尾巴位置';
+
+  @override
+  String get messageStyleSettingsPageAvatarBesideMessage => '將頭像放在訊息旁';
+
+  @override
+  String get messageStyleSettingsPageAvatarSize => '頭像大小';
+
+  @override
+  String get messageStyleSettingsPageAvatarRadius => '頭像圓角';
 
   @override
   String get messageStyleSettingsPageAssistantSplitParagraphsSubtitle =>
@@ -60179,4 +60315,13 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get periodReminderHealthFailed => '無法讀取 Apple 健康，可以檢查授權或自行選擇日期。';
+
+  @override
+  String get messageStyleSettingsPageBubbles => '氣泡與間距';
+
+  @override
+  String get messageStyleSettingsPageAvatars => '頭像';
+
+  @override
+  String get messageStyleSettingsPageTails => '小尾巴';
 }

@@ -275,6 +275,23 @@ class SettingsProvider extends ChangeNotifier {
   static const String _displayShowModelNameKey = 'display_show_model_name_v1';
   static const String _displayShowModelTimestampKey =
       'display_show_model_timestamp_v1';
+  static const String _bubbleGapKey = 'display_chat_bubble_gap_v1';
+  static const String _bubbleHorizontalPaddingKey =
+      'display_chat_bubble_horizontal_padding_v1';
+  static const String _bubbleVerticalPaddingKey =
+      'display_chat_bubble_vertical_padding_v1';
+  static const String _bubbleTailsVisibleKey =
+      'display_chat_bubble_tails_visible_v1';
+  static const String _userBubbleTailPositionKey =
+      'display_chat_user_bubble_tail_position_v1';
+  static const String _assistantBubbleTailPositionKey =
+      'display_chat_assistant_bubble_tail_position_v1';
+  static const String _chatAvatarBesideMessageKey =
+      'display_chat_avatar_beside_message_v1';
+  static const String _chatAvatarSizeKey = 'display_chat_avatar_size_v1';
+  static const String _chatAvatarRadiusKey = 'display_chat_avatar_radius_v1';
+  static const String _userBubbleSplitParagraphsKey =
+      'display_chat_user_bubble_split_paragraphs_v1';
   static const String _displayShowTimestampYearKey =
       'display_show_timestamp_year_v1';
   static const String _displayShowUserMessageActionsKey =
@@ -662,6 +679,27 @@ class SettingsProvider extends ChangeNotifier {
   bool _assistantBubbleSplitParagraphs = false;
   bool get assistantBubbleSplitParagraphs =>
       assistantBubbleLayoutEnabled && _assistantBubbleSplitParagraphs;
+
+  double _bubbleGap = 8;
+  double get bubbleGap => _bubbleGap;
+  double _bubbleHorizontalPadding = 10;
+  double get bubbleHorizontalPadding => _bubbleHorizontalPadding;
+  double _bubbleVerticalPadding = 10;
+  double get bubbleVerticalPadding => _bubbleVerticalPadding;
+  bool _bubbleTailsVisible = true;
+  bool get bubbleTailsVisible => _bubbleTailsVisible;
+  double _userBubbleTailPosition = 0.5;
+  double get userBubbleTailPosition => _userBubbleTailPosition;
+  double _assistantBubbleTailPosition = 0.5;
+  double get assistantBubbleTailPosition => _assistantBubbleTailPosition;
+  bool _chatAvatarBesideMessage = false;
+  bool get chatAvatarBesideMessage => _chatAvatarBesideMessage;
+  double _chatAvatarSize = 40;
+  double get chatAvatarSize => _chatAvatarSize;
+  double _chatAvatarRadius = 5;
+  double get chatAvatarRadius => _chatAvatarRadius;
+  bool _userBubbleSplitParagraphs = true;
+  bool get userBubbleSplitParagraphs => _userBubbleSplitParagraphs;
 
   // Desktop UI persisted state
   double _desktopSidebarWidth = 240;
@@ -1261,11 +1299,9 @@ class SettingsProvider extends ChangeNotifier {
     _showUserName = prefs.getBool(_displayShowUserNameKey) ?? legacyUserNameTs;
     _showUserTimestamp =
         prefs.getBool(_displayShowUserTimestampKey) ?? legacyUserNameTs;
-    final legacyModelNameTs = _showModelNameTimestamp;
-    _showModelName =
-        prefs.getBool(_displayShowModelNameKey) ?? legacyModelNameTs;
-    _showModelTimestamp =
-        prefs.getBool(_displayShowModelTimestampKey) ?? legacyModelNameTs;
+
+    _showModelName = prefs.getBool(_displayShowModelNameKey) ?? true;
+    _showModelTimestamp = prefs.getBool(_displayShowModelTimestampKey) ?? true;
     _showTimestampYear = prefs.getBool(_displayShowTimestampYearKey) ?? false;
     _showUserMessageActions =
         prefs.getBool(_displayShowUserMessageActionsKey) ?? true;
@@ -1450,6 +1486,31 @@ class SettingsProvider extends ChangeNotifier {
         prefs.getBool(_displayAssistantBubbleFitContentKey) ?? false;
     _assistantBubbleSplitParagraphs =
         prefs.getBool(_displayAssistantBubbleSplitParagraphsKey) ?? false;
+    _bubbleGap = (prefs.getDouble(_bubbleGapKey) ?? 8.0).clamp(2.0, 16.0);
+    _bubbleHorizontalPadding =
+        (prefs.getDouble(_bubbleHorizontalPaddingKey) ?? 10.0).clamp(4.0, 24.0);
+    _bubbleVerticalPadding =
+        (prefs.getDouble(_bubbleVerticalPaddingKey) ?? 10.0).clamp(4.0, 20.0);
+    _bubbleTailsVisible = prefs.getBool(_bubbleTailsVisibleKey) ?? true;
+    _userBubbleTailPosition =
+        (prefs.getDouble(_userBubbleTailPositionKey) ?? 0.5).clamp(0.1, 0.9);
+    _assistantBubbleTailPosition =
+        (prefs.getDouble(_assistantBubbleTailPositionKey) ?? 0.5).clamp(
+          0.1,
+          0.9,
+        );
+    _chatAvatarBesideMessage =
+        prefs.getBool(_chatAvatarBesideMessageKey) ?? false;
+    _chatAvatarSize = (prefs.getDouble(_chatAvatarSizeKey) ?? 40.0).clamp(
+      28.0,
+      56.0,
+    );
+    _chatAvatarRadius = (prefs.getDouble(_chatAvatarRadiusKey) ?? 5.0).clamp(
+      0.0,
+      28.0,
+    );
+    _userBubbleSplitParagraphs =
+        prefs.getBool(_userBubbleSplitParagraphsKey) ?? true;
     // display: markdown/math rendering
     _enableDollarLatex = prefs.getBool(_displayEnableDollarLatexKey) ?? true;
     _enableMathRendering =
@@ -3388,6 +3449,83 @@ class SettingsProvider extends ChangeNotifier {
     _assistantBubbleSplitParagraphs = v;
     notifyListeners();
     await _preferences.setBool(_displayAssistantBubbleSplitParagraphsKey, v);
+  }
+
+  Future<void> setBubbleGap(double value) async {
+    final next = value.clamp(2, 16).toDouble();
+    if (_bubbleGap == next) return;
+    _bubbleGap = next;
+    notifyListeners();
+    await _preferences.setDouble(_bubbleGapKey, next);
+  }
+
+  Future<void> setBubbleHorizontalPadding(double value) async {
+    final next = value.clamp(4, 24).toDouble();
+    if (_bubbleHorizontalPadding == next) return;
+    _bubbleHorizontalPadding = next;
+    notifyListeners();
+    await _preferences.setDouble(_bubbleHorizontalPaddingKey, next);
+  }
+
+  Future<void> setBubbleVerticalPadding(double value) async {
+    final next = value.clamp(4, 20).toDouble();
+    if (_bubbleVerticalPadding == next) return;
+    _bubbleVerticalPadding = next;
+    notifyListeners();
+    await _preferences.setDouble(_bubbleVerticalPaddingKey, next);
+  }
+
+  Future<void> setBubbleTailsVisible(bool value) async {
+    if (_bubbleTailsVisible == value) return;
+    _bubbleTailsVisible = value;
+    notifyListeners();
+    await _preferences.setBool(_bubbleTailsVisibleKey, value);
+  }
+
+  Future<void> setUserBubbleTailPosition(double value) async {
+    final next = value.clamp(0.1, 0.9).toDouble();
+    if (_userBubbleTailPosition == next) return;
+    _userBubbleTailPosition = next;
+    notifyListeners();
+    await _preferences.setDouble(_userBubbleTailPositionKey, next);
+  }
+
+  Future<void> setAssistantBubbleTailPosition(double value) async {
+    final next = value.clamp(0.1, 0.9).toDouble();
+    if (_assistantBubbleTailPosition == next) return;
+    _assistantBubbleTailPosition = next;
+    notifyListeners();
+    await _preferences.setDouble(_assistantBubbleTailPositionKey, next);
+  }
+
+  Future<void> setChatAvatarBesideMessage(bool value) async {
+    if (_chatAvatarBesideMessage == value) return;
+    _chatAvatarBesideMessage = value;
+    notifyListeners();
+    await _preferences.setBool(_chatAvatarBesideMessageKey, value);
+  }
+
+  Future<void> setChatAvatarSize(double value) async {
+    final next = value.clamp(28, 56).toDouble();
+    if (_chatAvatarSize == next) return;
+    _chatAvatarSize = next;
+    notifyListeners();
+    await _preferences.setDouble(_chatAvatarSizeKey, next);
+  }
+
+  Future<void> setChatAvatarRadius(double value) async {
+    final next = value.clamp(0, 28).toDouble();
+    if (_chatAvatarRadius == next) return;
+    _chatAvatarRadius = next;
+    notifyListeners();
+    await _preferences.setDouble(_chatAvatarRadiusKey, next);
+  }
+
+  Future<void> setUserBubbleSplitParagraphs(bool value) async {
+    if (_userBubbleSplitParagraphs == value) return;
+    _userBubbleSplitParagraphs = value;
+    notifyListeners();
+    await _preferences.setBool(_userBubbleSplitParagraphsKey, value);
   }
 
   Future<void> setUseLayeredSheetTiles(bool v) async {
@@ -5817,7 +5955,7 @@ Requirements:
     await prefs.setBool(_displayShowUserNameKey, v);
   }
 
-  // Display: user timestamp only (for user messages)
+  // Centered group timestamps
   bool _showUserTimestamp = true;
   bool get showUserTimestamp => _showUserTimestamp;
   Future<void> setShowUserTimestamp(bool v) async {
@@ -5870,7 +6008,7 @@ Requirements:
     await prefs.setBool(_displayShowModelNameKey, v);
   }
 
-  // Display: model timestamp only (for assistant messages)
+  // Compact times beside both roles
   bool _showModelTimestamp = true;
   bool get showModelTimestamp => _showModelTimestamp;
   Future<void> setShowModelTimestamp(bool v) async {
@@ -7726,6 +7864,16 @@ Requirements:
     copy._showAssistantBodyBubble = _showAssistantBodyBubble;
     copy._assistantBubbleFitContent = _assistantBubbleFitContent;
     copy._assistantBubbleSplitParagraphs = _assistantBubbleSplitParagraphs;
+    copy._bubbleGap = _bubbleGap;
+    copy._bubbleHorizontalPadding = _bubbleHorizontalPadding;
+    copy._bubbleVerticalPadding = _bubbleVerticalPadding;
+    copy._bubbleTailsVisible = _bubbleTailsVisible;
+    copy._userBubbleTailPosition = _userBubbleTailPosition;
+    copy._assistantBubbleTailPosition = _assistantBubbleTailPosition;
+    copy._chatAvatarBesideMessage = _chatAvatarBesideMessage;
+    copy._chatAvatarSize = _chatAvatarSize;
+    copy._chatAvatarRadius = _chatAvatarRadius;
+    copy._userBubbleSplitParagraphs = _userBubbleSplitParagraphs;
     copy._chatMessageBackgroundStyle = _chatMessageBackgroundStyle;
     copy._chatBubbleStyleOverrides = _chatBubbleStyleOverrides;
     copy._userChatBubbleStyleOverrides = _userChatBubbleStyleOverrides;

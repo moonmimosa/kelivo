@@ -27,12 +27,11 @@ import '../../settings/widgets/language_select_sheet.dart';
 import '../controllers/selection_translation_controller.dart';
 import 'quote_chip.dart' show selectionUsesDesktop;
 
-Future<void> showSelectionTranslationPanel(
+SelectionTranslationController createBubbleTranslation(
   BuildContext context, {
   required ChatMessage message,
   required String text,
-  required Rect anchor,
-}) async {
+}) {
   final settings = context.read<SettingsProvider>();
   final chat = context.read<ChatService>();
   final conversation = chat.getConversation(message.conversationId);
@@ -49,7 +48,7 @@ Future<void> showSelectionTranslationPanel(
   final prompt = settings.translatePrompt;
   final reasoning = settings.translateGenerationReasoningFor(assistant);
   final labels = AppLocalizations.of(context)!;
-  final controller = SelectionTranslationController(
+  return SelectionTranslationController(
     text: text,
     cancel: ChatApiService.cancelRequest,
     request: (text, language, requestId) async* {
@@ -83,6 +82,20 @@ Future<void> showSelectionTranslationPanel(
         if (chunk is TextDelta) yield chunk.text;
       }
     },
+  );
+}
+
+Future<void> showSelectionTranslationPanel(
+  BuildContext context, {
+  required ChatMessage message,
+  required String text,
+  required Rect anchor,
+}) async {
+  final settings = context.read<SettingsProvider>();
+  final controller = createBubbleTranslation(
+    context,
+    message: message,
+    text: text,
   );
   final locale = Localizations.localeOf(context);
   final preferred =

@@ -54,7 +54,7 @@ void main() {
                   showModelIcon: true,
                   showThinkingCards: true,
                   showToolCards: false,
-                  reasoningText: 'Reasoning available in the cloud',
+                  reasoningText: 'Reasoning available in the coconut',
                   showTokenStats: true,
                   onCopy: () => copies++,
                   toolParts: [
@@ -73,19 +73,19 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
-      expect(find.text('Reasoning available in the cloud'), findsNothing);
+      expect(find.text('Reasoning available in the coconut'), findsNothing);
       expect(
         find.byKey(const ValueKey('assistant-voice-playback')),
         findsOneWidget,
       );
       expect(find.byType(TokenDisplayWidget), findsNothing);
-      final cloud = find.byKey(const ValueKey('assistant-thinking-cloud'));
-      expect(cloud, findsOneWidget);
-      await tester.tap(cloud);
+      final coconut = find.byKey(const ValueKey('assistant-thinking-coconut'));
+      expect(coconut, findsOneWidget);
+      await tester.tap(coconut);
       await tester.pumpAndSettle();
-      expect(find.text('Reasoning available in the cloud'), findsOneWidget);
+      expect(find.text('Reasoning available in the coconut'), findsOneWidget);
       Navigator.of(
-        tester.element(find.text('Reasoning available in the cloud')),
+        tester.element(find.text('Reasoning available in the coconut')),
       ).pop();
       await tester.pumpAndSettle();
       await tester.longPress(find.text('Long press this reply'));
