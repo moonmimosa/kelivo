@@ -788,7 +788,8 @@ class _MessageListViewState extends State<MessageListView> {
   static const _timestampGap = Duration(minutes: 5);
 
   DateTime? _timestampAt(int index) {
-    if (index >= _effectiveRenderModels.length ||
+    if (!_useCompactIosChat ||
+        index >= _effectiveRenderModels.length ||
         !context.read<SettingsProvider>().showUserTimestamp) {
       return null;
     }

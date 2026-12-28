@@ -3163,6 +3163,9 @@
   "displaySettingsPageShowUserNameTimestampSubtitle": "Show user name and the timestamp below it in chat messages",
   "displaySettingsPageShowUserNameTitle": "Show User Name",
   "displaySettingsPageShowTimestampYearTitle": "Show year in message timestamps",
+  "@displaySettingsPageShowTimestampYearTitle": {
+    "description": "In the chat item display settings, toggles whether centered chat-group timestamps include the year."
+  },
   "displaySettingsPageShowUserTimestampTitle": "Show timestamps",
   "displaySettingsPageShowUserMessageActionsTitle": "Show User Message Actions",
   "displaySettingsPageShowUserMessageActionsSubtitle": "Display copy, resend, and more buttons below your messages",

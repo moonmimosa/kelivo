@@ -2449,6 +2449,11 @@ class _ChatMessageWidgetState extends State<ChatMessageWidget> {
         context.select<SettingsProvider, bool>(
           (s) => s.userBubbleSplitParagraphs,
         );
+    final collapseChars = widget.collapseLongUserText
+        ? userMessageSettings.collapseChars
+        : 0;
+    final collapseSplitMessage =
+        split && collapseChars > 0 && visualText.length > collapseChars;
     final parts = assistantDisplayParagraphs(visualText, split: split);
     Widget paragraph(int i) {
       final part = parts[i];
@@ -2458,7 +2463,7 @@ class _ChatMessageWidgetState extends State<ChatMessageWidget> {
         part.text,
         part.blockMap?.through(source) ?? source,
         userMessageSettings.enableMarkdown,
-        widget.collapseLongUserText ? userMessageSettings.collapseChars : 0,
+        collapseSplitMessage ? 0 : collapseChars,
         findParagraph: part.blockMap,
       );
       final bubble = _buildBubbleContainer(
@@ -2483,7 +2488,7 @@ class _ChatMessageWidgetState extends State<ChatMessageWidget> {
       );
     }
 
-    final textBubble = visualText.isNotEmpty || uiContent.hasContext
+    Widget? textBubble = visualText.isNotEmpty || uiContent.hasContext
         ? Column(
             key: ValueKey('user-message-text-bubble:${widget.message.id}'),
             crossAxisAlignment: CrossAxisAlignment.end,
@@ -2496,6 +2501,26 @@ class _ChatMessageWidgetState extends State<ChatMessageWidget> {
             ],
           )
         : null;
+    if (textBubble != null && collapseSplitMessage) {
+      final find = ConversationFindHighlights.of(context);
+      final lineHeight =
+          MediaQuery.textScalerOf(
+            context,
+          ).scale(PlatformUtils.isDesktopTarget ? 14.0 : 15.5) *
+          1.45;
+      textBubble = CollapsibleUserText(
+        key: ValueKey('user-collapse:${widget.message.id}'),
+        collapsedHeight: lineHeight * _collapsedUserTextLines,
+        reveal:
+            widget.message.quotes.isNotEmpty ||
+            find?.current?.part == FindPart.body ||
+            QuoteInteractionScope.maybeOf(
+                  context,
+                )?.navigationFor(widget.message.id) !=
+                null,
+        child: textBubble,
+      );
+    }
     final content = GestureDetector(
       onLongPressStart: PlatformUtils.isDesktopTarget
           ? null
