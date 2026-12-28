@@ -10,7 +10,7 @@ import 'package:Kelivo/l10n/app_localizations.dart';
 import '../../../support/business_test_harness.dart';
 
 void main() {
-  testWidgets('each split user bubble gets its own tail and HH:mm time', (
+  testWidgets('each split user bubble gets a tail and only the last has time', (
     tester,
   ) async {
     tester.view.physicalSize = const Size(390, 844);
@@ -68,7 +68,18 @@ void main() {
       );
       expect(outline, findsOneWidget);
     }
-    expect(find.byKey(const ValueKey('bubble-time')), findsNWidgets(2));
+    expect(find.byKey(const ValueKey('bubble-time')), findsOneWidget);
+    expect(find.text('13:45'), findsOneWidget);
+    expect(
+      tester.getCenter(find.byKey(const ValueKey('bubble-time'))).dy,
+      greaterThan(
+        tester
+            .getBottomLeft(
+              find.byKey(const ValueKey('user-bubble:split-user:0')),
+            )
+            .dy,
+      ),
+    );
     expect(tester.takeException(), isNull);
   });
 }

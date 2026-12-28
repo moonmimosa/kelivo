@@ -9889,7 +9889,7 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get messageStyleSettingsPageRoleAssistantHint =>
-      '번역 카드는 어시스턴트 스타일을 따르며, 사고 및 도구 카드도 기본적으로 이를 따릅니다.';
+      '번역 카드는 흰색 배경으로 표시됩니다. 사고 과정 및 도구 카드는 기본적으로 어시스턴트 스타일을 따릅니다.';
 
   @override
   String get localSnapshotSectionTitle => '로컬 사본';
@@ -20715,4 +20715,16 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get messageStyleSettingsPageTails => '꼬리';
+
+  @override
+  String get chatInputBarStageBubbles => '메시지 임시 모으기';
+
+  @override
+  String get chatInputBarStageBubble => '임시 말풍선 추가';
+
+  @override
+  String get chatInputBarSendStagedBubbles => 'AI에게 한 번에 보내기';
+
+  @override
+  String get chatInputBarRemoveStagedBubble => '임시 말풍선 삭제';
 }

@@ -10258,7 +10258,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get messageStyleSettingsPageRoleAssistantHint =>
-      'Çeviri kartları asistan stilini izler. Düşünme ve araç kartları varsayılan olarak onu izler.';
+      'Çeviri kartları beyaz arka planlıdır. Düşünme ve araç kartları varsayılan olarak asistan stilini kullanır.';
 
   @override
   String get localSnapshotSectionTitle => 'Yerel Kopyalar';
@@ -21501,4 +21501,16 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get messageStyleSettingsPageTails => 'Kuyruklar';
+
+  @override
+  String get chatInputBarStageBubbles => 'İletileri taslakta biriktir';
+
+  @override
+  String get chatInputBarStageBubble => 'Taslak balonu ekle';
+
+  @override
+  String get chatInputBarSendStagedBubbles => 'Tümünü yapay zekâya gönder';
+
+  @override
+  String get chatInputBarRemoveStagedBubble => 'Taslak balonu kaldır';
 }

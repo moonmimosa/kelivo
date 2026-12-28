@@ -101,6 +101,7 @@ class ChatInputSection extends StatelessWidget {
     this.onContextOperations,
     this.conversationId,
     this.sendButtonTooltip,
+    this.allowStagedBubbles = false,
     this.backgroundImageActive = false,
   });
 
@@ -172,6 +173,7 @@ class ChatInputSection extends StatelessWidget {
   /// thinking budget shared by every other conversation under that assistant.
   final bool chatModelIsConversationOverride;
   final String? sendButtonTooltip;
+  final bool allowStagedBubbles;
   final bool backgroundImageActive;
 
   @override
@@ -265,6 +267,7 @@ class ChatInputSection extends StatelessWidget {
       onSend: onSend,
       loading: isLoading,
       sendButtonTooltip: sendButtonTooltip,
+      allowStagedBubbles: allowStagedBubbles,
       hasQueuedInput: hasQueuedInput,
       queuedPreviewText: queuedPreviewText,
       queuedStatusLabel: queuedStatusLabel,

@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart' show defaultTargetPlatform;
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:syncfusion_flutter_core/theme.dart';
@@ -18,6 +19,7 @@ import '../../../theme/custom_theme.dart';
 import '../../../theme/palettes.dart';
 import '../../../theme/theme_factory.dart';
 import '../../chat/widgets/chat_surface.dart';
+import '../../chat/widgets/thinking_paws.dart';
 import '../../chat/widgets/frosted/chat_frosted_backdrop.dart';
 import '../../chat/widgets/frosted/frosted_surface.dart';
 import '../../home/pages/home_mobile_layout.dart';
@@ -1335,7 +1337,6 @@ class _PreviewScene extends StatelessWidget {
           color: cs.primary,
         ),
       );
-      final avatarAndCoconut = avatar;
       final target = user
           ? ChatBubbleStyleTarget.user
           : ChatBubbleStyleTarget.assistant;
@@ -1379,16 +1380,20 @@ class _PreviewScene extends StatelessWidget {
           ),
         ),
       );
+      final paws = !user && defaultTargetPlatform == TargetPlatform.iOS
+          ? const ThinkingPaws(thinking: false)
+          : null;
       if (settings.chatAvatarBesideMessage) {
         return Row(
           mainAxisAlignment: user
               ? MainAxisAlignment.end
               : MainAxisAlignment.start,
-          crossAxisAlignment: CrossAxisAlignment.start,
+          crossAxisAlignment: CrossAxisAlignment.center,
           children: [
-            if (!user) ...[avatarAndCoconut, const SizedBox(width: 6)],
+            if (!user) ...[avatar, const SizedBox(width: 6)],
             Flexible(child: bubble),
-            if (user) ...[const SizedBox(width: 6), avatarAndCoconut],
+            if (paws != null) ...[const SizedBox(width: 4), paws],
+            if (user) ...[const SizedBox(width: 6), avatar],
           ],
         );
       }
@@ -1398,9 +1403,18 @@ class _PreviewScene extends StatelessWidget {
             : CrossAxisAlignment.start,
         mainAxisSize: MainAxisSize.min,
         children: [
-          if (!user) avatarAndCoconut else avatar,
+          avatar,
           const SizedBox(height: 6),
-          bubble,
+          if (paws == null)
+            bubble
+          else
+            Row(
+              children: [
+                Flexible(child: bubble),
+                const SizedBox(width: 4),
+                paws,
+              ],
+            ),
         ],
       );
     }
@@ -1423,42 +1437,50 @@ class _PreviewScene extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 sample(true),
-                SizedBox(height: gap),
-                maybeDim(
-                  active:
-                      editingTarget ==
-                      (cardOverrides == null
-                          ? ChatBubbleStyleTarget.assistant
-                          : ChatBubbleStyleTarget.thinkingToolCard),
-                  child: _PreviewSurface(
-                    style: style,
-                    resolved: cardResolved,
-                    defaultColor: cs.primaryContainer.withValues(
-                      alpha: brightness == Brightness.dark ? 0.25 : 0.30,
-                    ),
-                    padding: const EdgeInsets.fromLTRB(12, 9, 12, 9),
-                    child: Row(
-                      children: [
-                        ReasoningIcons.thinkingCardIcon(
-                          size: 16,
-                          color: cardStrong,
-                        ),
-                        const SizedBox(width: 8),
-                        Expanded(
-                          child: Text(
-                            l10n.messageStyleSettingsPagePreviewThinking,
-                            style: TextStyle(
-                              fontSize: 13,
-                              fontWeight: AppFontWeights.emphasis,
-                              color: cardStrong,
+                if (defaultTargetPlatform != TargetPlatform.iOS ||
+                    editingTarget ==
+                        ChatBubbleStyleTarget.thinkingToolCard) ...[
+                  SizedBox(height: gap),
+                  maybeDim(
+                    active:
+                        editingTarget ==
+                        (cardOverrides == null
+                            ? ChatBubbleStyleTarget.assistant
+                            : ChatBubbleStyleTarget.thinkingToolCard),
+                    child: _PreviewSurface(
+                      style: style,
+                      resolved: cardResolved,
+                      defaultColor: cs.primaryContainer.withValues(
+                        alpha: brightness == Brightness.dark ? 0.25 : 0.30,
+                      ),
+                      padding: const EdgeInsets.fromLTRB(12, 9, 12, 9),
+                      child: Row(
+                        children: [
+                          ReasoningIcons.thinkingCardIcon(
+                            size: 16,
+                            color: cardStrong,
+                          ),
+                          const SizedBox(width: 8),
+                          Expanded(
+                            child: Text(
+                              l10n.messageStyleSettingsPagePreviewThinking,
+                              style: TextStyle(
+                                fontSize: 13,
+                                fontWeight: AppFontWeights.emphasis,
+                                color: cardStrong,
+                              ),
                             ),
                           ),
-                        ),
-                        Icon(Lucide.ChevronRight, size: 16, color: cardStrong),
-                      ],
+                          Icon(
+                            Lucide.ChevronRight,
+                            size: 16,
+                            color: cardStrong,
+                          ),
+                        ],
+                      ),
                     ),
                   ),
-                ),
+                ],
                 SizedBox(height: gap),
                 sample(false),
               ],

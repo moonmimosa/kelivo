@@ -5084,7 +5084,7 @@
   "messageStyleSettingsPageRoleUser": "User",
   "messageStyleSettingsPageRoleAssistant": "Assistant",
   "messageStyleSettingsPageRoleThinkingTool": "Cards",
-  "messageStyleSettingsPageRoleAssistantHint": "Translation cards follow the assistant style. Thinking and tool cards follow it by default.",
+  "messageStyleSettingsPageRoleAssistantHint": "Translation cards have a white background. Thinking and tool cards follow the assistant style by default.",
   "localSnapshotSectionTitle": "Local Copies",
   "localSnapshotEnabledTitle": "Keep local copies",
   "localSnapshotEnabledSubtitle": "Kelivo periodically saves a copy of its database on this device, so it is never the only one.",
@@ -17908,7 +17908,7 @@
     "description": "Compact segment label for editing the shared style of thinking and tool-call cards in Message Style settings. The switch above already names thinking and tools, so use a short noun equivalent to Cards if the full label would be long."
   },
   "@messageStyleSettingsPageRoleAssistantHint": {
-    "description": "Hint below the Message Style target selector. Translation cards always use the assistant style, and thinking and tool-call cards use it when their own customization is off."
+    "description": "Hint below the Message Style target selector. It explains that translation cards always have a white background, and that thinking and tool cards follow the assistant style by default."
   },
   "@localSnapshotSectionTitle": {
     "description": "Section header for local database snapshot/copy settings on the backup page and desktop backup pane."
@@ -27674,5 +27674,21 @@
   "messageStyleSettingsPageTails": "Tails",
   "@messageStyleSettingsPageTails": {
     "description": "Expandable group for tails in Message Style settings."
+  },
+  "chatInputBarStageBubbles": "Stage messages",
+  "@chatInputBarStageBubbles": {
+    "description": "Tooltip for the iOS chat composer button that enables or disables collecting draft messages as separate bubbles."
+  },
+  "chatInputBarStageBubble": "Add draft bubble",
+  "@chatInputBarStageBubble": {
+    "description": "Tooltip for the send arrow while collecting draft bubbles. Adds the current text to the local draft list."
+  },
+  "chatInputBarSendStagedBubbles": "Send to AI",
+  "@chatInputBarSendStagedBubbles": {
+    "description": "Confirmation button below the draft bubbles, sending the collected text to the assistant in a single message."
+  },
+  "chatInputBarRemoveStagedBubble": "Remove draft bubble",
+  "@chatInputBarRemoveStagedBubble": {
+    "description": "Tooltip for removing one unsent bubble from the draft list."
   }
 }

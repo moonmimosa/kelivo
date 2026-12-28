@@ -3013,7 +3013,7 @@
   "messageStyleSettingsPageRoleUser": "Пользователь",
   "messageStyleSettingsPageRoleAssistant": "Ассистент",
   "messageStyleSettingsPageRoleThinkingTool": "Карточки",
-  "messageStyleSettingsPageRoleAssistantHint": "Карточки перевода используют стиль ассистента. Карточки рассуждений и инструментов по умолчанию также используют его.",
+  "messageStyleSettingsPageRoleAssistantHint": "У карточек перевода белый фон. Карточки рассуждений и инструментов по умолчанию используют стиль ассистента.",
   "localSnapshotSectionTitle": "Локальные копии",
   "localSnapshotEnabledTitle": "Хранить локальные копии",
   "localSnapshotEnabledSubtitle": "Kelivo периодически сохраняет копию своей базы данных на этом устройстве, чтобы данные не хранились только в одном месте.",
@@ -6116,5 +6116,9 @@
   "periodReminderHealthFailed": "Не удалось прочитать данные Apple «Здоровье». Проверьте разрешения или выберите дату вручную.",
   "messageStyleSettingsPageBubbles": "Сообщения и отступы",
   "messageStyleSettingsPageAvatars": "Аватары",
-  "messageStyleSettingsPageTails": "Хвостики"
+  "messageStyleSettingsPageTails": "Хвостики",
+  "chatInputBarStageBubbles": "Собрать черновики",
+  "chatInputBarStageBubble": "Добавить сообщение в черновики",
+  "chatInputBarSendStagedBubbles": "Отправить всё ИИ",
+  "chatInputBarRemoveStagedBubble": "Удалить черновик"
 }

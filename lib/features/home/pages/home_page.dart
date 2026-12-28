@@ -39,7 +39,7 @@ import 'dart:async';
 import '../../../desktop/hotkeys/chat_action_bus.dart';
 import 'dart:io' show Platform;
 import 'package:flutter/foundation.dart'
-    show kIsWeb, mapEquals, setEquals, ValueListenable;
+    show defaultTargetPlatform, kIsWeb, mapEquals, setEquals, ValueListenable;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart'
     show MissingPluginException, Clipboard, ClipboardData;
@@ -2031,6 +2031,9 @@ class _HomePageState extends State<HomePage>
       isReasoningModel: _controller.isReasoningModel,
       isReasoningEnabled: _controller.isReasoningEnabled,
       conversationId: _controller.currentConversation?.id,
+      allowStagedBubbles:
+          defaultTargetPlatform == TargetPlatform.iOS &&
+          !_controller.isUserMessageEditActive,
       sendButtonTooltip: _controller.isUserMessageEditActive
           ? AppLocalizations.of(context)!.messageEditPageSaveAndSend
           : null,

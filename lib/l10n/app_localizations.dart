@@ -10645,7 +10645,7 @@ abstract class AppLocalizations {
   /// **'Show User Name'**
   String get displaySettingsPageShowUserNameTitle;
 
-  /// No description provided for @displaySettingsPageShowTimestampYearTitle.
+  /// In the chat item display settings, toggles whether centered chat-group timestamps include the year.
   ///
   /// In en, this message translates to:
   /// **'Show year in message timestamps'**
@@ -18199,10 +18199,10 @@ abstract class AppLocalizations {
   /// **'Cards'**
   String get messageStyleSettingsPageRoleThinkingTool;
 
-  /// Hint below the Message Style target selector. Translation cards always use the assistant style, and thinking and tool-call cards use it when their own customization is off.
+  /// Hint below the Message Style target selector. It explains that translation cards always have a white background, and that thinking and tool cards follow the assistant style by default.
   ///
   /// In en, this message translates to:
-  /// **'Translation cards follow the assistant style. Thinking and tool cards follow it by default.'**
+  /// **'Translation cards have a white background. Thinking and tool cards follow the assistant style by default.'**
   String get messageStyleSettingsPageRoleAssistantHint;
 
   /// Section header for local database snapshot/copy settings on the backup page and desktop backup pane.
@@ -36838,6 +36838,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Tails'**
   String get messageStyleSettingsPageTails;
+
+  /// Tooltip for the iOS chat composer button that enables or disables collecting draft messages as separate bubbles.
+  ///
+  /// In en, this message translates to:
+  /// **'Stage messages'**
+  String get chatInputBarStageBubbles;
+
+  /// Tooltip for the send arrow while collecting draft bubbles. Adds the current text to the local draft list.
+  ///
+  /// In en, this message translates to:
+  /// **'Add draft bubble'**
+  String get chatInputBarStageBubble;
+
+  /// Confirmation button below the draft bubbles, sending the collected text to the assistant in a single message.
+  ///
+  /// In en, this message translates to:
+  /// **'Send to AI'**
+  String get chatInputBarSendStagedBubbles;
+
+  /// Tooltip for removing one unsent bubble from the draft list.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove draft bubble'**
+  String get chatInputBarRemoveStagedBubble;
 }
 
 class _AppLocalizationsDelegate

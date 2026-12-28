@@ -29,6 +29,8 @@ void main() {
       final settings = SettingsProvider(createBusinessTestPreferences());
       await settings.loaded;
       await settings.setEnableAssistantMarkdown(false);
+      await settings.setChatAvatarBesideMessage(true);
+      await settings.setShowModelTimestamp(true);
       addTearDown(settings.dispose);
       await tester.pumpWidget(
         MultiProvider(
@@ -54,7 +56,7 @@ void main() {
                   showModelIcon: true,
                   showThinkingCards: true,
                   showToolCards: false,
-                  reasoningText: 'Reasoning available in the coconut',
+                  reasoningText: 'Reasoning available from the paw prints',
                   showTokenStats: true,
                   onCopy: () => copies++,
                   toolParts: [
@@ -73,21 +75,38 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
-      expect(find.text('Reasoning available in the coconut'), findsNothing);
       expect(
-        find.byKey(const ValueKey('assistant-voice-playback')),
+        find.text('Reasoning available from the paw prints'),
+        findsNothing,
+      );
+      final voice = find.byKey(const ValueKey('assistant-voice-playback'));
+      expect(voice, findsOneWidget);
+      expect(find.byKey(const ValueKey('bubble-time')), findsOneWidget);
+      expect(find.byType(TokenDisplayWidget), findsNothing);
+      final paws = find.byKey(const ValueKey('assistant-thinking-paws'));
+      final avatar = find.byKey(
+        const ValueKey('assistant-avatar-beside-bubble'),
+      );
+      expect(
+        tester.getCenter(avatar).dy,
+        closeTo(tester.getCenter(paws).dy, 1),
+      );
+      await tester.tap(paws);
+      await tester.pumpAndSettle();
+      expect(
+        find.text('Reasoning available from the paw prints'),
         findsOneWidget,
       );
-      expect(find.byType(TokenDisplayWidget), findsNothing);
-      final coconut = find.byKey(const ValueKey('assistant-thinking-coconut'));
-      expect(coconut, findsOneWidget);
-      await tester.tap(coconut);
-      await tester.pumpAndSettle();
-      expect(find.text('Reasoning available in the coconut'), findsOneWidget);
       Navigator.of(
-        tester.element(find.text('Reasoning available in the coconut')),
+        tester.element(find.text('Reasoning available from the paw prints')),
       ).pop();
       await tester.pumpAndSettle();
+      await tester.longPress(voice);
+      await tester.pumpAndSettle();
+      final labels = AppLocalizations.of(tester.element(voice))!;
+      await tester.tap(find.text(labels.chatMessageWidgetVoiceShowText));
+      await tester.pumpAndSettle();
+      expect(find.text('A voice message'), findsOneWidget);
       await tester.longPress(find.text('Long press this reply'));
       await tester.pumpAndSettle();
       expect(
@@ -95,6 +114,7 @@ void main() {
         findsOneWidget,
       );
       expect(find.byType(TokenDisplayWidget), findsOneWidget);
+      expect(find.byTooltip(labels.messageMoreSheetSelectCopy), findsNothing);
       await tester.tap(find.byIcon(Lucide.Copy));
       await tester.pumpAndSettle();
       expect(copies, 1);

@@ -10332,7 +10332,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get messageStyleSettingsPageRoleAssistantHint =>
-      'Карточки перевода используют стиль ассистента. Карточки рассуждений и инструментов по умолчанию также используют его.';
+      'У карточек перевода белый фон. Карточки рассуждений и инструментов по умолчанию используют стиль ассистента.';
 
   @override
   String get localSnapshotSectionTitle => 'Локальные копии';
@@ -21812,4 +21812,16 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get messageStyleSettingsPageTails => 'Хвостики';
+
+  @override
+  String get chatInputBarStageBubbles => 'Собрать черновики';
+
+  @override
+  String get chatInputBarStageBubble => 'Добавить сообщение в черновики';
+
+  @override
+  String get chatInputBarSendStagedBubbles => 'Отправить всё ИИ';
+
+  @override
+  String get chatInputBarRemoveStagedBubble => 'Удалить черновик';
 }

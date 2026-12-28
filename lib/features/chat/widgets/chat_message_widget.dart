@@ -37,7 +37,7 @@ import '../../../core/models/chat_input_data.dart';
 
 import 'dart:collection';
 import 'bubble_details.dart';
-import 'thinking_coconut.dart';
+import 'thinking_paws.dart';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart' show ScrollDirection;
@@ -2471,6 +2471,7 @@ class _ChatMessageWidgetState extends State<ChatMessageWidget> {
         context: context,
         isUser: true,
         child: i == 0 ? uiContent.wrap(text) : text,
+        showTime: i == parts.length - 1,
       );
       if (!widget.compactIosChat || part.text.isEmpty) return bubble;
       return BubbleDetails(
@@ -3290,6 +3291,9 @@ class _ChatMessageWidgetState extends State<ChatMessageWidget> {
     required BuildContext context,
     required bool isUser,
     required Widget child,
+    bool showTime = true,
+    bool fitContent = false,
+    bool forceVisible = false,
   }) {
     final cs = Theme.of(context).colorScheme;
     final isDark = Theme.of(context).brightness == Brightness.dark;
@@ -3310,6 +3314,7 @@ class _ChatMessageWidgetState extends State<ChatMessageWidget> {
                 : null,
             visible:
                 isUser ||
+                forceVisible ||
                 s.assistantBodyBubbleVisible ||
                 (widget.compactIosChat &&
                     s.chatMessageBackgroundStyle ==
@@ -3337,7 +3342,7 @@ class _ChatMessageWidgetState extends State<ChatMessageWidget> {
     final surface = key == null
         ? rawSurface
         : KeyedSubtree(key: key, child: rawSurface);
-    if (!layout.showTime) return surface;
+    if (!layout.showTime || !showTime) return surface;
     final time = Padding(
       padding: const EdgeInsets.fromLTRB(5, 0, 5, 2),
       child: Text(
@@ -3361,6 +3366,7 @@ class _ChatMessageWidgetState extends State<ChatMessageWidget> {
         Flexible(
           fit:
               !isUser &&
+                  !fitContent &&
                   !context.select<SettingsProvider, bool>(
                     (s) => s.assistantBubbleFitContent,
                   )
@@ -3376,8 +3382,18 @@ class _ChatMessageWidgetState extends State<ChatMessageWidget> {
   Widget _buildAssistantBubbleContainer({
     required BuildContext context,
     required Widget child,
+    bool showTime = true,
+    bool fitContent = false,
+    bool forceVisible = false,
   }) {
-    return _buildBubbleContainer(context: context, isUser: false, child: child);
+    return _buildBubbleContainer(
+      context: context,
+      isUser: false,
+      child: child,
+      showTime: showTime,
+      fitContent: fitContent,
+      forceVisible: forceVisible,
+    );
   }
 
   Widget _buildAssistantTextContent(
@@ -3386,7 +3402,6 @@ class _ChatMessageWidgetState extends State<ChatMessageWidget> {
     bool enableAssistantMarkdown,
     String? Function(String) citationIndexResolver, {
     String contentKey = '',
-    BubbleActions? actions,
     required int findBlock,
     SourceTextMap? findParagraph,
     Object? detailsStateKey,
@@ -3468,6 +3483,15 @@ class _ChatMessageWidgetState extends State<ChatMessageWidget> {
       child: assistantContent,
     );
 
+    final textKey = ValueKey(
+      contentKey.isEmpty
+          ? 'assistant_${widget.message.id}'
+          : 'assistant_${widget.message.id}_$contentKey',
+    );
+    final textContent = DefaultTextStyle.merge(
+      style: TextStyle(fontSize: baseAssistant, height: 1.5),
+      child: assistantContent,
+    );
     return QuoteSourceAnchor(
       message: widget.message,
       source: visualContent,
@@ -3476,29 +3500,18 @@ class _ChatMessageWidgetState extends State<ChatMessageWidget> {
       findParagraph: findParagraph,
       markdown: enableAssistantMarkdown,
       child: RepaintBoundary(
-        child: AppSelectionArea(
-          message: widget.message,
-          sourceText: visualContent,
-          sourceMap: sourceMap,
-          messageActionsBuilder:
-              widget.compactIosChat && !widget.message.isStreaming
-              ? (anchor, dismiss, selectText) => _positionAssistantActions(
-                  anchor: anchor,
-                  onDismiss: dismiss,
-                  onSelectText: selectText,
-                  actions: actions,
-                )
-              : null,
-          key: ValueKey(
-            contentKey.isEmpty
-                ? 'assistant_${widget.message.id}'
-                : 'assistant_${widget.message.id}_$contentKey',
-          ),
-          child: DefaultTextStyle.merge(
-            style: TextStyle(fontSize: baseAssistant, height: 1.5),
-            child: assistantContent,
-          ),
-        ),
+        child: widget.compactIosChat
+            ? KeyedSubtree(
+                key: textKey,
+                child: SelectionContainer.disabled(child: textContent),
+              )
+            : AppSelectionArea(
+                key: textKey,
+                message: widget.message,
+                sourceText: visualContent,
+                sourceMap: sourceMap,
+                child: textContent,
+              ),
       ),
     );
   }
@@ -3506,7 +3519,6 @@ class _ChatMessageWidgetState extends State<ChatMessageWidget> {
   Widget _positionAssistantActions({
     required Offset anchor,
     required VoidCallback onDismiss,
-    VoidCallback? onSelectText,
     BubbleActions? actions,
   }) {
     final media = MediaQuery.of(context);
@@ -3531,7 +3543,7 @@ class _ChatMessageWidgetState extends State<ChatMessageWidget> {
               anchor: Rect.fromCenter(center: anchor, width: 0, height: 24),
               viewport: viewport,
             ),
-            child: _assistantActionsPanel(onDismiss, onSelectText, actions),
+            child: _assistantActionsPanel(onDismiss, actions),
           ),
         ],
       ),
@@ -3556,11 +3568,7 @@ class _ChatMessageWidgetState extends State<ChatMessageWidget> {
     );
   }
 
-  Widget _assistantActionsPanel(
-    VoidCallback dismiss,
-    VoidCallback? selectText,
-    BubbleActions? actions,
-  ) {
+  Widget _assistantActionsPanel(VoidCallback dismiss, BubbleActions? actions) {
     final l10n = AppLocalizations.of(context)!;
     final cs = Theme.of(context).colorScheme;
     Widget action(IconData icon, String label, VoidCallback? onTap) =>
@@ -3613,15 +3621,6 @@ class _ChatMessageWidgetState extends State<ChatMessageWidget> {
                     Lucide.Languages,
                     l10n.chatMessageWidgetTranslateTooltip,
                     translate,
-                  ),
-                if (selectText != null)
-                  IosIconButton(
-                    icon: LucideIcons.textCursorInput,
-                    tooltip: l10n.messageMoreSheetSelectCopy,
-                    color: cs.onSurface,
-                    size: 17,
-                    minSize: 40,
-                    onTap: selectText,
                   ),
                 if (widget.onMore case final more?)
                   action(Lucide.Ellipsis, l10n.chatInputBarMoreTooltip, more),
@@ -3702,7 +3701,7 @@ class _ChatMessageWidgetState extends State<ChatMessageWidget> {
       (s) => s.assistantBubbleFitContent,
     );
     if (!fitContent) return SizedBox(width: double.infinity, child: child);
-    return Align(alignment: Alignment.centerLeft, child: child);
+    return Align(alignment: Alignment.centerLeft, widthFactor: 1, child: child);
   }
 
   /// The trailing streaming indicator, plus the auto-retry countdown while a
@@ -3749,6 +3748,9 @@ class _ChatMessageWidgetState extends State<ChatMessageWidget> {
     int findBlock = 0,
     UiTextSlice? uiSource,
     SourceTextMap? sourceMap,
+    bool showTimeOnLastBubble = true,
+    Widget Function(Widget)? firstBubbleRow,
+    double bubbleInset = 0,
   }) {
     final split = context.select<SettingsProvider, bool>(
       (s) => s.assistantBubbleSplitParagraphs,
@@ -3776,6 +3778,9 @@ class _ChatMessageWidgetState extends State<ChatMessageWidget> {
           sourceMap: sourceMap == null
               ? null
               : parts[i].blockMap?.through(sourceMap) ?? sourceMap,
+          showTime: showTimeOnLastBubble && i == parts.length - 1,
+          bubbleRow: i == 0 ? firstBubbleRow : null,
+          bubbleInset: bubbleInset,
         ),
     ];
   }
@@ -3791,17 +3796,20 @@ class _ChatMessageWidgetState extends State<ChatMessageWidget> {
     Object? detailsStateKey,
     UiTextSlice? uiSource,
     SourceTextMap? sourceMap,
+    bool showTime = true,
+    Widget Function(Widget)? bubbleRow,
+    double bubbleInset = 0,
   }) {
     Widget buildText(BuildContext context, BubbleActions? actions) {
       final content = _buildAssistantBubbleContainer(
         context: context,
+        showTime: showTime,
         child: _buildAssistantTextContent(
           context,
           visualContent,
           enableAssistantMarkdown,
           citationIndexResolver,
           contentKey: contentKey,
-          actions: actions,
           findBlock: findBlock,
           findParagraph: findParagraph,
           detailsStateKey: detailsStateKey,
@@ -3809,10 +3817,15 @@ class _ChatMessageWidgetState extends State<ChatMessageWidget> {
           sourceMap: sourceMap,
         ),
       );
-      return _assistantBlockWidth(
+      final bubble = _assistantBlockWidth(
         context,
         child: _withAssistantActions(content, actions: actions),
       );
+      return bubbleRow?.call(bubble) ??
+          Padding(
+            padding: EdgeInsets.only(left: bubbleInset),
+            child: bubble,
+          );
     }
 
     if (!widget.compactIosChat || widget.message.isStreaming) {
@@ -3823,6 +3836,7 @@ class _ChatMessageWidgetState extends State<ChatMessageWidget> {
       message: widget.message,
       text: visualContent,
       builder: buildText,
+      resultInset: bubbleInset,
     );
   }
 
@@ -3838,26 +3852,44 @@ class _ChatMessageWidgetState extends State<ChatMessageWidget> {
 
   Widget _buildAssistantVoiceBubble(
     BuildContext context,
-    TimelineToolRef tool,
-  ) {
+    TimelineToolRef tool, {
+    bool showTime = true,
+    Widget Function(Widget)? bubbleRow,
+    double bubbleInset = 0,
+  }) {
     final text = _textToSpeechToolText(tool.arguments);
     final voiceId = (widget.message.conversationId, tool.providerId, text);
     return BubbleDetails(
       key: ValueKey(voiceId),
       message: widget.message,
-      voice: true,
+      voice: text.isNotEmpty,
       text: text,
-      builder: (context, actions) => _withAssistantActions(
-        _buildAssistantBubbleContainer(
-          context: context,
-          child: _AssistantVoicePlayer(
-            text: text,
-            voiceId: voiceId,
-            loading: tool.loading,
+      resultInset: bubbleInset,
+      builder: (context, actions) {
+        final bubble = Align(
+          alignment: Alignment.centerLeft,
+          widthFactor: 1,
+          child: _withAssistantActions(
+            _buildAssistantBubbleContainer(
+              context: context,
+              showTime: showTime,
+              fitContent: true,
+              forceVisible: true,
+              child: _AssistantVoicePlayer(
+                text: text,
+                voiceId: voiceId,
+                loading: tool.loading,
+              ),
+            ),
+            actions: actions,
           ),
-        ),
-        actions: actions,
-      ),
+        );
+        return bubbleRow?.call(bubble) ??
+            Padding(
+              padding: EdgeInsets.only(left: bubbleInset),
+              child: bubble,
+            );
+      },
     );
   }
 
@@ -3866,6 +3898,7 @@ class _ChatMessageWidgetState extends State<ChatMessageWidget> {
     String uri, {
     required String imageKey,
     required List<String> group,
+    bool showTime = true,
   }) {
     final resolved = _resolveAttachmentImageUri(uri);
     final index = group.indexOf(resolved);
@@ -3874,6 +3907,7 @@ class _ChatMessageWidgetState extends State<ChatMessageWidget> {
       child: _withAssistantActions(
         _buildAssistantBubbleContainer(
           context: context,
+          showTime: showTime,
           child: _AssistantInlineImage(
             uri: resolved,
             imageKey: imageKey,
@@ -4186,18 +4220,6 @@ class _ChatMessageWidgetState extends State<ChatMessageWidget> {
     );
     final showThinking = widget.showThinkingCards ?? showThinkingCardsSetting;
     final showInlineThinking = !widget.compactIosChat && showThinking;
-    final isThinking =
-        widget.compactIosChat &&
-        showThinking &&
-        widget.message.isStreaming &&
-        timelineProjection
-                .blocks
-                .lastOrNull
-                ?.steps
-                .lastOrNull
-                ?.reasoning
-                ?.loading ==
-            true;
     final hiddenReasoning =
         !showInlineThinking &&
             (widget.compactIosChat
@@ -4277,19 +4299,14 @@ class _ChatMessageWidgetState extends State<ChatMessageWidget> {
                 ),
               );
     final beside = _beside && avatar != null;
-    final coconut =
-        widget.compactIosChat &&
-            !widget.embeddedTranscript &&
-            (isThinking || revealReasoning != null)
-        ? ThinkingCoconut(thinking: isThinking, onTap: revealReasoning)
+    final bubbleInset = beside ? chatAvatarSize + 6 : 0.0;
+    final paws = widget.compactIosChat && !widget.embeddedTranscript
+        ? ThinkingPaws(
+            thinking:
+                widget.message.isStreaming && visualContent.trim().isEmpty,
+            onTap: revealReasoning,
+          )
         : null;
-    final identity = Column(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        if (coconut != null) ...[coconut, SizedBox(height: 3)],
-        if (avatar != null) avatar,
-      ],
-    );
     final name = showModelName && !widget.embeddedTranscript
         ? Text(
             widget.useAssistantName
@@ -4314,6 +4331,28 @@ class _ChatMessageWidgetState extends State<ChatMessageWidget> {
           : (revealReasoning == null ? null : (_) => revealReasoning()),
       child: child,
     );
+    Widget inset(Widget child) => Padding(
+      padding: EdgeInsets.only(left: bubbleInset),
+      child: child,
+    );
+    Widget firstBubbleRow(Widget bubble) {
+      if (!beside && paws == null) return bubble;
+      return Row(
+        crossAxisAlignment: CrossAxisAlignment.center,
+        children: [
+          if (beside) ...[
+            KeyedSubtree(
+              key: const ValueKey('assistant-avatar-beside-bubble'),
+              child: headerActions(avatar),
+            ),
+            const SizedBox(width: 6),
+          ],
+          Flexible(child: bubble),
+          if (paws != null) ...[const SizedBox(width: 4), paws],
+        ],
+      );
+    }
+
     Widget buildMessageContent() {
       return Padding(
         padding: contentInsets,
@@ -4325,37 +4364,39 @@ class _ChatMessageWidgetState extends State<ChatMessageWidget> {
                     name != null ||
                     (!widget.compactIosChat && revealReasoning != null))) ...[
               headerActions(
-                Row(
-                  children: [
-                    if (!beside && avatar != null) ...[
-                      identity,
-                      const SizedBox(width: 8),
+                inset(
+                  Row(
+                    children: [
+                      if (!beside && avatar != null) ...[
+                        avatar,
+                        const SizedBox(width: 8),
+                      ],
+                      if (name != null) Flexible(child: name),
+                      if (!widget.compactIosChat && revealReasoning != null)
+                        IosIconButton(
+                          icon: Lucide.Sparkles,
+                          color: fg.muted,
+                          size: 15,
+                          minSize: 44,
+                          visualSize: 28,
+                          tooltip: l10n.chatMessageWidgetDeepThinking,
+                          onTap: revealReasoning,
+                        ),
                     ],
-                    if (name != null) Flexible(child: name),
-                    if (!widget.compactIosChat && revealReasoning != null)
-                      IosIconButton(
-                        icon: Lucide.Sparkles,
-                        color: fg.muted,
-                        size: 15,
-                        minSize: 44,
-                        visualSize: 28,
-                        tooltip: l10n.chatMessageWidgetDeepThinking,
-                        onTap: revealReasoning,
-                      ),
-                  ],
+                  ),
                 ),
               ),
               SizedBox(height: beside ? 4 : 6),
             ],
 
             if (mediaPreview != null) ...[
-              mediaPreview,
+              inset(mediaPreview),
               const SizedBox(height: 8),
             ],
 
             // File Processing Indicator (inserted before content)
             if (widget.isProcessingFiles) ...[
-              const FileProcessingIndicator(),
+              inset(const FileProcessingIndicator()),
               const SizedBox(height: 8),
             ],
             ...() {
@@ -4398,25 +4439,30 @@ class _ChatMessageWidgetState extends State<ChatMessageWidget> {
                   widget.message.isStreaming &&
                   visualContent.isEmpty) {
                 return <Widget>[
-                  _assistantBlockWidth(
-                    context,
-                    child: _buildAssistantBubbleContainer(
-                      context: context,
-                      child: Align(
-                        alignment: Alignment.centerLeft,
-                        // widthFactor keeps the waiting bubble from filling a
-                        // loose row under the fit-content option; with tight
-                        // constraints (option off) Align ignores it.
-                        widthFactor: 1,
-                        child: Semantics(
-                          label: widget.retryStatus == null
-                              ? l10n.chatMessageWidgetThinking
-                              : l10n.autoRetryCountdown(
-                                  _retrySecondsLeft(widget.retryStatus!),
-                                  widget.retryStatus!.attempt,
-                                  widget.retryStatus!.maxRetries,
-                                ),
-                          child: _streamingIndicator(),
+                  firstBubbleRow(
+                    _assistantBlockWidth(
+                      context,
+                      child: _buildAssistantBubbleContainer(
+                        context: context,
+                        showTime: false,
+                        child: Align(
+                          alignment: Alignment.centerLeft,
+                          // widthFactor keeps the waiting bubble from filling a
+                          // loose row under the fit-content option; with tight
+                          // constraints (option off) Align ignores it.
+                          widthFactor: 1,
+                          child: Semantics(
+                            label: widget.retryStatus == null
+                                ? l10n.chatMessageWidgetThinking
+                                : l10n.autoRetryCountdown(
+                                    _retrySecondsLeft(widget.retryStatus!),
+                                    widget.retryStatus!.attempt,
+                                    widget.retryStatus!.maxRetries,
+                                  ),
+                            child: paws != null && widget.retryStatus == null
+                                ? const SizedBox(width: 10, height: 15)
+                                : _streamingIndicator(),
+                          ),
                         ),
                       ),
                     ),
@@ -4435,6 +4481,8 @@ class _ChatMessageWidgetState extends State<ChatMessageWidget> {
                       enableAssistantMarkdown,
                       citationIndexResolver,
                       blockKey: 'body',
+                      firstBubbleRow: firstBubbleRow,
+                      bubbleInset: bubbleInset,
                     ),
                     gap,
                   ),
@@ -4451,6 +4499,10 @@ class _ChatMessageWidgetState extends State<ChatMessageWidget> {
                   if (block.isImage)
                     _resolveAttachmentImageUri(block.imageUri!),
               ];
+              bool isBubble(TimelineVisibleBlock block) =>
+                  block.isText || block.isImage || block.voiceStep != null;
+              final firstBubbleIndex = visibleBlocks.indexWhere(isBubble);
+              final lastBubbleIndex = visibleBlocks.lastIndexWhere(isBubble);
               final findBodyIndices = <int, int>{};
               if (target != null || find?.hits.isNotEmpty == true) {
                 for (var i = 0; i < visibleBlocks.length; i++) {
@@ -4590,8 +4642,16 @@ class _ChatMessageWidgetState extends State<ChatMessageWidget> {
                   },
                   itemBuilder: (context, index) {
                     final block = visibleBlocks[index];
+                    final isFirst = index == firstBubbleIndex;
+                    final isLast = index == lastBubbleIndex;
                     if (block.voiceStep?.tool case final tool?) {
-                      return _buildAssistantVoiceBubble(context, tool);
+                      return _buildAssistantVoiceBubble(
+                        context,
+                        tool,
+                        showTime: isLast,
+                        bubbleRow: isFirst ? firstBubbleRow : null,
+                        bubbleInset: bubbleInset,
+                      );
                     }
                     if (block.imageCallOrdinal case final ordinal?) {
                       return ChatCreationImages.forSlots(
@@ -4602,14 +4662,16 @@ class _ChatMessageWidgetState extends State<ChatMessageWidget> {
                       );
                     }
                     if (block.isImage) {
-                      return _buildAssistantImageBlock(
+                      final image = _buildAssistantImageBlock(
                         context,
                         block.imageUri!,
                         imageKey:
                             block.imageKey ??
                             timelineImageBlockKey(sourceOrdinal: index),
                         group: imageGroup,
+                        showTime: isLast,
                       );
+                      return isFirst ? firstBubbleRow(image) : inset(image);
                     }
                     if (block.isText) {
                       return Column(
@@ -4625,6 +4687,9 @@ class _ChatMessageWidgetState extends State<ChatMessageWidget> {
                             findBlock: findBodyIndices[index] ?? 0,
                             uiSource: block.uiSource,
                             sourceMap: block.sourceMap,
+                            showTimeOnLastBubble: isLast,
+                            firstBubbleRow: isFirst ? firstBubbleRow : null,
+                            bubbleInset: bubbleInset,
                           ),
                           gap,
                         ),
@@ -4705,197 +4770,189 @@ class _ChatMessageWidgetState extends State<ChatMessageWidget> {
             ],
             if (hasTranslation) ...[
               const SizedBox(height: 12),
-              SizedBox(
-                width: double.infinity,
-                child: buildSharedChatSurface(
-                  context,
-                  borderRadius: BorderRadius.circular(16),
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 10,
-                    vertical: 8,
-                  ),
-                  defaultColor: cs.primaryContainer.withValues(
-                    alpha: Theme.of(context).brightness == Brightness.dark
-                        ? 0.25
-                        : 0.30,
-                  ),
-                  child: AnimatedSize(
-                    duration: const Duration(milliseconds: 300),
-                    curve: const Cubic(0.2, 0.8, 0.2, 1),
-                    alignment: Alignment.topCenter,
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        IosCardPress(
-                          onTap: widget.onToggleTranslation,
-                          borderRadius: BorderRadius.circular(12),
-                          baseColor: Colors.transparent,
-                          pressedBlendStrength: 0.12,
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 8,
-                            vertical: 8,
-                          ),
-                          child: Row(
-                            children: [
-                              Icon(
-                                Lucide.Languages,
-                                size: 16,
-                                color: fg.strong,
-                              ),
-                              const SizedBox(width: 6),
-                              Text(
-                                l10n.chatMessageWidgetTranslation,
-                                style: TextStyle(
-                                  fontSize: 13,
-                                  fontWeight: AppFontWeights.emphasis,
-                                  color: fg.strong,
+              inset(
+                SizedBox(
+                  width: double.infinity,
+                  child: BubbleResultCard(
+                    showAttribution:
+                        widget.translationExpanded && !isTranslating,
+                    child: AnimatedSize(
+                      duration: const Duration(milliseconds: 300),
+                      curve: const Cubic(0.2, 0.8, 0.2, 1),
+                      alignment: Alignment.topCenter,
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          IosCardPress(
+                            onTap: widget.onToggleTranslation,
+                            borderRadius: BorderRadius.circular(12),
+                            baseColor: Colors.transparent,
+                            pressedBlendStrength: 0.12,
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 8,
+                              vertical: 8,
+                            ),
+                            child: Row(
+                              children: [
+                                Icon(
+                                  Lucide.Languages,
+                                  size: 16,
+                                  color: const Color(0xFF555555),
                                 ),
-                              ),
-                              const Spacer(),
-                              Icon(
-                                widget.translationExpanded
-                                    ? Lucide.ChevronDown
-                                    : Lucide.ChevronRight,
-                                size: 18,
-                                color: fg.strong,
-                              ),
-                            ],
-                          ),
-                        ),
-                        if (widget.translationExpanded) ...[
-                          const SizedBox(height: 8),
-                          if (isTranslating)
-                            Padding(
-                              padding: const EdgeInsets.fromLTRB(8, 2, 8, 6),
-                              child: Row(
-                                children: [
-                                  const LoadingIndicator(),
-                                  const SizedBox(width: 8),
-                                  Builder(
-                                    builder: (context) {
-                                      final bool isDesktop =
-                                          defaultTargetPlatform ==
-                                              TargetPlatform.macOS ||
-                                          defaultTargetPlatform ==
-                                              TargetPlatform.windows ||
-                                          defaultTargetPlatform ==
-                                              TargetPlatform.linux;
-                                      return Text(
-                                        l10n.chatMessageWidgetTranslating,
-                                        style: TextStyle(
-                                          fontSize: isDesktop ? 14.0 : 15.5,
-                                          color: fg.muted,
-                                          fontStyle: FontStyle.italic,
-                                        ),
-                                      );
-                                    },
+                                const SizedBox(width: 6),
+                                Text(
+                                  l10n.chatMessageWidgetTranslation,
+                                  style: TextStyle(
+                                    fontSize: 13,
+                                    fontWeight: AppFontWeights.emphasis,
+                                    color: const Color(0xFF555555),
                                   ),
-                                ],
-                              ),
-                            )
-                          else
-                            Padding(
-                              padding: const EdgeInsets.fromLTRB(8, 2, 8, 6),
-                              child: RepaintBoundary(
-                                child: QuoteSourceAnchor(
-                                  message: widget.message,
-                                  source: translationText,
-                                  markdown: enableAssistantMarkdown,
-                                  findPart: FindPart.translation,
-                                  child: Builder(
-                                    builder: (context) {
-                                      final bool isDesktop =
-                                          defaultTargetPlatform ==
-                                              TargetPlatform.macOS ||
-                                          defaultTargetPlatform ==
-                                              TargetPlatform.windows ||
-                                          defaultTargetPlatform ==
-                                              TargetPlatform.linux;
-                                      final double baseTranslation = isDesktop
-                                          ? 14.0
-                                          : 15.5;
-                                      final ranges =
-                                          ConversationFindHighlights.of(
-                                            context,
-                                          )?.ranges(FindPart.translation, 0) ??
-                                          const <SourceSpan>[];
-                                      Widget translationContent;
-                                      if (enableAssistantMarkdown) {
-                                        translationContent =
-                                            MarkdownWithCodeHighlight(
-                                              text: translationText,
-                                              highlightRanges: ranges,
-                                              highlightColor: context
-                                                  .appColors
-                                                  .searchHighlight,
-                                              onCitationTap:
-                                                  _showMissingCitation,
-                                              citationIndexResolver:
-                                                  citationIndexResolver,
-                                              citationUrlResolver:
-                                                  _citationUrlResolver,
-                                              baseStyle: TextStyle(
-                                                fontSize: baseTranslation,
-                                                height: 1.4,
-                                              ),
-                                              conversationId:
-                                                  widget.message.conversationId,
-                                            );
-                                      } else {
-                                        translationContent = plainMessageText(
-                                          text: UnicodeSanitizer.sanitize(
-                                            translationText,
+                                ),
+                                const Spacer(),
+                                Icon(
+                                  widget.translationExpanded
+                                      ? Lucide.ChevronDown
+                                      : Lucide.ChevronRight,
+                                  size: 18,
+                                  color: const Color(0xFF555555),
+                                ),
+                              ],
+                            ),
+                          ),
+                          if (widget.translationExpanded) ...[
+                            const SizedBox(height: 8),
+                            if (isTranslating)
+                              Padding(
+                                padding: const EdgeInsets.fromLTRB(8, 2, 8, 6),
+                                child: Row(
+                                  children: [
+                                    const LoadingIndicator(),
+                                    const SizedBox(width: 8),
+                                    Builder(
+                                      builder: (context) {
+                                        final bool isDesktop =
+                                            defaultTargetPlatform ==
+                                                TargetPlatform.macOS ||
+                                            defaultTargetPlatform ==
+                                                TargetPlatform.windows ||
+                                            defaultTargetPlatform ==
+                                                TargetPlatform.linux;
+                                        return Text(
+                                          l10n.chatMessageWidgetTranslating,
+                                          style: TextStyle(
+                                            fontSize: isDesktop ? 14.0 : 15.5,
+                                            color: const Color(0xFF737373),
+                                            fontStyle: FontStyle.italic,
                                           ),
-                                          buildSpan: ranges.isEmpty
-                                              ? null
-                                              : (start, end) =>
-                                                    highlightedQuoteSource(
-                                                      UnicodeSanitizer.sanitize(
-                                                        translationText,
-                                                      ),
-                                                      ranges,
-                                                      context
-                                                          .appColors
-                                                          .searchHighlight,
-                                                      start: start,
-                                                      end: end,
+                                        );
+                                      },
+                                    ),
+                                  ],
+                                ),
+                              )
+                            else
+                              Padding(
+                                padding: const EdgeInsets.fromLTRB(8, 2, 8, 6),
+                                child: RepaintBoundary(
+                                  child: QuoteSourceAnchor(
+                                    message: widget.message,
+                                    source: translationText,
+                                    markdown: enableAssistantMarkdown,
+                                    findPart: FindPart.translation,
+                                    child: Builder(
+                                      builder: (context) {
+                                        final bool isDesktop =
+                                            defaultTargetPlatform ==
+                                                TargetPlatform.macOS ||
+                                            defaultTargetPlatform ==
+                                                TargetPlatform.windows ||
+                                            defaultTargetPlatform ==
+                                                TargetPlatform.linux;
+                                        final double baseTranslation = isDesktop
+                                            ? 14.0
+                                            : 15.5;
+                                        final ranges =
+                                            ConversationFindHighlights.of(
+                                              context,
+                                            )?.ranges(
+                                              FindPart.translation,
+                                              0,
+                                            ) ??
+                                            const <SourceSpan>[];
+                                        Widget translationContent;
+                                        if (enableAssistantMarkdown) {
+                                          translationContent =
+                                              MarkdownWithCodeHighlight(
+                                                text: translationText,
+                                                highlightRanges: ranges,
+                                                highlightColor: context
+                                                    .appColors
+                                                    .searchHighlight,
+                                                onCitationTap:
+                                                    _showMissingCitation,
+                                                citationIndexResolver:
+                                                    citationIndexResolver,
+                                                citationUrlResolver:
+                                                    _citationUrlResolver,
+                                                baseStyle: TextStyle(
+                                                  fontSize: baseTranslation,
+                                                  height: 1.4,
+                                                  color: const Color(
+                                                    0xFF181818,
+                                                  ),
+                                                ),
+                                                conversationId: widget
+                                                    .message
+                                                    .conversationId,
+                                              );
+                                        } else {
+                                          translationContent = plainMessageText(
+                                            text: UnicodeSanitizer.sanitize(
+                                              translationText,
+                                            ),
+                                            buildSpan: ranges.isEmpty
+                                                ? null
+                                                : (
+                                                    start,
+                                                    end,
+                                                  ) => highlightedQuoteSource(
+                                                    UnicodeSanitizer.sanitize(
+                                                      translationText,
                                                     ),
+                                                    ranges,
+                                                    context
+                                                        .appColors
+                                                        .searchHighlight,
+                                                    start: start,
+                                                    end: end,
+                                                  ),
+                                            style: TextStyle(
+                                              fontSize: baseTranslation,
+                                              height: 1.4,
+                                              color: const Color(0xFF181818),
+                                            ),
+                                          );
+                                        }
+                                        return DefaultTextStyle.merge(
                                           style: TextStyle(
                                             fontSize: baseTranslation,
                                             height: 1.4,
-                                            color: chatSurfacePlainTextColor(
-                                              context,
+                                          ),
+                                          child: AppSelectionArea(
+                                            key: ValueKey(
+                                              'translation_${widget.message.id}',
                                             ),
+                                            child: translationContent,
                                           ),
                                         );
-                                      }
-                                      return DefaultTextStyle.merge(
-                                        style: TextStyle(
-                                          fontSize: baseTranslation,
-                                          height: 1.4,
-                                        ),
-                                        child: AppSelectionArea(
-                                          key: ValueKey(
-                                            'translation_${widget.message.id}',
-                                          ),
-                                          child: translationContent,
-                                        ),
-                                      );
-                                    },
+                                      },
+                                    ),
                                   ),
                                 ),
                               ),
-                            ),
-                          if (!isTranslating)
-                            Padding(
-                              padding: const EdgeInsets.fromLTRB(8, 2, 8, 4),
-                              child: Text(
-                                l10n.chatMessageWidgetTranslationAttribution,
-                                style: TextStyle(fontSize: 11, color: fg.muted),
-                              ),
-                            ),
+                          ],
                         ],
-                      ],
+                      ),
                     ),
                   ),
                 ),
@@ -4942,16 +4999,8 @@ class _ChatMessageWidgetState extends State<ChatMessageWidget> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              if (beside)
-                Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    headerActions(identity),
-                    const SizedBox(width: 6),
-                    Expanded(child: buildMessageContent()),
-                  ],
-                )
-              else if (!widget.embeddedTranscript &&
+              if (!beside &&
+                  !widget.embeddedTranscript &&
                   !PlatformUtils.isDesktopTarget)
                 ConstrainedBox(
                   constraints: BoxConstraints(
@@ -5412,6 +5461,10 @@ class _AssistantVoicePlayer extends StatelessWidget {
       (tts) => tts?.activeVoiceId == voiceId ? tts?.playbackState.status : null,
     );
     final paused = status == TtsPlaybackStatus.paused;
+    final animateWave =
+        status == TtsPlaybackStatus.playing &&
+        !MediaQuery.disableAnimationsOf(context) &&
+        !MediaQuery.accessibleNavigationOf(context);
     final playing =
         status == TtsPlaybackStatus.playing ||
         status == TtsPlaybackStatus.buffering;
@@ -5449,6 +5502,7 @@ class _AssistantVoicePlayer extends StatelessWidget {
       enabled: onTap != null,
       child: Tooltip(
         message: label,
+        triggerMode: TooltipTriggerMode.manual,
         child: GestureDetector(
           key: const ValueKey('assistant-voice-playback'),
           behavior: HitTestBehavior.opaque,
@@ -5464,11 +5518,14 @@ class _AssistantVoicePlayer extends StatelessWidget {
                   color: color,
                 ),
                 const SizedBox(width: 12),
-                Icon(
-                  Lucide.AudioLines,
-                  size: 21,
-                  color: color.withValues(alpha: 0.8),
-                ),
+                if (animateWave)
+                  _VoicePlaybackWave(color: color.withValues(alpha: .8))
+                else
+                  Icon(
+                    Lucide.AudioLines,
+                    size: 21,
+                    color: color.withValues(alpha: .8),
+                  ),
                 const SizedBox(width: 10),
               ],
             ),
@@ -5477,6 +5534,68 @@ class _AssistantVoicePlayer extends StatelessWidget {
       ),
     );
   }
+}
+
+class _VoicePlaybackWave extends StatefulWidget {
+  const _VoicePlaybackWave({required this.color});
+
+  final Color color;
+
+  @override
+  State<_VoicePlaybackWave> createState() => _VoicePlaybackWaveState();
+}
+
+class _VoicePlaybackWaveState extends State<_VoicePlaybackWave>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _wave = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 760),
+  )..repeat();
+
+  @override
+  void dispose() {
+    _wave.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => CustomPaint(
+    key: const ValueKey('assistant-voice-wave-playing'),
+    size: const Size.square(21),
+    painter: _VoiceWavePainter(_wave, widget.color),
+  );
+}
+
+class _VoiceWavePainter extends CustomPainter {
+  _VoiceWavePainter(this.wave, this.color) : super(repaint: wave);
+
+  final Animation<double> wave;
+  final Color color;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final stroke = Paint()
+      ..color = color
+      ..strokeCap = StrokeCap.round
+      ..strokeWidth = 1.6;
+    for (var i = 0; i < 5; i++) {
+      final x = size.width / 2 + (i - 2) * 3.7;
+      final radius =
+          1.3 +
+          (2.9 + (2 - (i - 2).abs()) * 1.7) *
+              (1 + math.sin(wave.value * math.pi * 2 - i * 1.35)) /
+              2;
+      canvas.drawLine(
+        Offset(x, size.height / 2 - radius),
+        Offset(x, size.height / 2 + radius),
+        stroke,
+      );
+    }
+  }
+
+  @override
+  bool shouldRepaint(_VoiceWavePainter oldDelegate) =>
+      oldDelegate.color != color || oldDelegate.wave != wave;
 }
 
 class _AnimatedPopup extends StatefulWidget {

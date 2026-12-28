@@ -3013,7 +3013,7 @@
   "messageStyleSettingsPageRoleUser": "Kullanıcı",
   "messageStyleSettingsPageRoleAssistant": "Asistan",
   "messageStyleSettingsPageRoleThinkingTool": "Kartlar",
-  "messageStyleSettingsPageRoleAssistantHint": "Çeviri kartları asistan stilini izler. Düşünme ve araç kartları varsayılan olarak onu izler.",
+  "messageStyleSettingsPageRoleAssistantHint": "Çeviri kartları beyaz arka planlıdır. Düşünme ve araç kartları varsayılan olarak asistan stilini kullanır.",
   "localSnapshotSectionTitle": "Yerel Kopyalar",
   "localSnapshotEnabledTitle": "Yerel kopyaları sakla",
   "localSnapshotEnabledSubtitle": "Kelivo veritabanının bir kopyasını düzenli olarak bu cihazda kaydeder, böylece verileriniz tek bir yerde kalmaz.",
@@ -6116,5 +6116,9 @@
   "periodReminderHealthFailed": "Apple Sağlık verileri okunamadı. Erişimi kontrol edin veya tarihi kendiniz seçin.",
   "messageStyleSettingsPageBubbles": "Balonlar ve aralıklar",
   "messageStyleSettingsPageAvatars": "Avatarlar",
-  "messageStyleSettingsPageTails": "Kuyruklar"
+  "messageStyleSettingsPageTails": "Kuyruklar",
+  "chatInputBarStageBubbles": "İletileri taslakta biriktir",
+  "chatInputBarStageBubble": "Taslak balonu ekle",
+  "chatInputBarSendStagedBubbles": "Tümünü yapay zekâya gönder",
+  "chatInputBarRemoveStagedBubble": "Taslak balonu kaldır"
 }

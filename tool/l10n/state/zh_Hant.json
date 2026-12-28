@@ -3012,7 +3012,7 @@
   "messageStyleSettingsPageRoleUser": "2edc6701f19b7ad6c25cf65df3cf4404c3eedd8480f57545860191b7834924e1",
   "messageStyleSettingsPageRoleAssistant": "2dc0d7964519c5de7c48059a9dbe446acc497f2afa2e553da85061d4641204c5",
   "messageStyleSettingsPageRoleThinkingTool": "24a23d255b4881f9fccc3f302313385e6b884df8f227803571fd5ad520f66caf",
-  "messageStyleSettingsPageRoleAssistantHint": "3cb1b6d83c5c95418178ab3cc6aa08e876a4df8d4d559cb804a841ed79ad077b",
+  "messageStyleSettingsPageRoleAssistantHint": "212c6f78a4d361ee47390d86b23ee50fcf506b83094b603e80a7282e4ab14c6f",
   "localSnapshotSectionTitle": "c663246ed0178e0658f44b7b53096eb342a656cbe4452670abc28b17f191cd7a",
   "localSnapshotEnabledTitle": "de6e5375d15df14ed855253b3cfc25ae85dbe63737ebeec31c4bb85b233c8782",
   "localSnapshotEnabledSubtitle": "1d41812813a0ae3a9e5db6d8502c578fcc5168a47b92f10b4a3f7269a1fbf16f",
@@ -6066,5 +6066,9 @@
   "subagentSend": "c6d8a2ee3758d6505ad8116539b85b8495eac6e58fb39dd53232ae3c062556e4",
   "messageStyleSettingsPageBubbles": "45b45f691f180c6588e6c0bd4c475ab25fba0a79918cb828c42a3e08e89718ec",
   "messageStyleSettingsPageAvatars": "4befb09395d75c4bc8bc265f72a1403f16db9b972e65db70dbeda786affa7107",
-  "messageStyleSettingsPageTails": "9f5f0cdb7275314ba917f2a794596cc7d4b19d5a2d82f5d7a098d28b108a0a72"
+  "messageStyleSettingsPageTails": "9f5f0cdb7275314ba917f2a794596cc7d4b19d5a2d82f5d7a098d28b108a0a72",
+  "chatInputBarStageBubbles": "b6bac3573a5b3454923dd10cd9ec40be5a639ed4cca898777de7b6fcca43f277",
+  "chatInputBarStageBubble": "91705f47d21337826a5129eb8428778522c7cecb6a9a8d3ac033c716420713d1",
+  "chatInputBarSendStagedBubbles": "7e14410a8558c2854efc738e95df9ce49f0c9c8a6cecfd6fc4782e9fb1a3d06e",
+  "chatInputBarRemoveStagedBubble": "ba0c687c7786462f5196037587ca011088c3b7344bd969eba99fd82968e31cbe"
 }

@@ -26,9 +26,8 @@ class BubbleOutline extends ShapeBorder {
     final h = rect.height;
     if (w <= reach || h <= 0) return Path()..addRect(rect);
     final r = math.min(radius, math.min((w - reach) / 2, h / 2));
-    final half = math.min(7.0, h / 5);
-    // Leave room for both curves even on a one-line pill.
-    final corner = math.min(r, (h - half * 2) * .36);
+    final half = math.min(8.0, h / 4);
+    final corner = math.min(r, (h - half * 2) * .42);
     final mid = corner + half + (h - 2 * (corner + half)) * position;
     double x(double distance) =>
         right ? rect.right - distance : rect.left + distance;
@@ -61,18 +60,18 @@ class BubbleOutline extends ShapeBorder {
       ..lineTo(x(reach), center + half)
       ..cubicTo(
         x(reach),
-        center + half * .46,
-        x(3.3),
-        center + half * .32,
+        center + half * .87,
+        x(4),
+        center + half * .71,
         x(1),
-        center + .9,
+        center + half * .79,
       )
-      ..quadraticBezierTo(x(-.3), center, x(1), center - .9)
+      ..quadraticBezierTo(x(0), center + half * .76, x(.7), center + half * .54)
       ..cubicTo(
-        x(3.3),
-        center - half * .32,
+        x(6.2),
+        center - half * .08,
         x(reach),
-        center - half * .46,
+        center - half * .40,
         x(reach),
         center - half,
       )

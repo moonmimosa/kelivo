@@ -10180,7 +10180,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get messageStyleSettingsPageRoleAssistantHint =>
-      'Translation cards follow the assistant style. Thinking and tool cards follow it by default.';
+      'Translation cards have a white background. Thinking and tool cards follow the assistant style by default.';
 
   @override
   String get localSnapshotSectionTitle => 'Local Copies';
@@ -21388,4 +21388,16 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get messageStyleSettingsPageTails => 'Tails';
+
+  @override
+  String get chatInputBarStageBubbles => 'Stage messages';
+
+  @override
+  String get chatInputBarStageBubble => 'Add draft bubble';
+
+  @override
+  String get chatInputBarSendStagedBubbles => 'Send to AI';
+
+  @override
+  String get chatInputBarRemoveStagedBubble => 'Remove draft bubble';
 }

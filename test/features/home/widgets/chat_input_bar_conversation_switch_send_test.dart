@@ -13,6 +13,85 @@ import 'package:provider/provider.dart';
 import '../../../support/business_test_harness.dart';
 
 void main() {
+  testWidgets('iOS drafts stay in their conversation and send in order', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(390, 844);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final conversation = ValueNotifier('a');
+    final draft = TextEditingController();
+    final inputKey = GlobalKey();
+    final submitted = <String>[];
+    addTearDown(conversation.dispose);
+    addTearDown(draft.dispose);
+
+    await tester.pumpWidget(
+      MultiProvider(
+        providers: [
+          ChangeNotifierProvider(
+            create: (_) => SettingsProvider(createBusinessTestPreferences()),
+          ),
+          ChangeNotifierProvider(
+            create: (_) =>
+                AssistantProvider(preferences: createBusinessTestPreferences()),
+          ),
+        ],
+        child: MaterialApp(
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: Scaffold(
+            body: ValueListenableBuilder(
+              valueListenable: conversation,
+              builder: (context, owner, _) => ChatInputBar(
+                key: inputKey,
+                conversationId: owner,
+                controller: draft,
+                allowStagedBubbles: true,
+                onSend: (input) async {
+                  submitted.add(input.text);
+                  return submitted.length == 1
+                      ? ChatInputSubmissionResult.rejected
+                      : ChatInputSubmissionResult.sent;
+                },
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.tap(find.byKey(const ValueKey('chat-stage-mode')));
+    await tester.pumpAndSettle();
+    for (final text in ['First bubble', 'Second bubble']) {
+      await tester.enterText(find.byType(EditableText), text);
+      await tester.pumpAndSettle();
+      await tester.tap(find.byIcon(Lucide.ListPlus));
+      await tester.pumpAndSettle();
+      expect(find.text(text), findsOneWidget);
+      expect(draft.text, isEmpty);
+    }
+    expect(submitted, isEmpty);
+    conversation.value = 'b';
+    await tester.pumpAndSettle();
+    expect(find.text('First bubble'), findsNothing);
+    conversation.value = 'a';
+    await tester.pumpAndSettle();
+    expect(find.text('First bubble'), findsOneWidget);
+    final send = find.byKey(const ValueKey('chat-send-staged-bubbles'));
+    await tester.tap(send);
+    await tester.pumpAndSettle();
+    expect(find.text('Second bubble'), findsOneWidget);
+    await tester.tap(send);
+    await tester.pumpAndSettle();
+    expect(submitted, [
+      'First bubble\n\nSecond bubble',
+      'First bubble\n\nSecond bubble',
+    ]);
+    expect(send, findsNothing);
+    expect(tester.takeException(), isNull);
+    await tester.pumpWidget(const SizedBox.shrink());
+  }, variant: TargetPlatformVariant.only(TargetPlatform.iOS));
+
   testWidgets(
     'switching conversations unlocks send while a submit is in flight',
     (tester) async {

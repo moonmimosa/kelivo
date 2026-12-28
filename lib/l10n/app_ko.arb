@@ -3013,7 +3013,7 @@
   "messageStyleSettingsPageRoleUser": "사용자",
   "messageStyleSettingsPageRoleAssistant": "어시스턴트",
   "messageStyleSettingsPageRoleThinkingTool": "카드",
-  "messageStyleSettingsPageRoleAssistantHint": "번역 카드는 어시스턴트 스타일을 따르며, 사고 및 도구 카드도 기본적으로 이를 따릅니다.",
+  "messageStyleSettingsPageRoleAssistantHint": "번역 카드는 흰색 배경으로 표시됩니다. 사고 과정 및 도구 카드는 기본적으로 어시스턴트 스타일을 따릅니다.",
   "localSnapshotSectionTitle": "로컬 사본",
   "localSnapshotEnabledTitle": "로컬 사본 유지",
   "localSnapshotEnabledSubtitle": "Kelivo가 이 기기에 데이터베이스 사본을 주기적으로 저장하여 데이터가 단 하나만 존재하지 않도록 합니다.",
@@ -6116,5 +6116,9 @@
   "periodReminderHealthFailed": "Apple 건강에서 읽을 수 없어요. 접근 권한을 확인하거나 날짜를 직접 선택하세요.",
   "messageStyleSettingsPageBubbles": "말풍선과 간격",
   "messageStyleSettingsPageAvatars": "아바타",
-  "messageStyleSettingsPageTails": "꼬리"
+  "messageStyleSettingsPageTails": "꼬리",
+  "chatInputBarStageBubbles": "메시지 임시 모으기",
+  "chatInputBarStageBubble": "임시 말풍선 추가",
+  "chatInputBarSendStagedBubbles": "AI에게 한 번에 보내기",
+  "chatInputBarRemoveStagedBubble": "임시 말풍선 삭제"
 }

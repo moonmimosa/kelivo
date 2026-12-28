@@ -3835,7 +3835,7 @@
   "messageStyleSettingsPageRoleUser": "用户",
   "messageStyleSettingsPageRoleAssistant": "助手",
   "messageStyleSettingsPageRoleThinkingTool": "思考与工具",
-  "messageStyleSettingsPageRoleAssistantHint": "翻译卡片跟随助手样式，思考与工具卡片默认也跟随助手样式。",
+  "messageStyleSettingsPageRoleAssistantHint": "翻译卡片固定为白底。思考与工具卡片默认跟随助手样式。",
   "localSnapshotSectionTitle": "本地副本",
   "localSnapshotEnabledTitle": "保留本地副本",
   "localSnapshotEnabledSubtitle": "Kelivo 会定期在本机存一份数据库副本，让数据不只有一份。",
@@ -7519,5 +7519,9 @@
   "periodReminderHealthFailed": "读取苹果健康失败，可以检查授权或自己选日期。",
   "messageStyleSettingsPageBubbles": "气泡与间距",
   "messageStyleSettingsPageAvatars": "头像",
-  "messageStyleSettingsPageTails": "小尾巴"
+  "messageStyleSettingsPageTails": "小尾巴",
+  "chatInputBarStageBubbles": "逐条暂存",
+  "chatInputBarStageBubble": "暂存这条消息",
+  "chatInputBarSendStagedBubbles": "一起发给 AI",
+  "chatInputBarRemoveStagedBubble": "移除待发送气泡"
 }

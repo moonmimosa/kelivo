@@ -1,5 +1,6 @@
 import '../../subagent/subagent_composer.dart';
 import '../../chat/widgets/chat_surface.dart';
+import '../../../theme/chat_bubble_style.dart';
 import '../../../core/models/compression_config.dart';
 import '../../../core/services/chat/chat_service.dart';
 import '../../chat/widgets/compression_notice_banner.dart';
@@ -806,6 +807,7 @@ class ChatInputBar extends StatefulWidget {
     this.subagentReply = false,
     this.hintText,
     this.sendButtonTooltip,
+    this.allowStagedBubbles = false,
     this.backgroundImageActive = false,
     this.inputBackgroundOpacityLight =
         SettingsProvider.defaultChatInputBackgroundOpacityLight,
@@ -814,6 +816,7 @@ class ChatInputBar extends StatefulWidget {
   });
 
   final Future<ChatInputSubmissionResult> Function(ChatInputData)? onSend;
+  final bool allowStagedBubbles;
   final VoidCallback? onStop;
   final VoidCallback? onSelectModel;
   final VoidCallback? onLongPressSelectModel;
@@ -909,6 +912,46 @@ class _ChatInputBarState extends State<ChatInputBar>
   }
 
   late TextEditingController _controller;
+  final _stagedByConversation = <String?, List<({int id, String text})>>{};
+  final _stagingConversations = <String?>{};
+  int _nextStagedId = 0;
+
+  bool get _staging =>
+      widget.allowStagedBubbles &&
+      _stagingConversations.contains(widget.conversationId);
+  List<({int id, String text})> get _stagedBubbles =>
+      _stagedByConversation[widget.conversationId] ?? const [];
+
+  bool get _canStageText {
+    final controller = _controller;
+    return !_composerLocked &&
+        !_isSubmitting &&
+        (controller is! QuoteEditingController || controller.quotes.isEmpty);
+  }
+
+  void _stageBubble(TextEditingValue value) {
+    final text = value.text.trim();
+    if (!_canStageText || text.isEmpty) return;
+    setState(() {
+      (_stagedByConversation[widget.conversationId] ??= []).add((
+        id: _nextStagedId++,
+        text: text,
+      ));
+      _resetInputHistory();
+      _controller.clear();
+    });
+  }
+
+  void _toggleStaging() {
+    if (!_staging && !_canStageText) return;
+    if (_stagedBubbles.isNotEmpty) return;
+    setState(() {
+      final owner = widget.conversationId;
+      if (!_stagingConversations.remove(owner)) {
+        _stagingConversations.add(owner);
+      }
+    });
+  }
 
   // Expanding grows the whole composer to fill the height its host allows,
   // so attachments, tools and send stay in reach while editing long text.
@@ -2394,13 +2437,27 @@ class _ChatInputBarState extends State<ChatInputBar>
     );
   }
 
-  Future<void> _handleSend({TextEditingValue? orderedValue}) async {
+  Future<void> _handleSend({
+    TextEditingValue? orderedValue,
+    bool sendBatch = false,
+  }) async {
     final controller = _controller;
+    final conversation = widget.conversationId;
+    final revision = _draftReplacementRevision;
     if (orderedValue == null && controller is MessageEditingController) {
       if (controller.isInputPaused) return;
       if (controller.hasNativeInput) {
-        await controller.performCommand('submit');
-        return;
+        if (!sendBatch) {
+          await controller.performCommand('submit');
+          return;
+        }
+        orderedValue = await controller.flushInput();
+        if (!mounted ||
+            !identical(controller, _controller) ||
+            conversation != widget.conversationId ||
+            revision != _draftReplacementRevision) {
+          return;
+        }
       }
     }
     if (_composerLocked ||
@@ -2408,6 +2465,11 @@ class _ChatInputBarState extends State<ChatInputBar>
         _hasUnreadyAttachments ||
         _ownsVoiceSession ||
         _finishingVoice) {
+      return;
+    }
+    final submittedValue = orderedValue ?? _controller.value;
+    if (_staging && !sendBatch) {
+      _stageBubble(submittedValue);
       return;
     }
     if (_docs.any(
@@ -2422,7 +2484,6 @@ class _ChatInputBarState extends State<ChatInputBar>
       );
       return;
     }
-    final submittedValue = orderedValue ?? _controller.value;
     if (_controller is QuoteEditingController &&
         (_controller as QuoteEditingController).quotes.length >
             maxMessageQuotes) {
@@ -2432,7 +2493,16 @@ class _ChatInputBarState extends State<ChatInputBar>
       );
       return;
     }
-    final submittedText = submittedValue.text;
+    final submittedBubbles = sendBatch
+        ? List.of(_stagedBubbles)
+        : const <({int id, String text})>[];
+    final submittedText = submittedBubbles.isEmpty
+        ? submittedValue.text
+        : [
+            for (final bubble in submittedBubbles) bubble.text,
+            if (submittedValue.text.trim().isNotEmpty)
+              submittedValue.text.trim(),
+          ].join('\n\n');
     final send = widget.onSend;
     final text = submittedText.trim();
     if (text.isEmpty &&
@@ -2472,6 +2542,10 @@ class _ChatInputBarState extends State<ChatInputBar>
     // completes: that future now resolves at send time, but the draft must not
     // depend on it at all. A rejected send puts everything back below.
     setState(() {
+      if (submittedBubbles.isNotEmpty) {
+        _stagedByConversation.remove(conversation);
+        _stagingConversations.remove(conversation);
+      }
       _resetInputHistory(sending: true);
       _uiContext = null;
       _controller.clear();
@@ -2495,14 +2569,18 @@ class _ChatInputBarState extends State<ChatInputBar>
           !identical(controller, _controller)) {
         return;
       }
-      setState(
-        () => _restoreSubmittedDraft(
+      setState(() {
+        if (submittedBubbles.isNotEmpty) {
+          _stagedByConversation[conversation] = submittedBubbles;
+          _stagingConversations.add(conversation);
+        }
+        _restoreSubmittedDraft(
           submittedValue,
           submittedImages,
           submittedDocuments,
           submittedDraft.uiContext,
-        ),
-      );
+        );
+      });
     }
 
     try {
@@ -2562,7 +2640,11 @@ class _ChatInputBarState extends State<ChatInputBar>
       }
     } finally {
       if (submitSerial == _submitSerial) {
-        _isSubmitting = false;
+        if (mounted && submittedBubbles.isNotEmpty) {
+          setState(() => _isSubmitting = false);
+        } else {
+          _isSubmitting = false;
+        }
       }
     }
   }
@@ -4681,6 +4763,7 @@ class _ChatInputBarState extends State<ChatInputBar>
   Widget build(BuildContext context) {
     _configureNativeOwner(context);
     final theme = Theme.of(context);
+    final labels = AppLocalizations.of(context)!;
     final settings = context.watch<SettingsProvider>();
     final selectedAsrService = settings.selectedAsrService;
     final asr = widget.asrProvider;
@@ -4712,6 +4795,9 @@ class _ChatInputBarState extends State<ChatInputBar>
         isMobileLayout && !widget.subagentReply && !expandedLayout;
     final iosMobileGlass =
         separateMobileInputRow && defaultTargetPlatform == TargetPlatform.iOS;
+    final stagedBubbles = _staging
+        ? _stagedBubbles
+        : const <({int id, String text})>[];
     final editorFontSize = isDesktop ? 14.0 : (iosMobileGlass ? 17.0 : 15.0);
     if (!widget.subagentReply && !expandedLayout) _scheduleExpandCheck();
     _hostDrawer = InteractiveDrawer.maybeControllerOf(context);
@@ -4869,13 +4955,17 @@ class _ChatInputBarState extends State<ChatInputBar>
       ),
     );
     final sendButton = _CompactSendButton(
-      enabled: hasInput && !_composerLocked && !_hasUnreadyAttachments,
+      enabled: _staging
+          ? hasText && _canStageText && !_hasUnreadyAttachments
+          : hasInput && !_composerLocked && !_hasUnreadyAttachments,
       loading: widget.loading && (!hasInput || _composerLocked),
       onSend: _handleSend,
       onStop: widget.loading ? widget.onStop : null,
       color: theme.colorScheme.primary,
-      icon: Lucide.ArrowUp,
-      tooltip: widget.sendButtonTooltip,
+      icon: _staging ? Lucide.ListPlus : Lucide.ArrowUp,
+      tooltip: _staging
+          ? labels.chatInputBarStageBubble
+          : widget.sendButtonTooltip,
       size: iosMobileGlass ? 44 : (separateMobileInputRow ? 48 : 32),
       visualSize: iosMobileGlass ? 36 : null,
       iconSize: !iosMobileGlass && separateMobileInputRow ? 22 : 18,
@@ -4929,6 +5019,14 @@ class _ChatInputBarState extends State<ChatInputBar>
         children: [
           if (voiceAction != null) ...[voiceAction, const SizedBox(width: 2)],
           Expanded(child: editor),
+          if (widget.allowStagedBubbles)
+            _CompactIconButton(
+              key: const ValueKey('chat-stage-mode'),
+              icon: Lucide.Layers,
+              tooltip: labels.chatInputBarStageBubbles,
+              active: _staging,
+              onTap: _composerLocked || _isSubmitting ? null : _toggleStaging,
+            ),
           if (widget.showMoreButton && !widget.subagentReply) ...[
             const SizedBox(width: 2),
             mobilePlusAction,
@@ -5076,6 +5174,25 @@ class _ChatInputBarState extends State<ChatInputBar>
                 ),
                 const SizedBox(height: AppSpacing.xs),
               ],
+              if (stagedBubbles.isNotEmpty && !_isExpanded)
+                _StagedBubbles(
+                  bubbles: stagedBubbles,
+                  onRemove: _composerLocked || _isSubmitting
+                      ? null
+                      : (id) => setState(() {
+                          _stagedBubbles.removeWhere(
+                            (bubble) => bubble.id == id,
+                          );
+                        }),
+                  onSend:
+                      _composerLocked ||
+                          _isSubmitting ||
+                          _hasUnreadyAttachments ||
+                          _ownsVoiceSession ||
+                          _finishingVoice
+                      ? null
+                      : () => unawaited(_handleSend(sendBatch: true)),
+                ),
               Flexible(
                 child: Stack(
                   clipBehavior: Clip.none,
@@ -5777,6 +5894,107 @@ class _ContextUsageInputControl extends StatelessWidget {
       child: ContextUsageRing(
         snapshot: usage.current,
         onTap: () => onTap?.call(),
+      ),
+    );
+  }
+}
+
+class _StagedBubbles extends StatelessWidget {
+  const _StagedBubbles({
+    required this.bubbles,
+    required this.onRemove,
+    required this.onSend,
+  });
+
+  final List<({int id, String text})> bubbles;
+  final ValueChanged<int>? onRemove;
+  final VoidCallback? onSend;
+
+  @override
+  Widget build(BuildContext context) {
+    final settings = context.watch<SettingsProvider>();
+    final labels = AppLocalizations.of(context)!;
+    final cs = Theme.of(context).colorScheme;
+    final reduceMotion =
+        MediaQuery.disableAnimationsOf(context) ||
+        MediaQuery.accessibleNavigationOf(context);
+    final textColor = chatSurfacePlainTextColor(context, isUser: true);
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 8),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.end,
+        children: [
+          ConstrainedBox(
+            constraints: const BoxConstraints(maxHeight: 130),
+            child: ListView.separated(
+              reverse: true,
+              shrinkWrap: true,
+              padding: EdgeInsets.zero,
+              itemCount: bubbles.length,
+              separatorBuilder: (_, _) => SizedBox(height: settings.bubbleGap),
+              itemBuilder: (context, index) {
+                final bubble = bubbles[bubbles.length - 1 - index];
+                return TweenAnimationBuilder<double>(
+                  key: ValueKey(bubble.id),
+                  tween: Tween(begin: reduceMotion ? 1 : 0, end: 1),
+                  duration: const Duration(milliseconds: 260),
+                  curve: Curves.easeOutCubic,
+                  builder: (context, progress, child) => Opacity(
+                    opacity: progress,
+                    child: Transform.translate(
+                      offset: Offset(0, 9 * (1 - progress)),
+                      child: child,
+                    ),
+                  ),
+                  child: Align(
+                    alignment: Alignment.centerRight,
+                    child: Builder(
+                      builder: (context) => buildSharedChatSurface(
+                        context,
+                        target: ChatBubbleStyleTarget.user,
+                        borderRadius: BorderRadius.circular(12),
+                        padding: const EdgeInsets.fromLTRB(10, 4, 3, 4),
+                        defaultColor: cs.primary.withValues(alpha: .10),
+                        tailPosition: settings.bubbleTailsVisible
+                            ? settings.userBubbleTailPosition
+                            : null,
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Flexible(
+                              child: Text(
+                                bubble.text,
+                                maxLines: 3,
+                                overflow: TextOverflow.ellipsis,
+                                style: TextStyle(color: textColor),
+                              ),
+                            ),
+                            IosIconButton(
+                              tooltip: labels.chatInputBarRemoveStagedBubble,
+                              icon: Lucide.X,
+                              size: 13,
+                              minSize: 32,
+                              onTap: onRemove == null
+                                  ? null
+                                  : () => onRemove!(bubble.id),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
+                );
+              },
+            ),
+          ),
+          TextButton.icon(
+            key: const ValueKey('chat-send-staged-bubbles'),
+            onPressed: onSend,
+            icon: const Icon(Lucide.ArrowUp, size: 16),
+            label: Text(labels.chatInputBarSendStagedBubbles),
+          ),
+        ],
       ),
     );
   }

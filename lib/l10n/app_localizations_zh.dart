@@ -9716,7 +9716,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get messageStyleSettingsPageRoleAssistantHint =>
-      '翻译卡片跟随助手样式，思考与工具卡片默认也跟随助手样式。';
+      '翻译卡片固定为白底。思考与工具卡片默认跟随助手样式。';
 
   @override
   String get localSnapshotSectionTitle => '本地副本';
@@ -20067,6 +20067,18 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get messageStyleSettingsPageTails => '小尾巴';
+
+  @override
+  String get chatInputBarStageBubbles => '逐条暂存';
+
+  @override
+  String get chatInputBarStageBubble => '暂存这条消息';
+
+  @override
+  String get chatInputBarSendStagedBubbles => '一起发给 AI';
+
+  @override
+  String get chatInputBarRemoveStagedBubble => '移除待发送气泡';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hans`).
@@ -29781,7 +29793,7 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get messageStyleSettingsPageRoleAssistantHint =>
-      '翻译卡片跟随助手样式，思考与工具卡片默认也跟随助手样式。';
+      '翻译卡片固定为白底。思考与工具卡片默认跟随助手样式。';
 
   @override
   String get localSnapshotSectionTitle => '本地副本';
@@ -40132,6 +40144,18 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get messageStyleSettingsPageTails => '小尾巴';
+
+  @override
+  String get chatInputBarStageBubbles => '逐条暂存';
+
+  @override
+  String get chatInputBarStageBubble => '暂存这条消息';
+
+  @override
+  String get chatInputBarSendStagedBubbles => '一起发给 AI';
+
+  @override
+  String get chatInputBarRemoveStagedBubble => '移除待发送气泡';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hant`).
@@ -49869,7 +49893,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get messageStyleSettingsPageRoleAssistantHint =>
-      '翻譯卡片跟隨助手樣式，思考與工具卡片預設也跟隨助手樣式。';
+      '翻譯卡片固定為白底。思考與工具卡片預設跟隨助理樣式。';
 
   @override
   String get localSnapshotSectionTitle => '本機副本';
@@ -60324,4 +60348,16 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get messageStyleSettingsPageTails => '小尾巴';
+
+  @override
+  String get chatInputBarStageBubbles => '逐則暫存';
+
+  @override
+  String get chatInputBarStageBubble => '暫存這則訊息';
+
+  @override
+  String get chatInputBarSendStagedBubbles => '一起傳給 AI';
+
+  @override
+  String get chatInputBarRemoveStagedBubble => '移除待傳送泡泡';
 }

@@ -3013,7 +3013,7 @@
   "messageStyleSettingsPageRoleUser": "使用者",
   "messageStyleSettingsPageRoleAssistant": "助手",
   "messageStyleSettingsPageRoleThinkingTool": "思考與工具",
-  "messageStyleSettingsPageRoleAssistantHint": "翻譯卡片跟隨助手樣式，思考與工具卡片預設也跟隨助手樣式。",
+  "messageStyleSettingsPageRoleAssistantHint": "翻譯卡片固定為白底。思考與工具卡片預設跟隨助理樣式。",
   "localSnapshotSectionTitle": "本機副本",
   "localSnapshotEnabledTitle": "保留本機副本",
   "localSnapshotEnabledSubtitle": "Kelivo 會定期在本機存一份資料庫副本，讓資料不只有一份。",
@@ -6116,5 +6116,9 @@
   "periodReminderHealthFailed": "無法讀取 Apple 健康，可以檢查授權或自行選擇日期。",
   "messageStyleSettingsPageBubbles": "氣泡與間距",
   "messageStyleSettingsPageAvatars": "頭像",
-  "messageStyleSettingsPageTails": "小尾巴"
+  "messageStyleSettingsPageTails": "小尾巴",
+  "chatInputBarStageBubbles": "逐則暫存",
+  "chatInputBarStageBubble": "暫存這則訊息",
+  "chatInputBarSendStagedBubbles": "一起傳給 AI",
+  "chatInputBarRemoveStagedBubble": "移除待傳送泡泡"
 }
