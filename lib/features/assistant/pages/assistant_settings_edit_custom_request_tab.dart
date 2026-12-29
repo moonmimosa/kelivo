@@ -478,6 +478,50 @@ class _NianlunCardState extends State<_NianlunCard> {
   bool _testing = false;
   String? _testResult;
 
+  Future<void> _chooseWakeConversation() async {
+    final assistants = context.read<AssistantProvider>();
+    final chat = context.read<ChatService>();
+    final l10n = AppLocalizations.of(context)!;
+    final material = MaterialLocalizations.of(context);
+    final assistant = widget.assistant;
+    final selected = await showOptionSheet<String>(
+      context,
+      title: l10n.nianlunWakeConversationTitle,
+      selected: assistant.nianlunWakeConversationId,
+      items: [
+        OptionSheetItem(
+          value: '',
+          label: l10n.nianlunWakeConversationAutomatic,
+        ),
+        for (final conversation in chat.getAllConversations())
+          if (conversation.assistantId == assistant.id &&
+              !chat.isTemporaryConversation(conversation.id))
+            OptionSheetItem(
+              value: conversation.id,
+              label: conversation.title,
+              subtitle: material.formatCompactDate(
+                conversation.updatedAt.toLocal(),
+              ),
+            ),
+      ],
+      footer: Padding(
+        padding: const EdgeInsets.all(12),
+        child: Text(l10n.nianlunWakeConversationHelp),
+      ),
+    );
+    if (!mounted || selected == null) return;
+    final latest = assistants.getById(assistant.id);
+    if (latest == null || latest.nianlunWakeConversationId == selected) return;
+    if (selected.isNotEmpty &&
+        (chat.getCompleteConversation(selected)?.assistantId != assistant.id ||
+            chat.isTemporaryConversation(selected))) {
+      return;
+    }
+    await assistants.updateAssistant(
+      latest.copyWith(nianlunWakeConversationId: selected),
+    );
+  }
+
   @override
   void dispose() {
     _urlCtrl.dispose();
@@ -518,6 +562,22 @@ class _NianlunCardState extends State<_NianlunCard> {
   @override
   Widget build(BuildContext context) {
     final a = widget.assistant;
+    final l10n = AppLocalizations.of(context)!;
+    final wakeConversationTitle =
+        !a.nianlunEnabled || a.nianlunWakeConversationId.isEmpty
+        ? l10n.nianlunWakeConversationAutomatic
+        : context.select<ChatService, String?>((chat) {
+                final conversation = chat.getCompleteConversation(
+                  a.nianlunWakeConversationId,
+                );
+                if (conversation == null ||
+                    conversation.assistantId != a.id ||
+                    chat.isTemporaryConversation(conversation.id)) {
+                  return null;
+                }
+                return conversation.title;
+              }) ??
+              l10n.nianlunWakeConversationMissing;
     final cs = Theme.of(context).colorScheme;
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final ap = context.read<AssistantProvider>();
@@ -589,6 +649,12 @@ class _NianlunCardState extends State<_NianlunCard> {
                   padding: const EdgeInsets.only(top: 4),
                   child: Text(_testResult!, style: muted),
                 ),
+              IosNavRow(
+                icon: Lucide.Pin,
+                label: l10n.nianlunWakeConversationTitle,
+                subtitle: wakeConversationTitle,
+                onTap: _chooseWakeConversation,
+              ),
               if (!kIsWeb &&
                   Theme.of(context).platform == TargetPlatform.iOS &&
                   a.nianlunWindowId.isNotEmpty &&

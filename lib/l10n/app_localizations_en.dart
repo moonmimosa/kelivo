@@ -21413,4 +21413,20 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get chatMessageWidgetRevealVoiceText => 'reveal the heart';
+
+  @override
+  String get chatMessageWidgetRevealTranslation => '• reveal ur heart';
+
+  @override
+  String get nianlunWakeConversationTitle => 'Fixed Wake Conversation';
+
+  @override
+  String get nianlunWakeConversationAutomatic => 'Follow the current chat';
+
+  @override
+  String get nianlunWakeConversationMissing => 'Conversation unavailable';
+
+  @override
+  String get nianlunWakeConversationHelp =>
+      'Nianlun uses the selected chat as context and delivers wake replies to that chat.';
 }

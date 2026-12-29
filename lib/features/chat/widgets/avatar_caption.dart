@@ -19,10 +19,13 @@ class AvatarCaption extends StatelessWidget {
   final bool thinking;
   final VoidCallback? onTap;
 
+  double get avatarTopInset =>
+      thinking || caption.trim().isNotEmpty || onTap != null ? 14 : 0;
+
   @override
   Widget build(BuildContext context) {
     final text = caption.trim();
-    if (!thinking && text.isEmpty && onTap == null) return avatar;
+    if (avatarTopInset == 0) return avatar;
 
     final labels = AppLocalizations.of(context)!;
     final label = text.isEmpty ? '♡' : text;
@@ -30,7 +33,10 @@ class AvatarCaption extends StatelessWidget {
       alignment: Alignment.topCenter,
       clipBehavior: Clip.none,
       children: [
-        Padding(padding: const EdgeInsets.only(top: 10), child: avatar),
+        Padding(
+          padding: EdgeInsets.only(top: avatarTopInset),
+          child: avatar,
+        ),
         Positioned(
           left: 0,
           right: 0,

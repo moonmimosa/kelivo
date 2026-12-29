@@ -19,14 +19,16 @@ import '../../../core/services/chat/chat_service.dart';
 import '../services/message_builder_service.dart';
 import '../../../core/services/chat/prompt_transformer.dart';
 import '../../../core/services/nianlun/nianlun_client.dart';
+import '../../../core/services/subagent/delegation.dart'
+    show SubagentConversation;
 import '../../chat/utils/thinking_tag_parser.dart';
 import 'chat_actions.dart';
 import 'chat_controller.dart';
 import 'home_view_model.dart';
 
 /// 把年轮接进聊天页：
-/// - 每次助手回复完成 → 把这个助手「此刻的窗口」（人格 + 最近对话）同步给年轮；
-/// - 回到前台 / 切换对话 / 每分钟 → 去年轮取他醒来留的话，插进该助手的当前对话，再回执。
+/// - 同步助手的固定唤醒会话或当前会话（人格 + 最近对话）。
+/// - 回到前台 / 切换对话 / 每分钟取唤醒回复，写入目标会话并回执。
 /// 插入用确定的消息 id（年轮窗口 + 留言编号），同一条不会被插两次。
 /// 任何失败只打日志，绝不影响聊天本身。
 class NianlunBinding {
@@ -59,6 +61,8 @@ class NianlunBinding {
   bool _syncing = false;
   DateTime? _lastPollAt;
   final Map<String, _PendingWake> _pendingWakes = <String, _PendingWake>{};
+  AssistantProvider? _assistantProvider;
+  Map<String, String> _fixedWakeConversations = {};
 
   /// 他留的话在本地的消息 id：同一个窗口、同一条留言永远是同一个 id。
   static String deliveryMessageId(String windowId, int deliveryId) =>
@@ -66,6 +70,10 @@ class NianlunBinding {
 
   void start() {
     _timer?.cancel();
+    _assistantProvider?.removeListener(_onWakeConversationChanged);
+    _assistantProvider = context.read<AssistantProvider>()
+      ..addListener(_onWakeConversationChanged);
+    _onWakeConversationChanged();
     _timer = Timer.periodic(pollInterval, (_) => unawaited(_syncThenPoll()));
     unawaited(_syncThenPoll());
   }
@@ -88,6 +96,7 @@ class NianlunBinding {
 
   void dispose() {
     _disposed = true;
+    _assistantProvider?.removeListener(_onWakeConversationChanged);
     _timer?.cancel();
     _timer = null;
   }
@@ -121,145 +130,210 @@ class NianlunBinding {
   }
 
   Future<void> syncCurrentConversation() {
-    final conversationId = chatController.currentConversation?.id;
-    if (conversationId == null) return Future<void>.value();
-    return syncConversation(conversationId);
+    final conversation = chatController.currentConversation;
+    if (conversation == null || _disposed || !context.mounted) {
+      return Future<void>.value();
+    }
+    final assistant = _assistantFor(conversation);
+    if (assistant == null) return Future<void>.value();
+    final fixedId = assistant.nianlunWakeConversationId;
+    return syncConversation(
+      fixedId.isEmpty ? conversation.id : fixedId,
+      expectedAssistantId: assistant.id,
+    );
   }
 
-  Future<void> syncConversation(String conversationId) =>
-      _enqueueSync(() async {
-        if (_disposed || !context.mounted) return;
-        final conversation = chat.getConversation(conversationId);
-        if (conversation == null) return;
-        final assistant = _assistantFor(conversation);
-        if (assistant == null || !assistant.nianlunEnabled) return;
-        final client = NianlunClient(
-          baseUrl: assistant.nianlunBaseUrl,
-          token: assistant.nianlunToken,
-          httpClient: httpClient,
+  void _onWakeConversationChanged() {
+    final configured = {
+      for (final assistant in _assistantProvider!.assistants)
+        if (assistant.nianlunEnabled &&
+            assistant.nianlunWakeConversationId.isNotEmpty)
+          assistant.id: assistant.nianlunWakeConversationId,
+    };
+    for (final entry in configured.entries) {
+      if (_fixedWakeConversations[entry.key] != entry.value) {
+        unawaited(
+          syncConversation(entry.value, expectedAssistantId: entry.key),
         );
-        if (!client.isConfigured) return;
+      }
+    }
+    final current = chatController.currentConversation;
+    if (current != null &&
+        _fixedWakeConversations.containsKey(current.assistantId) &&
+        !configured.containsKey(current.assistantId)) {
+      unawaited(syncConversation(current.id));
+    }
+    _fixedWakeConversations = configured;
+  }
 
-        try {
-          final modelId = assistant.chatModelId;
-          final history = await chat.loadSelectedContextMessages(
-            conversation.id,
-            limit: NianlunClient.syncMessageLimit,
-          );
-          final memoryContext = await _memoryContext(assistant);
-          final payload = NianlunClient.buildWindowPayload(
-            systemPrompt: _renderSystemPrompt(assistant, conversation, modelId),
-            modelId: modelId,
-            conversationId: conversation.id,
-            memoryContext: memoryContext,
-            assistantName: assistant.name,
-            messages: NianlunClient.buildMessages(
-              history,
-              visibleText: (text) =>
-                  ThinkingTagParser.parseWithRanges(text).visibleContent,
-            ),
-          );
-          await client.syncWindow(_windowIdFor(assistant), payload);
-        } catch (e) {
-          debugPrint('[nianlun] current-window sync failed: $e');
-        }
-      });
+  Conversation? _fixedConversationFor(Assistant assistant) {
+    final fixedId = assistant.nianlunWakeConversationId;
+    if (fixedId.isEmpty) return null;
+    final conversation = chat.getCompleteConversation(fixedId);
+    if (conversation == null ||
+        conversation.assistantId != assistant.id ||
+        conversation.subagent != null ||
+        chat.isTemporaryConversation(fixedId)) {
+      return null;
+    }
+    return conversation;
+  }
 
-  // ---------------------------------------------------------------------------
-  // 同步窗口
-  // ---------------------------------------------------------------------------
+  bool _shouldSync(Assistant assistant, Conversation conversation) =>
+      assistant.nianlunWakeConversationId.isEmpty ||
+      _fixedConversationFor(assistant)?.id == conversation.id;
 
-  Future<void> onAssistantMessageFinished(
-    ChatMessage message,
-  ) => _enqueueSync(() async {
-    if (_disposed || !context.mounted || message.role != 'assistant') return;
-    final conversation = chat.getConversation(message.conversationId);
+  Future<void> syncConversation(
+    String conversationId, {
+    String? expectedAssistantId,
+  }) => _enqueueSync(() async {
+    if (_disposed || !context.mounted) return;
+    final conversation = chat.getConversation(conversationId);
     if (conversation == null) return;
     final assistant = _assistantFor(conversation);
-    if (assistant == null || !assistant.nianlunEnabled) return;
+    if (assistant == null ||
+        !assistant.nianlunEnabled ||
+        (expectedAssistantId != null && assistant.id != expectedAssistantId) ||
+        !_shouldSync(assistant, conversation)) {
+      return;
+    }
     final client = NianlunClient(
       baseUrl: assistant.nianlunBaseUrl,
       token: assistant.nianlunToken,
       httpClient: httpClient,
     );
     if (!client.isConfigured) return;
-    final pendingWake = _pendingWakes.remove(message.id);
-    // 需要 BuildContext 的都在第一个 await 之前算好。
-    final modelId = message.modelId ?? assistant.chatModelId;
-    final systemPrompt = _renderSystemPrompt(assistant, conversation, modelId);
-    final windowId = pendingWake?.windowId ?? _windowIdFor(assistant);
 
     try {
-      final history = await chat.loadSelectedContextMessages(
-        conversation.id,
-        limit: NianlunClient.syncMessageLimit,
+      await _syncWindow(
+        client,
+        assistant,
+        conversation,
+        _windowIdFor(assistant),
       );
-      // The completion callback can arrive before the selected-history query
-      // observes the just-persisted message. Include its final snapshot before
-      // applying the 100-message tail limit so the latest reply is never lost.
-      final syncHistory = List<ChatMessage>.of(history);
-      final finishedMessageIndex = syncHistory.indexWhere(
-        (item) => item.id == message.id,
-      );
-      if (finishedMessageIndex < 0) {
-        syncHistory.add(message);
-      } else {
-        syncHistory[finishedMessageIndex] = message;
-      }
-      final memoryContext = await _memoryContext(assistant);
-      final payload = NianlunClient.buildWindowPayload(
-        systemPrompt: systemPrompt,
-        modelId: modelId,
-        conversationId: conversation.id,
-        memoryContext: memoryContext,
-        assistantName: assistant.name,
-        messages: NianlunClient.buildMessages(
-          syncHistory,
-          visibleText: (text) =>
-              ThinkingTagParser.parseWithRanges(text).visibleContent,
-        ),
-      );
-      await client.syncWindow(windowId, payload);
-      if (pendingWake != null) {
-        final visibleReply = ThinkingTagParser.parseWithRanges(message.content)
-            .visibleContent
-            .trim();
-        await client.completeWakeRequest(
-          windowId,
-          pendingWake.request.id,
-          ok: visibleReply.isNotEmpty,
-          outcome: visibleReply.isNotEmpty ? 'replied' : 'silent',
-          contentChars: visibleReply.length,
-          content: visibleReply,
-          toolNames: _toolNames(message),
-        );
-      }
     } catch (e) {
-      debugPrint('[nianlun] sync failed: $e');
-      if (pendingWake != null) {
-        try {
+      debugPrint('[nianlun] current-window sync failed: $e');
+    }
+  });
+
+  // ---------------------------------------------------------------------------
+  // 同步窗口
+  // ---------------------------------------------------------------------------
+
+  Future<void> onAssistantMessageFinished(ChatMessage message) => _enqueueSync(
+    () async {
+      if (_disposed || !context.mounted || message.role != 'assistant') return;
+      final conversation = chat.getConversation(message.conversationId);
+      if (conversation == null) return;
+      final assistant = _assistantFor(conversation);
+      if (assistant == null || !assistant.nianlunEnabled) return;
+      final client = NianlunClient(
+        baseUrl: assistant.nianlunBaseUrl,
+        token: assistant.nianlunToken,
+        httpClient: httpClient,
+      );
+      if (!client.isConfigured) return;
+      final pendingWake = _pendingWakes.remove(message.id);
+      final shouldSync = _shouldSync(assistant, conversation);
+      if (!shouldSync && pendingWake == null) return;
+      final windowId = pendingWake?.windowId ?? _windowIdFor(assistant);
+
+      try {
+        if (shouldSync) {
+          await _syncWindow(
+            client,
+            assistant,
+            conversation,
+            windowId,
+            finishedMessage: message,
+          );
+        }
+        if (pendingWake != null) {
+          final visibleReply = ThinkingTagParser.parseWithRanges(
+            message.content,
+          ).visibleContent.trim();
           await client.completeWakeRequest(
             windowId,
             pendingWake.request.id,
-            ok: false,
-            outcome: 'failed',
-            contentChars: 0,
-            error: e.toString(),
+            ok: visibleReply.isNotEmpty,
+            outcome: visibleReply.isNotEmpty ? 'replied' : 'silent',
+            contentChars: visibleReply.length,
+            content: visibleReply,
+            toolNames: _toolNames(message),
           );
-        } catch (completeError) {
-          debugPrint('[nianlun] wake completion failed: $completeError');
+        }
+      } catch (e) {
+        debugPrint('[nianlun] sync failed: $e');
+        if (pendingWake != null) {
+          try {
+            await client.completeWakeRequest(
+              windowId,
+              pendingWake.request.id,
+              ok: false,
+              outcome: 'failed',
+              contentChars: 0,
+              error: e.toString(),
+            );
+          } catch (completeError) {
+            debugPrint('[nianlun] wake completion failed: $completeError');
+          }
         }
       }
+    },
+  );
+
+  Future<void> _syncWindow(
+    NianlunClient client,
+    Assistant assistant,
+    Conversation conversation,
+    String windowId, {
+    ChatMessage? finishedMessage,
+  }) async {
+    final modelId = finishedMessage?.modelId ?? assistant.chatModelId;
+    final systemPrompt = _renderSystemPrompt(assistant, conversation, modelId);
+    final history = await chat.loadSelectedContextMessages(
+      conversation.id,
+      limit: NianlunClient.syncMessageLimit,
+    );
+    var syncHistory = history;
+    if (finishedMessage != null) {
+      // The completion callback can arrive before the selected-history query
+      // observes the just-persisted message. Include its final snapshot before
+      // applying the 100-message tail limit so the latest reply is never lost.
+      syncHistory = List<ChatMessage>.of(history);
+      final finishedMessageIndex = syncHistory.indexWhere(
+        (item) => item.id == finishedMessage.id,
+      );
+      if (finishedMessageIndex < 0) {
+        syncHistory.add(finishedMessage);
+      } else {
+        syncHistory[finishedMessageIndex] = finishedMessage;
+      }
     }
-  });
+    final memoryContext = await _memoryContext(assistant);
+    final payload = NianlunClient.buildWindowPayload(
+      systemPrompt: systemPrompt,
+      modelId: modelId,
+      conversationId: conversation.id,
+      memoryContext: memoryContext,
+      assistantName: assistant.name,
+      messages: NianlunClient.buildMessages(
+        syncHistory,
+        visibleText: (text) =>
+            ThinkingTagParser.parseWithRanges(text).visibleContent,
+      ),
+    );
+    await client.syncWindow(windowId, payload);
+  }
 
   String _renderSystemPrompt(
     Assistant assistant,
     Conversation conversation,
     String? modelId,
   ) {
-    final prompt = ConversationPromptSettings.fromExtras(conversation.extras)
-        .effectiveSystemPrompt(assistant);
+    final prompt = ConversationPromptSettings.fromExtras(
+      conversation.extras,
+    ).effectiveSystemPrompt(assistant);
     if (prompt.trim().isEmpty) return '';
     final vars = PromptTransformer.buildPlaceholders(
       context: context,
@@ -365,14 +439,18 @@ class NianlunBinding {
         ackIds.add(d.id);
         continue;
       }
-      target ??= await _targetConversation(assistant);
-      if (target == null) break;
+      final messageId = deliveryMessageId(windowId, d.id);
       try {
-        // 同一个 id 已经在这个对话里时，ChatService 会直接跳过——天然防重复。
+        if (await chat.messageExists(messageId)) {
+          ackIds.add(d.id);
+          continue;
+        }
+        target ??= await _targetConversation(assistant);
+        if (target == null) break;
         await chat.addMessageDirectly(
           target.id,
           ChatMessage(
-            id: deliveryMessageId(windowId, d.id),
+            id: messageId,
             role: 'assistant',
             content: d.content,
             conversationId: target.id,
@@ -381,6 +459,7 @@ class NianlunBinding {
             providerId: assistant.chatModelProvider,
           ),
         );
+        if (!await chat.messageExists(messageId)) break;
       } catch (e) {
         debugPrint('[nianlun] insert failed: $e');
         break;
@@ -408,6 +487,10 @@ class NianlunBinding {
   ) async {
     final runtime = viewModel;
     if (runtime == null) return;
+    if (assistant.nianlunWakeConversationId.isNotEmpty &&
+        _fixedConversationFor(assistant) == null) {
+      return;
+    }
     final List<NianlunWakeRequest> requests;
     try {
       requests = await client.fetchWakeRequests(windowId);
@@ -419,6 +502,7 @@ class NianlunBinding {
       if (_disposed) return;
       final target = await _targetConversation(assistant);
       if (target == null) return;
+      String? startedMessageId;
       final result = await runtime.sendScheduledMessage(
         input: ChatInputData(
           text:
@@ -429,15 +513,19 @@ class NianlunBinding {
         ),
         conversation: target,
         assistant: assistant,
+        onGenerationStarted: (id) {
+          startedMessageId = id;
+          _pendingWakes[id] = _PendingWake(
+            request: request,
+            windowId: windowId,
+          );
+        },
         scheduledNotify: false,
         scheduledPreview: false,
       );
-      if (result.success && result.assistantMessage != null) {
-        _pendingWakes[result.assistantMessage!.id] = _PendingWake(
-          request: request,
-          windowId: windowId,
-        );
-      } else if (result.errorMessage != 'in_flight') {
+      if (result.success) continue;
+      if (startedMessageId != null) _pendingWakes.remove(startedMessageId);
+      if (result.errorMessage != 'in_flight') {
         try {
           await client.completeWakeRequest(
             windowId,
@@ -481,9 +569,17 @@ class NianlunBinding {
     return names.toList();
   }
 
-  /// 他的话放进哪里：正在看的那个对话（如果属于这个助手且已经保存），
-  /// 否则这个助手最近的对话，都没有就新开一个。
   Future<Conversation?> _targetConversation(Assistant assistant) async {
+    if (_disposed || !context.mounted) return null;
+    final latest = context.read<AssistantProvider>().getById(assistant.id);
+    if (latest == null ||
+        !latest.nianlunEnabled ||
+        latest.nianlunWindowId != assistant.nianlunWindowId) {
+      return null;
+    }
+    if (latest.nianlunWakeConversationId.isNotEmpty) {
+      return _fixedConversationFor(latest);
+    }
     final saved = chat
         .getAllConversations()
         .where(

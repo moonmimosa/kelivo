@@ -6124,5 +6124,10 @@
   "messageStyleSettingsPageShowAvatars": "아바타 표시",
   "messageStyleSettingsPageAssistantAvatarCaption": "AI 아바타 문구",
   "messageStyleSettingsPageUserAvatarCaption": "사용자 아바타 문구",
-  "chatMessageWidgetRevealVoiceText": "reveal the heart"
+  "chatMessageWidgetRevealVoiceText": "reveal the heart",
+  "chatMessageWidgetRevealTranslation": "• reveal ur heart",
+  "nianlunWakeConversationTitle": "고정 깨우기 대화",
+  "nianlunWakeConversationAutomatic": "현재 채팅 사용",
+  "nianlunWakeConversationMissing": "대화를 사용할 수 없습니다",
+  "nianlunWakeConversationHelp": "니안룬은 선택한 채팅을 대화 맥락으로 사용하고 깨우기 답변을 그 채팅에 보냅니다."
 }

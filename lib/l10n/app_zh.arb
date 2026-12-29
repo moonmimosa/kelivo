@@ -7527,5 +7527,10 @@
   "messageStyleSettingsPageShowAvatars": "显示头像",
   "messageStyleSettingsPageAssistantAvatarCaption": "AI 头像挂件文案",
   "messageStyleSettingsPageUserAvatarCaption": "用户头像挂件文案",
-  "chatMessageWidgetRevealVoiceText": "reveal the heart"
+  "chatMessageWidgetRevealVoiceText": "reveal the heart",
+  "chatMessageWidgetRevealTranslation": "• reveal ur heart",
+  "nianlunWakeConversationTitle": "固定唤醒窗口",
+  "nianlunWakeConversationAutomatic": "跟随当前聊天",
+  "nianlunWakeConversationMissing": "会话不可用，请重新选择",
+  "nianlunWakeConversationHelp": "年轮会使用所选会话的聊天记录，唤醒回复也会发到该会话。"
 }

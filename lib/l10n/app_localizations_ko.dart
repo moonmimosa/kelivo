@@ -20739,4 +20739,20 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get chatMessageWidgetRevealVoiceText => 'reveal the heart';
+
+  @override
+  String get chatMessageWidgetRevealTranslation => '• reveal ur heart';
+
+  @override
+  String get nianlunWakeConversationTitle => '고정 깨우기 대화';
+
+  @override
+  String get nianlunWakeConversationAutomatic => '현재 채팅 사용';
+
+  @override
+  String get nianlunWakeConversationMissing => '대화를 사용할 수 없습니다';
+
+  @override
+  String get nianlunWakeConversationHelp =>
+      '니안룬은 선택한 채팅을 대화 맥락으로 사용하고 깨우기 답변을 그 채팅에 보냅니다.';
 }

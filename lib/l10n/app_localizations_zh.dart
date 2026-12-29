@@ -20091,6 +20091,21 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get chatMessageWidgetRevealVoiceText => 'reveal the heart';
+
+  @override
+  String get chatMessageWidgetRevealTranslation => '• reveal ur heart';
+
+  @override
+  String get nianlunWakeConversationTitle => '固定唤醒窗口';
+
+  @override
+  String get nianlunWakeConversationAutomatic => '跟随当前聊天';
+
+  @override
+  String get nianlunWakeConversationMissing => '会话不可用，请重新选择';
+
+  @override
+  String get nianlunWakeConversationHelp => '年轮会使用所选会话的聊天记录，唤醒回复也会发到该会话。';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hans`).
@@ -40180,6 +40195,21 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get chatMessageWidgetRevealVoiceText => 'reveal the heart';
+
+  @override
+  String get chatMessageWidgetRevealTranslation => '• reveal ur heart';
+
+  @override
+  String get nianlunWakeConversationTitle => '固定唤醒窗口';
+
+  @override
+  String get nianlunWakeConversationAutomatic => '跟随当前聊天';
+
+  @override
+  String get nianlunWakeConversationMissing => '会话不可用，请重新选择';
+
+  @override
+  String get nianlunWakeConversationHelp => '年轮会使用所选会话的聊天记录，唤醒回复也会发到该会话。';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hant`).
@@ -60396,4 +60426,19 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get chatMessageWidgetRevealVoiceText => 'reveal the heart';
+
+  @override
+  String get chatMessageWidgetRevealTranslation => '• reveal ur heart';
+
+  @override
+  String get nianlunWakeConversationTitle => '固定喚醒視窗';
+
+  @override
+  String get nianlunWakeConversationAutomatic => '跟隨目前的聊天';
+
+  @override
+  String get nianlunWakeConversationMissing => '對話無法使用，請重新選擇';
+
+  @override
+  String get nianlunWakeConversationHelp => '年輪會使用所選對話的聊天記錄，並將喚醒回覆送到該對話。';
 }

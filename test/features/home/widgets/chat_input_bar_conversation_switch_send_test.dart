@@ -7,6 +7,7 @@ import 'package:Kelivo/features/home/widgets/chat_input_bar.dart';
 import 'package:Kelivo/icons/lucide_adapter.dart';
 import 'package:Kelivo/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:provider/provider.dart';
 
@@ -23,15 +24,17 @@ void main() {
     final draft = TextEditingController();
     final inputKey = GlobalKey();
     final submitted = <String>[];
+    final settings = SettingsProvider(createBusinessTestPreferences());
+    await settings.loaded;
+    await settings.setEnterToSendOnMobile(true);
+    addTearDown(settings.dispose);
     addTearDown(conversation.dispose);
     addTearDown(draft.dispose);
 
     await tester.pumpWidget(
       MultiProvider(
         providers: [
-          ChangeNotifierProvider(
-            create: (_) => SettingsProvider(createBusinessTestPreferences()),
-          ),
+          ChangeNotifierProvider.value(value: settings),
           ChangeNotifierProvider(
             create: (_) =>
                 AssistantProvider(preferences: createBusinessTestPreferences()),
@@ -86,14 +89,21 @@ void main() {
       find.descendant(of: send, matching: find.text('all into your heart')),
       findsOneWidget,
     );
-    await tester.tap(send);
+    final editor = find.byType(EditableText);
+    await tester.showKeyboard(editor);
+    await tester.testTextInput.receiveAction(TextInputAction.send);
     await tester.pumpAndSettle();
     expect(find.text('Second bubble'), findsOneWidget);
-    await tester.tap(send);
+    await tester.enterText(editor, 'Third bubble');
+    await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+    await tester.pumpAndSettle();
+    await tester.enterText(editor, 'Single bubble');
+    await tester.testTextInput.receiveAction(TextInputAction.send);
     await tester.pumpAndSettle();
     expect(submitted, [
       'First bubble\n\nSecond bubble',
-      'First bubble\n\nSecond bubble',
+      'First bubble\n\nSecond bubble\n\nThird bubble',
+      'Single bubble',
     ]);
     expect(send, findsNothing);
     expect(tester.takeException(), isNull);

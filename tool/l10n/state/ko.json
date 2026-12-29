@@ -6074,5 +6074,10 @@
   "messageStyleSettingsPageShowAvatars": "1b363279639655e262631e5d753d8935a36a410badf9eb283354e51c080ff37a",
   "messageStyleSettingsPageAssistantAvatarCaption": "59c74d81eb6c567ba8b9186d0a4860edfc4c0c8f0716a53270838c5040ac8f5d",
   "messageStyleSettingsPageUserAvatarCaption": "73e23d921a43c7920fcc41acfa505dbc49cdda1798ece15913410b69523894e7",
-  "chatMessageWidgetRevealVoiceText": "e71081e6765fa895ae2ae9b9602e5c418686193f3c276f5c47218dbae81d3e37"
+  "chatMessageWidgetRevealVoiceText": "e71081e6765fa895ae2ae9b9602e5c418686193f3c276f5c47218dbae81d3e37",
+  "chatMessageWidgetRevealTranslation": "8a7e564c3431566531e32276f2bbea6ef3f1ee7a0df8ba209335b927abad1359",
+  "nianlunWakeConversationTitle": "f095739d393bbb57cb5297f5d725e965f2312d4c1b8ac3da1cb21d84b45a10c7",
+  "nianlunWakeConversationAutomatic": "2f503849c245c279ddd7ba09605b825ee421dbf8697bb12056331fa42cec6288",
+  "nianlunWakeConversationMissing": "713c8f79d94b5d17316a5cbd60f0f141b6ac678fc948afb88c57d8dafa2fc97a",
+  "nianlunWakeConversationHelp": "af611c95c94e142df961927b6e96269dfd4820b7fb7ab5bfdb5c95074cce9be7"
 }

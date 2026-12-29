@@ -6124,5 +6124,10 @@
   "messageStyleSettingsPageShowAvatars": "Avatarları göster",
   "messageStyleSettingsPageAssistantAvatarCaption": "Yapay zekâ avatar yazısı",
   "messageStyleSettingsPageUserAvatarCaption": "Kullanıcı avatar yazısı",
-  "chatMessageWidgetRevealVoiceText": "reveal the heart"
+  "chatMessageWidgetRevealVoiceText": "reveal the heart",
+  "chatMessageWidgetRevealTranslation": "• reveal ur heart",
+  "nianlunWakeConversationTitle": "Sabit uyanma sohbeti",
+  "nianlunWakeConversationAutomatic": "Geçerli sohbeti kullan",
+  "nianlunWakeConversationMissing": "Sohbet kullanılamıyor",
+  "nianlunWakeConversationHelp": "Nianlun, seçilen sohbeti bağlam olarak kullanır ve uyanma yanıtlarını o sohbete gönderir."
 }

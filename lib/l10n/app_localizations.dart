@@ -36886,6 +36886,36 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'reveal the heart'**
   String get chatMessageWidgetRevealVoiceText;
+
+  /// Translation action in the iOS assistant bubble long-press menu. Keep the bullet and exact lowercase English wording in every locale.
+  ///
+  /// In en, this message translates to:
+  /// **'• reveal ur heart'**
+  String get chatMessageWidgetRevealTranslation;
+
+  /// Title of the Nianlun assistant setting and picker for a fixed chat that receives AI wake replies.
+  ///
+  /// In en, this message translates to:
+  /// **'Fixed Wake Conversation'**
+  String get nianlunWakeConversationTitle;
+
+  /// Option in the Nianlun wake chat picker to use the active chat instead of a fixed chat.
+  ///
+  /// In en, this message translates to:
+  /// **'Follow the current chat'**
+  String get nianlunWakeConversationAutomatic;
+
+  /// Status under the Nianlun wake chat setting when the selected chat no longer exists or belongs to a different assistant.
+  ///
+  /// In en, this message translates to:
+  /// **'Conversation unavailable'**
+  String get nianlunWakeConversationMissing;
+
+  /// Footer in the Nianlun wake chat picker explaining that the selected chat provides wake context and receives the reply.
+  ///
+  /// In en, this message translates to:
+  /// **'Nianlun uses the selected chat as context and delivers wake replies to that chat.'**
+  String get nianlunWakeConversationHelp;
 }
 
 class _AppLocalizationsDelegate

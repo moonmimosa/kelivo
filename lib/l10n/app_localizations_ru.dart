@@ -21838,4 +21838,20 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get chatMessageWidgetRevealVoiceText => 'reveal the heart';
+
+  @override
+  String get chatMessageWidgetRevealTranslation => '• reveal ur heart';
+
+  @override
+  String get nianlunWakeConversationTitle => 'Постоянный чат для пробуждений';
+
+  @override
+  String get nianlunWakeConversationAutomatic => 'Использовать текущий чат';
+
+  @override
+  String get nianlunWakeConversationMissing => 'Чат недоступен';
+
+  @override
+  String get nianlunWakeConversationHelp =>
+      'Nianlun использует выбранный чат как контекст и отправляет в него ответы после пробуждения.';
 }

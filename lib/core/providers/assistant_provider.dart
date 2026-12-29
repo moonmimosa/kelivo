@@ -400,6 +400,7 @@ class AssistantProvider extends ChangeNotifier {
           // A 年轮 window belongs to one assistant; duplicates bind their own.
           nianlunEnabled: false,
           nianlunWindowId: '',
+          nianlunWakeConversationId: '',
           mcpServerIds: options.mcp
               ? List<String>.of(source.mcpServerIds)
               : const [],

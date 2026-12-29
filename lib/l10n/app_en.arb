@@ -27706,5 +27706,25 @@
   },
   "@chatMessageWidgetRevealVoiceText": {
     "description": "Only action in the voice bubble long-press menu on iOS. Toggles the voice transcript. Keep the exact lowercase English phrase in every locale."
+  },
+  "chatMessageWidgetRevealTranslation": "• reveal ur heart",
+  "@chatMessageWidgetRevealTranslation": {
+    "description": "Translation action in the iOS assistant bubble long-press menu. Keep the bullet and exact lowercase English wording in every locale."
+  },
+  "nianlunWakeConversationTitle": "Fixed Wake Conversation",
+  "nianlunWakeConversationAutomatic": "Follow the current chat",
+  "nianlunWakeConversationMissing": "Conversation unavailable",
+  "nianlunWakeConversationHelp": "Nianlun uses the selected chat as context and delivers wake replies to that chat.",
+  "@nianlunWakeConversationTitle": {
+    "description": "Title of the Nianlun assistant setting and picker for a fixed chat that receives AI wake replies."
+  },
+  "@nianlunWakeConversationAutomatic": {
+    "description": "Option in the Nianlun wake chat picker to use the active chat instead of a fixed chat."
+  },
+  "@nianlunWakeConversationMissing": {
+    "description": "Status under the Nianlun wake chat setting when the selected chat no longer exists or belongs to a different assistant."
+  },
+  "@nianlunWakeConversationHelp": {
+    "description": "Footer in the Nianlun wake chat picker explaining that the selected chat provides wake context and receives the reply."
   }
 }

@@ -128,6 +128,7 @@ class Assistant {
   final String nianlunBaseUrl;
   final String nianlunToken;
   final String nianlunWindowId;
+  final String nianlunWakeConversationId;
 
   const Assistant({
     required this.id,
@@ -190,6 +191,7 @@ class Assistant {
     this.nianlunBaseUrl = '',
     this.nianlunToken = '',
     this.nianlunWindowId = '',
+    this.nianlunWakeConversationId = '',
   });
 
   Assistant copyWith({
@@ -252,6 +254,7 @@ class Assistant {
     String? nianlunBaseUrl,
     String? nianlunToken,
     String? nianlunWindowId,
+    String? nianlunWakeConversationId,
     bool clearChatModel = false,
     bool clearDefaultWorkspaceId = false,
     bool clearSkillIds = false,
@@ -352,6 +355,8 @@ class Assistant {
       nianlunBaseUrl: nianlunBaseUrl ?? this.nianlunBaseUrl,
       nianlunToken: nianlunToken ?? this.nianlunToken,
       nianlunWindowId: nianlunWindowId ?? this.nianlunWindowId,
+      nianlunWakeConversationId:
+          nianlunWakeConversationId ?? this.nianlunWakeConversationId,
     );
   }
 
@@ -417,6 +422,7 @@ class Assistant {
     'nianlunBaseUrl': nianlunBaseUrl,
     'nianlunToken': nianlunToken,
     'nianlunWindowId': nianlunWindowId,
+    'nianlunWakeConversationId': nianlunWakeConversationId,
   };
 
   static ReasoningRequest? _readReasoning(Object? value) {
@@ -602,6 +608,8 @@ class Assistant {
     nianlunBaseUrl: (json['nianlunBaseUrl'] as String?) ?? '',
     nianlunToken: (json['nianlunToken'] as String?) ?? '',
     nianlunWindowId: (json['nianlunWindowId'] as String?) ?? '',
+    nianlunWakeConversationId:
+        json['nianlunWakeConversationId'] as String? ?? '',
   );
 
   static String memorySmartAddModeToString(MemorySmartAddMode mode) {

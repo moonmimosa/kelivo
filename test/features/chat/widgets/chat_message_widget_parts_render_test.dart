@@ -1054,8 +1054,9 @@ void main() {
   testWidgets('empty reasoning card follows activity without text changes', (
     tester,
   ) async {
-    final parts = MessagePartSnapshotBuilder(arrivalOrdered: true)
-        .update(const [ReasoningPart('')]);
+    final parts = MessagePartSnapshotBuilder(
+      arrivalOrdered: true,
+    ).update(const [ReasoningPart('')]);
     final startedAt = DateTime.now();
     var loading = true;
     late StateSetter update;
@@ -1451,6 +1452,11 @@ void main() {
             .getInheritedWidgetOfExactType<MarkstreamSelectionScope>()!;
         expect(document.controller, same(selection.controller));
       }
+      final translation = renderedParagraphsWith(
+        'translated',
+        exact: true,
+      ).single;
+      expect(translation.text.style?.decoration, TextDecoration.lineThrough);
     },
   );
 

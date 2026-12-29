@@ -40,7 +40,7 @@ import 'bubble_details.dart';
 import 'avatar_caption.dart';
 
 import 'package:flutter/material.dart';
-import 'package:flutter/rendering.dart' show ScrollDirection;
+import 'package:flutter/rendering.dart' show OverflowBoxFit, ScrollDirection;
 import 'package:flutter/foundation.dart'
     show
         defaultTargetPlatform,
@@ -93,7 +93,7 @@ import '../../../core/providers/user_provider.dart';
 import '../../../core/services/chat/chat_service.dart';
 import '../../../core/providers/assistant_provider.dart';
 
-import 'package:intl/intl.dart';
+import 'package:intl/intl.dart' show DateFormat;
 import 'selection_quick_toolbar.dart';
 import '../../../core/services/tts/tts_playback_models.dart';
 
@@ -2423,6 +2423,7 @@ class _ChatMessageWidgetState extends State<ChatMessageWidget> {
     final showAvatar =
         !widget.embeddedTranscript && widget.showUserAvatar && _showChatAvatars;
     final beside = _beside && showAvatar;
+    final oppositeAvatarInset = beside ? _avatarSize + _avatarGap : 0.0;
     final avatarImage = showAvatar
         ? _buildUserAvatar(
             userAvatarType,
@@ -2488,6 +2489,7 @@ class _ChatMessageWidgetState extends State<ChatMessageWidget> {
             isUser: true,
             child: i == 0 ? uiContent.wrap(text) : text,
             showTime: i == parts.length - 1,
+            timestampGutter: oppositeAvatarInset,
           );
       if (!widget.compactIosChat || part.text.isEmpty) return bubble(context);
       return BubbleDetails(
@@ -2579,12 +2581,21 @@ class _ChatMessageWidgetState extends State<ChatMessageWidget> {
         children: [
           if (beside && avatar != null)
             Padding(
-              padding: EdgeInsets.only(left: _avatarSize + _avatarGap),
+              padding: EdgeInsets.only(left: oppositeAvatarInset),
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.end,
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Flexible(child: content),
+                  Flexible(
+                    child: Padding(
+                      padding: EdgeInsets.only(
+                        top: avatar is AvatarCaption
+                            ? avatar.avatarTopInset
+                            : 0,
+                      ),
+                      child: content,
+                    ),
+                  ),
                   const SizedBox(width: _avatarGap),
                   avatar,
                 ],
@@ -3312,6 +3323,7 @@ class _ChatMessageWidgetState extends State<ChatMessageWidget> {
     required bool isUser,
     required Widget child,
     bool showTime = true,
+    double timestampGutter = 0,
     bool fitContent = false,
     bool forceVisible = false,
   }) {
@@ -3388,6 +3400,43 @@ class _ChatMessageWidgetState extends State<ChatMessageWidget> {
         ),
       ),
     );
+    final fillWidth =
+        !isUser &&
+        !fitContent &&
+        !context.select<SettingsProvider, bool>(
+          (s) => s.assistantBubbleFitContent,
+        );
+    if (widget.compactIosChat) {
+      return LayoutBuilder(
+        builder: (context, constraints) {
+          final width = constraints.maxWidth;
+          // Let the timestamp use the opposite avatar's gutter and the outer
+          // margin while keeping the same width limit for the bubble itself.
+          return OverflowBox(
+            alignment: isUser ? Alignment.centerRight : Alignment.centerLeft,
+            fit: OverflowBoxFit.deferToChild,
+            maxWidth:
+                width + timestampGutter + _mobileMessageHorizontalInset - 4,
+            child: Wrap(
+              textDirection: isUser ? TextDirection.rtl : TextDirection.ltr,
+              alignment: WrapAlignment.end,
+              crossAxisAlignment: WrapCrossAlignment.end,
+              runSpacing: 2,
+              children: [
+                ConstrainedBox(
+                  constraints: BoxConstraints(
+                    minWidth: fillWidth ? width : 0,
+                    maxWidth: width,
+                  ),
+                  child: surface,
+                ),
+                time,
+              ],
+            ),
+          );
+        },
+      );
+    }
     return Row(
       mainAxisSize: MainAxisSize.min,
       mainAxisAlignment: isUser
@@ -3397,14 +3446,7 @@ class _ChatMessageWidgetState extends State<ChatMessageWidget> {
       children: [
         if (isUser) time,
         Flexible(
-          fit:
-              !isUser &&
-                  !fitContent &&
-                  !context.select<SettingsProvider, bool>(
-                    (s) => s.assistantBubbleFitContent,
-                  )
-              ? FlexFit.tight
-              : FlexFit.loose,
+          fit: fillWidth ? FlexFit.tight : FlexFit.loose,
           child: surface,
         ),
         if (!isUser) time,
@@ -3417,6 +3459,7 @@ class _ChatMessageWidgetState extends State<ChatMessageWidget> {
     required Widget child,
     Key? surfaceKey,
     bool showTime = true,
+    double timestampGutter = 0,
     bool fitContent = false,
     bool forceVisible = false,
   }) {
@@ -3426,6 +3469,7 @@ class _ChatMessageWidgetState extends State<ChatMessageWidget> {
       isUser: false,
       child: child,
       showTime: showTime,
+      timestampGutter: timestampGutter,
       fitContent: fitContent,
       forceVisible: forceVisible,
     );
@@ -3664,18 +3708,20 @@ class _ChatMessageWidgetState extends State<ChatMessageWidget> {
               ],
             ),
             if (actions != null)
-              Wrap(
-                alignment: WrapAlignment.center,
-                children: [
-                  TextButton.icon(
-                    onPressed: () {
-                      dismiss();
-                      actions.translate();
-                    },
-                    icon: const Icon(Lucide.Languages, size: 15),
-                    label: Text(l10n.chatMessageWidgetTranslateTooltip),
+              TextButton(
+                style: TextButton.styleFrom(
+                  minimumSize: const Size(0, 32),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 10,
+                    vertical: 4,
                   ),
-                ],
+                  tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                ),
+                onPressed: () {
+                  dismiss();
+                  actions.translate();
+                },
+                child: Text(l10n.chatMessageWidgetRevealTranslation),
               ),
             if ((widget.versionCount ?? 1) > 1 ||
                 widget.onToggleFavorite != null ||
@@ -3832,6 +3878,7 @@ class _ChatMessageWidgetState extends State<ChatMessageWidget> {
         context: context,
         surfaceKey: actions?.surfaceKey,
         showTime: showTime,
+        timestampGutter: oppositeAvatarInset,
         child: _buildAssistantTextContent(
           context,
           visualContent,
@@ -3901,6 +3948,7 @@ class _ChatMessageWidgetState extends State<ChatMessageWidget> {
             context: context,
             surfaceKey: actions.surfaceKey,
             showTime: showTime,
+            timestampGutter: oppositeAvatarInset,
             fitContent: true,
             forceVisible: true,
             child: _AssistantVoicePlayer(
@@ -3928,6 +3976,7 @@ class _ChatMessageWidgetState extends State<ChatMessageWidget> {
     required String imageKey,
     required List<String> group,
     bool showTime = true,
+    double timestampGutter = 0,
   }) {
     final resolved = _resolveAttachmentImageUri(uri);
     final index = group.indexOf(resolved);
@@ -3937,6 +3986,7 @@ class _ChatMessageWidgetState extends State<ChatMessageWidget> {
         _buildAssistantBubbleContainer(
           context: context,
           showTime: showTime,
+          timestampGutter: timestampGutter,
           child: _AssistantInlineImage(
             uri: resolved,
             imageKey: imageKey,
@@ -4336,10 +4386,7 @@ class _ChatMessageWidgetState extends State<ChatMessageWidget> {
               (block) =>
                   block.steps.any((step) => step.reasoning?.loading ?? false),
             ));
-    final avatar =
-        avatarImage != null &&
-            widget.compactIosChat &&
-            (thinking || revealReasoning != null)
+    final avatar = avatarImage != null && widget.compactIosChat
         ? AvatarCaption(
             avatar: avatarImage,
             caption: context.select<SettingsProvider, String>(
@@ -4361,7 +4408,9 @@ class _ChatMessageWidgetState extends State<ChatMessageWidget> {
     final oppositeAvatarInset = beside && widget.showUserAvatar
         ? bubbleInset
         : 0.0;
-    final bodyOppositeInset = hasBodyBubble ? oppositeAvatarInset : 0.0;
+    final bodyOppositeInset = hasBodyBubble
+        ? oppositeAvatarInset + (beside && widget.compactIosChat ? 8 : 0)
+        : 0.0;
     final name = showModelName && !widget.embeddedTranscript
         ? Text(
             widget.useAssistantName
@@ -4402,7 +4451,16 @@ class _ChatMessageWidgetState extends State<ChatMessageWidget> {
             child: headerActions(avatar),
           ),
           const SizedBox(width: _avatarGap),
-          Flexible(child: bubble),
+          Flexible(
+            child: Padding(
+              padding: EdgeInsets.only(
+                top: alignTop && avatar is AvatarCaption
+                    ? avatar.avatarTopInset
+                    : 0,
+              ),
+              child: bubble,
+            ),
+          ),
         ],
       );
     }
@@ -4740,6 +4798,7 @@ class _ChatMessageWidgetState extends State<ChatMessageWidget> {
                             timelineImageBlockKey(sourceOrdinal: index),
                         group: imageGroup,
                         showTime: isLast,
+                        timestampGutter: bodyOppositeInset,
                       );
                       return Padding(
                         padding: EdgeInsets.only(right: bodyOppositeInset),
@@ -4947,6 +5006,12 @@ class _ChatMessageWidgetState extends State<ChatMessageWidget> {
                                         final double baseTranslation = isDesktop
                                             ? 14.0
                                             : 15.5;
+                                        final translationStyle =
+                                            bubbleResultStrikethrough.copyWith(
+                                              fontSize: baseTranslation,
+                                              height: 1.25,
+                                              color: const Color(0xFF181818),
+                                            );
                                         final ranges =
                                             ConversationFindHighlights.of(
                                               context,
@@ -4970,13 +5035,7 @@ class _ChatMessageWidgetState extends State<ChatMessageWidget> {
                                                     citationIndexResolver,
                                                 citationUrlResolver:
                                                     _citationUrlResolver,
-                                                baseStyle: TextStyle(
-                                                  fontSize: baseTranslation,
-                                                  height: 1.4,
-                                                  color: const Color(
-                                                    0xFF181818,
-                                                  ),
-                                                ),
+                                                baseStyle: translationStyle,
                                                 conversationId: widget
                                                     .message
                                                     .conversationId,
@@ -5002,18 +5061,11 @@ class _ChatMessageWidgetState extends State<ChatMessageWidget> {
                                                     start: start,
                                                     end: end,
                                                   ),
-                                            style: TextStyle(
-                                              fontSize: baseTranslation,
-                                              height: 1.4,
-                                              color: const Color(0xFF181818),
-                                            ),
+                                            style: translationStyle,
                                           );
                                         }
                                         return DefaultTextStyle.merge(
-                                          style: TextStyle(
-                                            fontSize: baseTranslation,
-                                            height: 1.4,
-                                          ),
+                                          style: translationStyle,
                                           child: AppSelectionArea(
                                             key: ValueKey(
                                               'translation_${widget.message.id}',

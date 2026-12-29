@@ -6124,5 +6124,10 @@
   "messageStyleSettingsPageShowAvatars": "Показывать аватары",
   "messageStyleSettingsPageAssistantAvatarCaption": "Подпись аватара ИИ",
   "messageStyleSettingsPageUserAvatarCaption": "Подпись аватара пользователя",
-  "chatMessageWidgetRevealVoiceText": "reveal the heart"
+  "chatMessageWidgetRevealVoiceText": "reveal the heart",
+  "chatMessageWidgetRevealTranslation": "• reveal ur heart",
+  "nianlunWakeConversationTitle": "Постоянный чат для пробуждений",
+  "nianlunWakeConversationAutomatic": "Использовать текущий чат",
+  "nianlunWakeConversationMissing": "Чат недоступен",
+  "nianlunWakeConversationHelp": "Nianlun использует выбранный чат как контекст и отправляет в него ответы после пробуждения."
 }

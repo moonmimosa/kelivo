@@ -2957,7 +2957,7 @@ class _ChatInputBarState extends State<ChatInputBar>
           ? ctrlOrMeta
           : !ctrlOrMeta && !keyboard.isShiftPressed;
       if (shouldSend) {
-        unawaited(_handleSend());
+        unawaited(_handleSend(sendBatch: widget.allowStagedBubbles));
       } else {
         _insertNewlineAtCursor();
       }
@@ -4850,7 +4850,9 @@ class _ChatInputBarState extends State<ChatInputBar>
                         ? TextInputAction.send
                         : TextInputAction.newline,
                     onSubmitted: enterToSend
-                        ? (_) => unawaited(_handleSend())
+                        ? (_) => unawaited(
+                            _handleSend(sendBatch: widget.allowStagedBubbles),
+                          )
                         : null,
                     // Custom context menu: use instance method to avoid flickering
                     // caused by recreating the callback on every build.

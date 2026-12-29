@@ -8,6 +8,11 @@ import '../../settings/widgets/language_select_sheet.dart';
 import '../controllers/selection_translation_controller.dart';
 import 'selection_result_panel.dart';
 
+const bubbleResultStrikethrough = TextStyle(
+  decoration: TextDecoration.lineThrough,
+  decorationThickness: 1,
+);
+
 typedef BubbleActions = ({
   VoidCallback translate,
   VoidCallback? toggleText,
@@ -127,7 +132,10 @@ class _BubbleDetailsState extends State<BubbleDetails> {
           left: right ? 0 : measured.inset,
           right: right ? measured.inset : 0,
         ),
-        child: SizedBox(width: measured.width, child: card),
+        child: ConstrainedBox(
+          constraints: BoxConstraints(minWidth: measured.width),
+          child: card,
+        ),
       );
     }
 
@@ -146,7 +154,14 @@ class _BubbleDetailsState extends State<BubbleDetails> {
           child: SizeChangedLayoutNotifier(child: child),
         ),
         if (_showText && bounds != null)
-          result(BubbleResultCard(child: SelectableText(widget.text))),
+          result(
+            BubbleResultCard(
+              child: SelectableText(
+                widget.text,
+                style: bubbleResultStrikethrough,
+              ),
+            ),
+          ),
         if (_translation case final translation? when bounds != null)
           ListenableBuilder(
             listenable: translation,
@@ -155,14 +170,21 @@ class _BubbleDetailsState extends State<BubbleDetails> {
                 BubbleResultCard(
                   showAttribution:
                       translation.status == SelectionTranslationStatus.complete,
-                  child: SelectableText(switch (translation.status) {
-                    SelectionTranslationStatus.loading =>
-                      labels.chatMessageWidgetTranslating,
-                    SelectionTranslationStatus.failed =>
-                      translation.error ??
-                          labels.homePagePleaseSetupTranslateModel,
-                    _ => translation.result,
-                  }),
+                  child: SelectableText(
+                    switch (translation.status) {
+                      SelectionTranslationStatus.loading =>
+                        labels.chatMessageWidgetTranslating,
+                      SelectionTranslationStatus.failed =>
+                        translation.error ??
+                            labels.homePagePleaseSetupTranslateModel,
+                      _ => translation.result,
+                    },
+                    style:
+                        translation.status ==
+                            SelectionTranslationStatus.complete
+                        ? bubbleResultStrikethrough
+                        : null,
+                  ),
                 ),
               );
             },
@@ -184,29 +206,26 @@ class BubbleResultCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return ColoredBox(
-      color: const Color(0xD9FFFFFF),
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: const Color(0xD9FFFFFF),
+        borderRadius: BorderRadius.circular(10),
+      ),
       child: Padding(
-        padding: const EdgeInsets.fromLTRB(8, 4, 8, 7),
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
         child: DefaultTextStyle.merge(
           style: const TextStyle(
             fontSize: 15.5,
-            height: 1.4,
+            height: 1.25,
             color: Color(0xFF181818),
           ),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const SizedBox(
-                width: double.infinity,
-                height: 1,
-                child: ColoredBox(color: Color(0x66818181)),
-              ),
-              const SizedBox(height: 5),
               child,
               if (showAttribution) ...[
-                const SizedBox(height: 7),
+                const SizedBox(height: 4),
                 Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [

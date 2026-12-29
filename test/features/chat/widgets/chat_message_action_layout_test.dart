@@ -84,6 +84,8 @@ void main() {
   testWidgets(
     'iOS voice and reasoning stay in the conversation without an action row',
     (tester) async {
+      const transcript =
+          'A voice transcript that needs more room than its playback controls.';
       tester.view.physicalSize = const Size(390, 844);
       tester.view.devicePixelRatio = 1;
       addTearDown(tester.view.reset);
@@ -125,7 +127,7 @@ void main() {
                     ToolUIPart(
                       id: 'voice',
                       toolName: LocalToolNames.textToSpeech,
-                      arguments: {'text': 'A voice message'},
+                      arguments: {'text': transcript},
                       content: 'success',
                       loading: false,
                     ),
@@ -173,7 +175,8 @@ void main() {
       expect(find.text(labels.chatMessageWidgetTranslateTooltip), findsNothing);
       await tester.tap(find.text('reveal the heart'));
       await tester.pumpAndSettle();
-      expect(find.text('A voice message'), findsOneWidget);
+      final transcriptText = tester.widget<EditableText>(find.text(transcript));
+      expect(transcriptText.style.decoration, TextDecoration.lineThrough);
       final voiceSurface = find.ancestor(
         of: voice,
         matching: find.byWidgetPredicate(
@@ -184,8 +187,8 @@ void main() {
       final surfaceRect = tester.getRect(voiceSurface);
       final transcriptRect = tester.getRect(find.byType(BubbleResultCard));
       expect(transcriptRect.left, surfaceRect.left);
-      expect(transcriptRect.width, surfaceRect.width);
-      expect(transcriptRect.top, closeTo(surfaceRect.bottom + 2, 0.01));
+      expect(transcriptRect.width, greaterThan(surfaceRect.width * 2));
+      expect(transcriptRect.top, greaterThan(surfaceRect.bottom));
       await tester.longPress(find.text('Long press this reply'));
       await tester.pumpAndSettle();
       expect(
@@ -193,6 +196,7 @@ void main() {
         findsOneWidget,
       );
       expect(find.byType(TokenDisplayWidget), findsOneWidget);
+      expect(find.text('• reveal ur heart'), findsOneWidget);
       expect(find.byTooltip(labels.messageMoreSheetSelectCopy), findsNothing);
       await tester.tap(find.byIcon(Lucide.Copy));
       await tester.pumpAndSettle();

@@ -12,10 +12,15 @@ import 'package:provider/provider.dart';
 
 import 'package:Kelivo/core/database/chat_database_repository.dart';
 import 'package:Kelivo/core/models/assistant.dart';
+import 'package:Kelivo/core/models/chat_input_data.dart';
+import 'package:Kelivo/core/models/chat_message.dart';
+import 'package:Kelivo/core/models/conversation.dart';
 import 'package:Kelivo/core/providers/assistant_provider.dart';
 import 'package:Kelivo/core/providers/user_provider.dart';
 import 'package:Kelivo/core/services/chat/chat_service.dart';
 import 'package:Kelivo/features/home/controllers/chat_controller.dart';
+import 'package:Kelivo/features/home/controllers/chat_actions.dart';
+import 'package:Kelivo/features/home/controllers/home_view_model.dart';
 import 'package:Kelivo/features/home/controllers/nianlun_binding.dart';
 import 'package:Kelivo/l10n/app_localizations.dart';
 
@@ -38,6 +43,7 @@ class _FakePathProviderPlatform extends PathProviderPlatform {
 class _FakeServer {
   final requests = <http.Request>[];
   List<Map<String, Object?>> pending = [];
+  List<Map<String, Object?>> wakeRequests = [];
   final acked = <int>[];
   Completer<void>? nextPutGate;
 
@@ -45,6 +51,12 @@ class _FakeServer {
     requests.add(request);
     expect(request.headers['Authorization'], 'Bearer tok');
     final path = request.url.path;
+    if (request.method == 'GET' && path.endsWith('/wake-requests')) {
+      return http.Response(jsonEncode({'requests': wakeRequests}), 200);
+    }
+    if (request.method == 'POST' && path.endsWith('/complete')) {
+      return http.Response('{}', 200);
+    }
     if (request.method == 'GET' && path.endsWith('/deliveries')) {
       return http.Response(
         jsonEncode({'window_id': 'w1', 'deliveries': pending}),
@@ -65,6 +77,26 @@ class _FakeServer {
     }
     return http.Response('not found', 404);
   });
+}
+
+class _WakeRuntime extends Fake implements HomeViewModel {
+  _WakeRuntime(this.generate);
+
+  final Future<ChatMessage> Function(Conversation, ValueChanged<String>?)
+  generate;
+
+  @override
+  Future<ChatActionResult> sendScheduledMessage({
+    required ChatInputData input,
+    required Conversation conversation,
+    required Assistant assistant,
+    ({String providerKey, String modelId})? modelOverride,
+    ValueChanged<String>? onGenerationStarted,
+    bool scheduledNotify = true,
+    bool scheduledPreview = true,
+  }) async => ChatActionResult.success(
+    await generate(conversation, onGenerationStarted),
+  );
 }
 
 void main() {
@@ -118,7 +150,7 @@ void main() {
     } catch (_) {}
   });
 
-  Future<void> mount(WidgetTester tester) async {
+  Future<void> mount(WidgetTester tester, {HomeViewModel? runtime}) async {
     late BuildContext context;
     await tester.runAsync(() async {
       await chat.init();
@@ -148,9 +180,150 @@ void main() {
       context: context,
       chat: chat,
       chatController: controller,
+      viewModel: runtime,
       httpClient: server.client,
     );
   }
+
+  testWidgets(
+    'a fixed wake conversation owns context, wake requests and deliveries',
+    (tester) async {
+      late Conversation fixed;
+      final runtime = _WakeRuntime((conversation, onStarted) async {
+        expect(conversation.id, fixed.id);
+        final reply = await chat.addMessage(
+          conversationId: conversation.id,
+          role: 'assistant',
+          content: '醒来后生成的回复',
+        );
+        onStarted!.call(reply.id);
+        await binding.onAssistantMessageFinished(reply);
+        return reply;
+      });
+      await mount(tester, runtime: runtime);
+      await tester.runAsync(() async {
+        fixed = await chat.createConversation(title: '固定窗口', assistantId: 'a');
+        final open = await chat.createConversation(
+          title: '当前窗口',
+          assistantId: 'a',
+        );
+        controller.updateCurrentConversation(open);
+        final pinned = enabled.copyWith(nianlunWakeConversationId: fixed.id);
+        await assistants.updateAssistant(Assistant.fromJson(pinned.toJson()));
+        final openReply = await chat.addMessage(
+          conversationId: open.id,
+          role: 'assistant',
+          content: '其他窗口的内容',
+        );
+
+        await binding.syncConversation(open.id);
+        await binding.onAssistantMessageFinished(openReply);
+        expect(server.requests, isEmpty);
+        await binding.syncCurrentConversation();
+        final payload =
+            jsonDecode(server.requests.single.body) as Map<String, dynamic>;
+        expect(payload['conversation_id'], fixed.id);
+        expect(payload['messages'], isEmpty);
+
+        server.wakeRequests = [
+          {
+            'id': 3,
+            'heartbeat_id': 2,
+            'prompt': 'wake',
+            'created_at': '2026-12-29 10:00:00',
+          },
+        ];
+        server.pending = [
+          {'id': 7, 'content': 'VPS 投递的回复'},
+        ];
+        await binding.poll(force: true);
+
+        expect((await chat.loadMessages(fixed.id)).map((m) => m.content), [
+          '醒来后生成的回复',
+          'VPS 投递的回复',
+        ]);
+        expect((await chat.loadMessages(open.id)).map((m) => m.content), [
+          openReply.content,
+        ]);
+        expect(controller.currentConversation?.id, open.id);
+        expect(server.acked, [7]);
+        final completion = server.requests.singleWhere(
+          (r) => r.url.path.endsWith('/wake-requests/3/complete'),
+        );
+        expect(jsonDecode(completion.body)['outcome'], 'replied');
+      });
+    },
+  );
+
+  testWidgets(
+    'an unavailable fixed conversation keeps replies queued until repinned',
+    (tester) async {
+      await mount(tester);
+      await tester.runAsync(() async {
+        final open = await chat.createConversation(
+          title: '当前窗口',
+          assistantId: 'a',
+        );
+        final fixed = await chat.createConversation(
+          title: '固定窗口',
+          assistantId: 'a',
+        );
+        controller.updateCurrentConversation(open);
+        server.pending = [
+          {'id': 7, 'content': '醒来后留的话'},
+        ];
+        await assistants.updateAssistant(
+          enabled.copyWith(nianlunWakeConversationId: 'deleted'),
+        );
+        await binding.poll(force: true);
+        expect(server.acked, isEmpty);
+        expect(await chat.loadMessages(open.id), isEmpty);
+
+        await assistants.updateAssistant(
+          enabled.copyWith(nianlunWakeConversationId: fixed.id),
+        );
+        await binding.poll(force: true);
+        expect((await chat.loadMessages(fixed.id)).single.content, '醒来后留的话');
+
+        // A lost receipt after rebinding must not insert the same message again.
+        await assistants.updateAssistant(
+          enabled.copyWith(nianlunWakeConversationId: open.id),
+        );
+        await binding.poll(force: true);
+        expect(server.acked, [7, 7]);
+        expect(await chat.loadMessages(open.id), isEmpty);
+      });
+    },
+  );
+
+  testWidgets(
+    'selecting a fixed chat uploads that window while another chat is open',
+    (tester) async {
+      await mount(tester);
+      await tester.runAsync(() async {
+        binding.start();
+        final open = await chat.createConversation(
+          title: '当前窗口',
+          assistantId: 'a',
+        );
+        final fixed = await chat.createConversation(
+          title: '固定窗口',
+          assistantId: 'a',
+        );
+        controller.updateCurrentConversation(open);
+        await assistants.updateAssistant(
+          enabled.copyWith(nianlunWakeConversationId: fixed.id),
+        );
+        await binding.syncConversation(
+          open.id,
+        ); // Wait for the queued binding sync.
+
+        final put = server.requests.singleWhere((r) => r.method == 'PUT');
+        expect(jsonDecode(put.body)['conversation_id'], fixed.id);
+        expect(controller.currentConversation?.id, open.id);
+      });
+    },
+  );
 
   testWidgets('poll inserts his message into the assistant conversation '
       'once and acknowledges it', (tester) async {

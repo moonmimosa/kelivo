@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 import 'package:Kelivo/core/models/chat_message.dart';
 import 'package:Kelivo/core/providers/settings_provider.dart';
 import 'package:Kelivo/core/providers/user_provider.dart';
+import 'package:Kelivo/features/chat/widgets/avatar_caption.dart';
 import 'package:Kelivo/features/chat/widgets/bubble_details.dart';
 import 'package:Kelivo/features/chat/widgets/bubble_outline.dart';
 import 'package:Kelivo/features/chat/widgets/chat_message_widget.dart';
@@ -12,7 +13,7 @@ import '../../../support/business_test_harness.dart';
 
 void main() {
   testWidgets(
-    'iOS side avatars reserve space on both edges of visible bubbles',
+    'iOS side avatars align with bubbles and keep timestamps out of their width',
     (tester) async {
       tester.view.physicalSize = const Size(390, 844);
       tester.view.devicePixelRatio = 1;
@@ -27,6 +28,7 @@ void main() {
       await settings.setShowAssistantBodyBubble(true);
       await settings.setAssistantBubbleSplitParagraphs(true);
       await settings.setShowModelTimestamp(false);
+      await settings.setShowUserName(false);
       await settings.setEnableAssistantMarkdown(false);
       await settings.setEnableUserMarkdown(false);
       final paragraph =
@@ -77,7 +79,7 @@ void main() {
       expect(find.byKey(const ValueKey('user-avatar-caption')), findsOneWidget);
       expect(
         find.byKey(const ValueKey('assistant-avatar-caption')),
-        findsNothing,
+        findsOneWidget,
       );
 
       await settings.setChatAvatarBesideMessage(true);
@@ -88,6 +90,41 @@ void main() {
         expect(rect.left, greaterThanOrEqualTo(74));
         expect(rect.right, lessThanOrEqualTo(316));
       }
+      final bubbles = [user, assistant.first, assistant.last];
+      for (final (caption, bubble) in [
+        (find.widgetWithText(AvatarCaption, '♡').first, user),
+        (find.widgetWithText(AvatarCaption, '♡').last, assistant.first),
+      ]) {
+        final avatar = tester.widget<AvatarCaption>(caption).avatar;
+        expect(
+          tester.getTopLeft(find.byWidget(avatar)).dy,
+          tester.getTopLeft(bubble).dy,
+        );
+      }
+      final widthsWithoutTime = bubbles
+          .map((bubble) => tester.getSize(bubble).width)
+          .toList();
+      expect(widthsWithoutTime.first, greaterThan(220));
+      expect(widthsWithoutTime.skip(1), everyElement(closeTo(234, .01)));
+
+      await settings.setShowModelTimestamp(true);
+      await tester.pumpAndSettle();
+      expect(
+        bubbles.map((bubble) => tester.getSize(bubble).width),
+        widthsWithoutTime,
+      );
+      final time = find.byKey(const ValueKey('bubble-time'));
+      expect(time, findsNWidgets(2));
+      expect(
+        tester.getRect(time.first).right,
+        lessThan(tester.getRect(user).left),
+      );
+      expect(
+        tester.getRect(time.last).left,
+        greaterThan(tester.getRect(assistant.last).right),
+      );
+      await settings.setShowModelTimestamp(false);
+      await tester.pumpAndSettle();
 
       await settings.setShowAssistantBodyBubble(false);
       await tester.pumpAndSettle();

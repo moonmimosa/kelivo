@@ -6124,5 +6124,10 @@
   "messageStyleSettingsPageShowAvatars": "顯示頭像",
   "messageStyleSettingsPageAssistantAvatarCaption": "AI 頭像掛件文字",
   "messageStyleSettingsPageUserAvatarCaption": "使用者頭像掛件文字",
-  "chatMessageWidgetRevealVoiceText": "reveal the heart"
+  "chatMessageWidgetRevealVoiceText": "reveal the heart",
+  "chatMessageWidgetRevealTranslation": "• reveal ur heart",
+  "nianlunWakeConversationTitle": "固定喚醒視窗",
+  "nianlunWakeConversationAutomatic": "跟隨目前的聊天",
+  "nianlunWakeConversationMissing": "對話無法使用，請重新選擇",
+  "nianlunWakeConversationHelp": "年輪會使用所選對話的聊天記錄，並將喚醒回覆送到該對話。"
 }

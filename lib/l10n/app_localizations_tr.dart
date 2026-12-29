@@ -21527,4 +21527,20 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get chatMessageWidgetRevealVoiceText => 'reveal the heart';
+
+  @override
+  String get chatMessageWidgetRevealTranslation => '• reveal ur heart';
+
+  @override
+  String get nianlunWakeConversationTitle => 'Sabit uyanma sohbeti';
+
+  @override
+  String get nianlunWakeConversationAutomatic => 'Geçerli sohbeti kullan';
+
+  @override
+  String get nianlunWakeConversationMissing => 'Sohbet kullanılamıyor';
+
+  @override
+  String get nianlunWakeConversationHelp =>
+      'Nianlun, seçilen sohbeti bağlam olarak kullanır ve uyanma yanıtlarını o sohbete gönderir.';
 }
