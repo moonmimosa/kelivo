@@ -21820,8 +21820,22 @@ class AppLocalizationsRu extends AppLocalizations {
   String get chatInputBarStageBubble => 'Добавить сообщение в черновики';
 
   @override
-  String get chatInputBarSendStagedBubbles => 'Отправить всё ИИ';
+  String get chatInputBarSendStagedBubbles => 'all into your heart';
 
   @override
   String get chatInputBarRemoveStagedBubble => 'Удалить черновик';
+
+  @override
+  String get messageStyleSettingsPageShowAvatars => 'Показывать аватары';
+
+  @override
+  String get messageStyleSettingsPageAssistantAvatarCaption =>
+      'Подпись аватара ИИ';
+
+  @override
+  String get messageStyleSettingsPageUserAvatarCaption =>
+      'Подпись аватара пользователя';
+
+  @override
+  String get chatMessageWidgetRevealVoiceText => 'reveal the heart';
 }

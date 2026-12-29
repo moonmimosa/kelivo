@@ -21396,8 +21396,21 @@ class AppLocalizationsEn extends AppLocalizations {
   String get chatInputBarStageBubble => 'Add draft bubble';
 
   @override
-  String get chatInputBarSendStagedBubbles => 'Send to AI';
+  String get chatInputBarSendStagedBubbles => 'all into your heart';
 
   @override
   String get chatInputBarRemoveStagedBubble => 'Remove draft bubble';
+
+  @override
+  String get messageStyleSettingsPageShowAvatars => 'Show Avatars';
+
+  @override
+  String get messageStyleSettingsPageAssistantAvatarCaption =>
+      'AI Avatar Caption';
+
+  @override
+  String get messageStyleSettingsPageUserAvatarCaption => 'User Avatar Caption';
+
+  @override
+  String get chatMessageWidgetRevealVoiceText => 'reveal the heart';
 }

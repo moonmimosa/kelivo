@@ -4,6 +4,7 @@ import 'package:Kelivo/core/models/chat_message.dart';
 import 'package:Kelivo/features/home/services/local_tools_service.dart';
 import 'package:Kelivo/core/providers/settings_provider.dart';
 import 'package:Kelivo/core/providers/tts_provider.dart';
+import 'package:Kelivo/features/chat/widgets/bubble_details.dart';
 import 'package:Kelivo/features/chat/widgets/chat_message_widget.dart';
 import 'package:Kelivo/features/chat/widgets/timeline_visibility.dart';
 import 'package:Kelivo/features/chat/widgets/token_detail_popup.dart';
@@ -19,6 +20,67 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:provider/provider.dart';
 
 void main() {
+  testWidgets(
+    'iOS avatar dots give way to the configured caption during the reply',
+    (tester) async {
+      final settings = SettingsProvider(createBusinessTestPreferences());
+      await settings.loaded;
+      addTearDown(settings.dispose);
+      await settings.setAvatarCaption('心事', user: false);
+      final thinking = ValueNotifier(true);
+      addTearDown(thinking.dispose);
+      final start = DateTime(2026, 12, 28);
+      await tester.pumpWidget(
+        ChangeNotifierProvider.value(
+          value: settings,
+          child: MaterialApp(
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
+            home: Scaffold(
+              body: ValueListenableBuilder<bool>(
+                valueListenable: thinking,
+                builder: (context, loading, _) => ChatMessageWidget(
+                  compactIosChat: true,
+                  message: ChatMessage(
+                    id: 'streaming-ios',
+                    role: 'assistant',
+                    conversationId: 'chat',
+                    content: loading ? '' : 'The reply is arriving.',
+                    isStreaming: true,
+                  ),
+                  reasoningText: 'Thinking content',
+                  reasoningLoading: loading,
+                  reasoningStartAt: start,
+                  reasoningFinishedAt: loading
+                      ? null
+                      : start.add(const Duration(seconds: 1)),
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.pump();
+      expect(
+        find.byKey(const ValueKey('avatar-thinking-dots')),
+        findsOneWidget,
+      );
+      expect(find.text('心事'), findsNothing);
+
+      thinking.value = false;
+      await tester.pump();
+      expect(find.byKey(const ValueKey('avatar-thinking-dots')), findsNothing);
+      expect(find.text('心事'), findsOneWidget);
+      expect(
+        find.byKey(const ValueKey('streaming-assistant-message-motion')),
+        findsOneWidget,
+      );
+      expect(tester.takeException(), isNull);
+      await tester.pumpWidget(const SizedBox.shrink());
+    },
+    variant: TargetPlatformVariant.only(TargetPlatform.iOS),
+  );
+
   testWidgets(
     'iOS voice and reasoning stay in the conversation without an action row',
     (tester) async {
@@ -56,7 +118,7 @@ void main() {
                   showModelIcon: true,
                   showThinkingCards: true,
                   showToolCards: false,
-                  reasoningText: 'Reasoning available from the paw prints',
+                  reasoningText: 'Reasoning available from the avatar',
                   showTokenStats: true,
                   onCopy: () => copies++,
                   toolParts: [
@@ -75,38 +137,55 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
-      expect(
-        find.text('Reasoning available from the paw prints'),
-        findsNothing,
-      );
+      expect(find.text('Reasoning available from the avatar'), findsNothing);
       final voice = find.byKey(const ValueKey('assistant-voice-playback'));
       expect(voice, findsOneWidget);
       expect(find.byKey(const ValueKey('bubble-time')), findsOneWidget);
       expect(find.byType(TokenDisplayWidget), findsNothing);
-      final paws = find.byKey(const ValueKey('assistant-thinking-paws'));
+      expect(
+        find.byKey(const ValueKey('assistant-thinking-paws')),
+        findsNothing,
+      );
+      final caption = find.byKey(const ValueKey('assistant-avatar-caption'));
       final avatar = find.byKey(
         const ValueKey('assistant-avatar-beside-bubble'),
       );
       expect(
-        tester.getCenter(avatar).dy,
-        closeTo(tester.getCenter(paws).dy, 1),
+        tester.getCenter(avatar).dx,
+        closeTo(tester.getCenter(caption).dx, 1),
       );
-      await tester.tap(paws);
-      await tester.pumpAndSettle();
       expect(
-        find.text('Reasoning available from the paw prints'),
-        findsOneWidget,
+        tester.getCenter(caption).dy,
+        lessThan(tester.getCenter(avatar).dy),
       );
+      await tester.tap(caption);
+      await tester.pumpAndSettle();
+      expect(find.text('Reasoning available from the avatar'), findsOneWidget);
       Navigator.of(
-        tester.element(find.text('Reasoning available from the paw prints')),
+        tester.element(find.text('Reasoning available from the avatar')),
       ).pop();
       await tester.pumpAndSettle();
       await tester.longPress(voice);
       await tester.pumpAndSettle();
       final labels = AppLocalizations.of(tester.element(voice))!;
-      await tester.tap(find.text(labels.chatMessageWidgetVoiceShowText));
+      expect(find.byType(TokenDisplayWidget), findsNothing);
+      expect(find.byIcon(Lucide.Copy), findsNothing);
+      expect(find.text(labels.chatMessageWidgetTranslateTooltip), findsNothing);
+      await tester.tap(find.text('reveal the heart'));
       await tester.pumpAndSettle();
       expect(find.text('A voice message'), findsOneWidget);
+      final voiceSurface = find.ancestor(
+        of: voice,
+        matching: find.byWidgetPredicate(
+          (widget) =>
+              widget is SizeChangedLayoutNotifier && widget.key is GlobalKey,
+        ),
+      );
+      final surfaceRect = tester.getRect(voiceSurface);
+      final transcriptRect = tester.getRect(find.byType(BubbleResultCard));
+      expect(transcriptRect.left, surfaceRect.left);
+      expect(transcriptRect.width, surfaceRect.width);
+      expect(transcriptRect.top, closeTo(surfaceRect.bottom + 2, 0.01));
       await tester.longPress(find.text('Long press this reply'));
       await tester.pumpAndSettle();
       expect(

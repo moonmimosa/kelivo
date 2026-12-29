@@ -7522,6 +7522,10 @@
   "messageStyleSettingsPageTails": "小尾巴",
   "chatInputBarStageBubbles": "逐条暂存",
   "chatInputBarStageBubble": "暂存这条消息",
-  "chatInputBarSendStagedBubbles": "一起发给 AI",
-  "chatInputBarRemoveStagedBubble": "移除待发送气泡"
+  "chatInputBarSendStagedBubbles": "all into your heart",
+  "chatInputBarRemoveStagedBubble": "移除待发送气泡",
+  "messageStyleSettingsPageShowAvatars": "显示头像",
+  "messageStyleSettingsPageAssistantAvatarCaption": "AI 头像挂件文案",
+  "messageStyleSettingsPageUserAvatarCaption": "用户头像挂件文案",
+  "chatMessageWidgetRevealVoiceText": "reveal the heart"
 }

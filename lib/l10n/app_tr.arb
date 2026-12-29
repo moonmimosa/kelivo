@@ -6119,6 +6119,10 @@
   "messageStyleSettingsPageTails": "Kuyruklar",
   "chatInputBarStageBubbles": "İletileri taslakta biriktir",
   "chatInputBarStageBubble": "Taslak balonu ekle",
-  "chatInputBarSendStagedBubbles": "Tümünü yapay zekâya gönder",
-  "chatInputBarRemoveStagedBubble": "Taslak balonu kaldır"
+  "chatInputBarSendStagedBubbles": "all into your heart",
+  "chatInputBarRemoveStagedBubble": "Taslak balonu kaldır",
+  "messageStyleSettingsPageShowAvatars": "Avatarları göster",
+  "messageStyleSettingsPageAssistantAvatarCaption": "Yapay zekâ avatar yazısı",
+  "messageStyleSettingsPageUserAvatarCaption": "Kullanıcı avatar yazısı",
+  "chatMessageWidgetRevealVoiceText": "reveal the heart"
 }

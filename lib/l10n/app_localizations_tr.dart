@@ -21509,8 +21509,22 @@ class AppLocalizationsTr extends AppLocalizations {
   String get chatInputBarStageBubble => 'Taslak balonu ekle';
 
   @override
-  String get chatInputBarSendStagedBubbles => 'Tümünü yapay zekâya gönder';
+  String get chatInputBarSendStagedBubbles => 'all into your heart';
 
   @override
   String get chatInputBarRemoveStagedBubble => 'Taslak balonu kaldır';
+
+  @override
+  String get messageStyleSettingsPageShowAvatars => 'Avatarları göster';
+
+  @override
+  String get messageStyleSettingsPageAssistantAvatarCaption =>
+      'Yapay zekâ avatar yazısı';
+
+  @override
+  String get messageStyleSettingsPageUserAvatarCaption =>
+      'Kullanıcı avatar yazısı';
+
+  @override
+  String get chatMessageWidgetRevealVoiceText => 'reveal the heart';
 }

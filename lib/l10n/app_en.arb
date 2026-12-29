@@ -27683,12 +27683,28 @@
   "@chatInputBarStageBubble": {
     "description": "Tooltip for the send arrow while collecting draft bubbles. Adds the current text to the local draft list."
   },
-  "chatInputBarSendStagedBubbles": "Send to AI",
+  "chatInputBarSendStagedBubbles": "all into your heart",
   "@chatInputBarSendStagedBubbles": {
-    "description": "Confirmation button below the draft bubbles, sending the collected text to the assistant in a single message."
+    "description": "Button below the staged message bubbles. Sends those drafts together to the assistant. Keep the exact lowercase English phrase in every locale."
   },
   "chatInputBarRemoveStagedBubble": "Remove draft bubble",
   "@chatInputBarRemoveStagedBubble": {
     "description": "Tooltip for removing one unsent bubble from the draft list."
+  },
+  "messageStyleSettingsPageShowAvatars": "Show Avatars",
+  "messageStyleSettingsPageAssistantAvatarCaption": "AI Avatar Caption",
+  "messageStyleSettingsPageUserAvatarCaption": "User Avatar Caption",
+  "chatMessageWidgetRevealVoiceText": "reveal the heart",
+  "@messageStyleSettingsPageShowAvatars": {
+    "description": "Message Style avatar settings. Switch that shows or hides both the user and assistant avatars in chat."
+  },
+  "@messageStyleSettingsPageAssistantAvatarCaption": {
+    "description": "Message Style avatar settings on iOS. Label of the field that sets the text shown above the assistant avatar after reasoning."
+  },
+  "@messageStyleSettingsPageUserAvatarCaption": {
+    "description": "Message Style avatar settings on iOS. Label of the field that sets the text shown above the user avatar."
+  },
+  "@chatMessageWidgetRevealVoiceText": {
+    "description": "Only action in the voice bubble long-press menu on iOS. Toggles the voice transcript. Keep the exact lowercase English phrase in every locale."
   }
 }

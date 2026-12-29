@@ -20075,10 +20075,22 @@ class AppLocalizationsZh extends AppLocalizations {
   String get chatInputBarStageBubble => '暂存这条消息';
 
   @override
-  String get chatInputBarSendStagedBubbles => '一起发给 AI';
+  String get chatInputBarSendStagedBubbles => 'all into your heart';
 
   @override
   String get chatInputBarRemoveStagedBubble => '移除待发送气泡';
+
+  @override
+  String get messageStyleSettingsPageShowAvatars => '显示头像';
+
+  @override
+  String get messageStyleSettingsPageAssistantAvatarCaption => 'AI 头像挂件文案';
+
+  @override
+  String get messageStyleSettingsPageUserAvatarCaption => '用户头像挂件文案';
+
+  @override
+  String get chatMessageWidgetRevealVoiceText => 'reveal the heart';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hans`).
@@ -40152,10 +40164,22 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String get chatInputBarStageBubble => '暂存这条消息';
 
   @override
-  String get chatInputBarSendStagedBubbles => '一起发给 AI';
+  String get chatInputBarSendStagedBubbles => 'all into your heart';
 
   @override
   String get chatInputBarRemoveStagedBubble => '移除待发送气泡';
+
+  @override
+  String get messageStyleSettingsPageShowAvatars => '显示头像';
+
+  @override
+  String get messageStyleSettingsPageAssistantAvatarCaption => 'AI 头像挂件文案';
+
+  @override
+  String get messageStyleSettingsPageUserAvatarCaption => '用户头像挂件文案';
+
+  @override
+  String get chatMessageWidgetRevealVoiceText => 'reveal the heart';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hant`).
@@ -60356,8 +60380,20 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get chatInputBarStageBubble => '暫存這則訊息';
 
   @override
-  String get chatInputBarSendStagedBubbles => '一起傳給 AI';
+  String get chatInputBarSendStagedBubbles => 'all into your heart';
 
   @override
   String get chatInputBarRemoveStagedBubble => '移除待傳送泡泡';
+
+  @override
+  String get messageStyleSettingsPageShowAvatars => '顯示頭像';
+
+  @override
+  String get messageStyleSettingsPageAssistantAvatarCaption => 'AI 頭像掛件文字';
+
+  @override
+  String get messageStyleSettingsPageUserAvatarCaption => '使用者頭像掛件文字';
+
+  @override
+  String get chatMessageWidgetRevealVoiceText => 'reveal the heart';
 }

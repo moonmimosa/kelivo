@@ -60,12 +60,16 @@ void main() {
         ),
       ),
     );
-    await tester.tap(find.byKey(const ValueKey('chat-stage-mode')));
-    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('chat-stage-mode')), findsNothing);
     for (final text in ['First bubble', 'Second bubble']) {
       await tester.enterText(find.byType(EditableText), text);
       await tester.pumpAndSettle();
-      await tester.tap(find.byIcon(Lucide.ListPlus));
+      final sendToDraft = find.byTooltip('Add draft bubble');
+      expect(
+        find.descendant(of: sendToDraft, matching: find.byIcon(Lucide.ArrowUp)),
+        findsOneWidget,
+      );
+      await tester.tap(sendToDraft);
       await tester.pumpAndSettle();
       expect(find.text(text), findsOneWidget);
       expect(draft.text, isEmpty);
@@ -78,6 +82,10 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('First bubble'), findsOneWidget);
     final send = find.byKey(const ValueKey('chat-send-staged-bubbles'));
+    expect(
+      find.descendant(of: send, matching: find.text('all into your heart')),
+      findsOneWidget,
+    );
     await tester.tap(send);
     await tester.pumpAndSettle();
     expect(find.text('Second bubble'), findsOneWidget);

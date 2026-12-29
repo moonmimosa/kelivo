@@ -6119,6 +6119,10 @@
   "messageStyleSettingsPageTails": "Хвостики",
   "chatInputBarStageBubbles": "Собрать черновики",
   "chatInputBarStageBubble": "Добавить сообщение в черновики",
-  "chatInputBarSendStagedBubbles": "Отправить всё ИИ",
-  "chatInputBarRemoveStagedBubble": "Удалить черновик"
+  "chatInputBarSendStagedBubbles": "all into your heart",
+  "chatInputBarRemoveStagedBubble": "Удалить черновик",
+  "messageStyleSettingsPageShowAvatars": "Показывать аватары",
+  "messageStyleSettingsPageAssistantAvatarCaption": "Подпись аватара ИИ",
+  "messageStyleSettingsPageUserAvatarCaption": "Подпись аватара пользователя",
+  "chatMessageWidgetRevealVoiceText": "reveal the heart"
 }

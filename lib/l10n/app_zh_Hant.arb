@@ -6119,6 +6119,10 @@
   "messageStyleSettingsPageTails": "小尾巴",
   "chatInputBarStageBubbles": "逐則暫存",
   "chatInputBarStageBubble": "暫存這則訊息",
-  "chatInputBarSendStagedBubbles": "一起傳給 AI",
-  "chatInputBarRemoveStagedBubble": "移除待傳送泡泡"
+  "chatInputBarSendStagedBubbles": "all into your heart",
+  "chatInputBarRemoveStagedBubble": "移除待傳送泡泡",
+  "messageStyleSettingsPageShowAvatars": "顯示頭像",
+  "messageStyleSettingsPageAssistantAvatarCaption": "AI 頭像掛件文字",
+  "messageStyleSettingsPageUserAvatarCaption": "使用者頭像掛件文字",
+  "chatMessageWidgetRevealVoiceText": "reveal the heart"
 }

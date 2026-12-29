@@ -6119,6 +6119,10 @@
   "messageStyleSettingsPageTails": "꼬리",
   "chatInputBarStageBubbles": "메시지 임시 모으기",
   "chatInputBarStageBubble": "임시 말풍선 추가",
-  "chatInputBarSendStagedBubbles": "AI에게 한 번에 보내기",
-  "chatInputBarRemoveStagedBubble": "임시 말풍선 삭제"
+  "chatInputBarSendStagedBubbles": "all into your heart",
+  "chatInputBarRemoveStagedBubble": "임시 말풍선 삭제",
+  "messageStyleSettingsPageShowAvatars": "아바타 표시",
+  "messageStyleSettingsPageAssistantAvatarCaption": "AI 아바타 문구",
+  "messageStyleSettingsPageUserAvatarCaption": "사용자 아바타 문구",
+  "chatMessageWidgetRevealVoiceText": "reveal the heart"
 }

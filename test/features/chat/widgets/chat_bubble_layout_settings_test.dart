@@ -4,12 +4,106 @@ import 'package:provider/provider.dart';
 import 'package:Kelivo/core/models/chat_message.dart';
 import 'package:Kelivo/core/providers/settings_provider.dart';
 import 'package:Kelivo/core/providers/user_provider.dart';
+import 'package:Kelivo/features/chat/widgets/bubble_details.dart';
 import 'package:Kelivo/features/chat/widgets/bubble_outline.dart';
 import 'package:Kelivo/features/chat/widgets/chat_message_widget.dart';
 import 'package:Kelivo/l10n/app_localizations.dart';
 import '../../../support/business_test_harness.dart';
 
 void main() {
+  testWidgets(
+    'iOS side avatars reserve space on both edges of visible bubbles',
+    (tester) async {
+      tester.view.physicalSize = const Size(390, 844);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      final preferences = createBusinessTestPreferences();
+      final settings = SettingsProvider(preferences);
+      await settings.loaded;
+      addTearDown(settings.dispose);
+      await settings.setChatMessageBackgroundStyle(
+        ChatMessageBackgroundStyle.solid,
+      );
+      await settings.setShowAssistantBodyBubble(true);
+      await settings.setAssistantBubbleSplitParagraphs(true);
+      await settings.setShowModelTimestamp(false);
+      await settings.setEnableAssistantMarkdown(false);
+      await settings.setEnableUserMarkdown(false);
+      final paragraph =
+          'A long message that wraps across the whole bubble. ' * 3;
+      await tester.pumpWidget(
+        MultiProvider(
+          providers: [
+            ChangeNotifierProvider.value(value: settings),
+            ChangeNotifierProvider(
+              create: (_) => UserProvider(preferences: preferences),
+            ),
+          ],
+          child: MaterialApp(
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
+            home: Scaffold(
+              body: SingleChildScrollView(
+                child: Column(
+                  children: [
+                    for (final role in ['user', 'assistant'])
+                      ChatMessageWidget(
+                        compactIosChat: true,
+                        message: ChatMessage(
+                          id: role,
+                          role: role,
+                          conversationId: 'chat',
+                          content: role == 'assistant'
+                              ? '$paragraph\n\n$paragraph'
+                              : paragraph,
+                        ),
+                      ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      final user = find.byKey(const ValueKey('user-bubble:user:0'));
+      final assistant = find.byWidgetPredicate(
+        (widget) =>
+            widget is BubbleDetails && widget.message.role == 'assistant',
+      );
+      final userAbove = tester.getRect(user);
+      final assistantAbove = tester.getRect(assistant.first);
+      expect(find.byKey(const ValueKey('user-avatar-caption')), findsOneWidget);
+      expect(
+        find.byKey(const ValueKey('assistant-avatar-caption')),
+        findsNothing,
+      );
+
+      await settings.setChatAvatarBesideMessage(true);
+      await tester.pumpAndSettle();
+      expect(assistant, findsNWidgets(2));
+      for (final bubble in [user, assistant.first, assistant.last]) {
+        final rect = tester.getRect(bubble);
+        expect(rect.left, greaterThanOrEqualTo(74));
+        expect(rect.right, lessThanOrEqualTo(316));
+      }
+
+      await settings.setShowAssistantBodyBubble(false);
+      await tester.pumpAndSettle();
+      expect(assistant, findsOneWidget);
+      expect(tester.getRect(assistant).right, closeTo(362, .01));
+
+      await settings.setShowAssistantBodyBubble(true);
+      await settings.setChatAvatarBesideMessage(false);
+      await tester.pumpAndSettle();
+      expect(tester.getRect(user), userAbove);
+      expect(tester.getRect(assistant.first), assistantAbove);
+      expect(tester.takeException(), isNull);
+    },
+    variant: TargetPlatformVariant.only(TargetPlatform.iOS),
+  );
+
   testWidgets('each split user bubble gets a tail and only the last has time', (
     tester,
   ) async {

@@ -6069,6 +6069,10 @@
   "messageStyleSettingsPageTails": "845f0fe7f03ec44096c1c11143c9ea003ce15c64de377793b80c7a3af7602da9",
   "chatInputBarStageBubbles": "b6e3733473afc90ae92768623aa30e70f37fa04fc432d0ee466151d25ef59ed3",
   "chatInputBarStageBubble": "2e662d192d68b0419c2e6d9809ea6aa877aafbec492b14899640a9b08f6f5b1c",
-  "chatInputBarSendStagedBubbles": "90ff1baf0480a9f4851359fbc45acb0c31887916ec0be2f7306ef1e8fb73188e",
-  "chatInputBarRemoveStagedBubble": "40ba4c84a813ba5cafb3ab14a8818a8d4f0b6d917818ece390b12930aad5e165"
+  "chatInputBarSendStagedBubbles": "1a05abbddc77595832d36f984490d60e6a01431ce6a0f1005d20cc9a44f89ed2",
+  "chatInputBarRemoveStagedBubble": "40ba4c84a813ba5cafb3ab14a8818a8d4f0b6d917818ece390b12930aad5e165",
+  "messageStyleSettingsPageShowAvatars": "220233dc09f3f80757bbf1ca7b95ea393bef803f9e40f934e29a7c284a4db565",
+  "messageStyleSettingsPageAssistantAvatarCaption": "6b74e9360581204702f3ac81a6d7cf97095819b13bf58d03e06009732d903c41",
+  "messageStyleSettingsPageUserAvatarCaption": "4b355c303719e0867dea26fd9298b5243b215036d886dad420d2ced534765085",
+  "chatMessageWidgetRevealVoiceText": "786c10128d55c973927a66857285b833e3c31900791aa059763ccd7f6b638a41"
 }

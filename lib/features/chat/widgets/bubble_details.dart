@@ -11,7 +11,7 @@ import 'selection_result_panel.dart';
 typedef BubbleActions = ({
   VoidCallback translate,
   VoidCallback? toggleText,
-  bool expanded,
+  Key surfaceKey,
 });
 
 /// Owns only this paragraph or voice clip. Never send the adjacent paragraphs
@@ -23,12 +23,10 @@ class BubbleDetails extends StatefulWidget {
     required this.text,
     required this.builder,
     this.voice = false,
-    this.resultInset = 0,
   });
   final ChatMessage message;
   final String text;
   final bool voice;
-  final double resultInset;
   final Widget Function(BuildContext, BubbleActions) builder;
 
   @override
@@ -36,6 +34,10 @@ class BubbleDetails extends StatefulWidget {
 }
 
 class _BubbleDetailsState extends State<BubbleDetails> {
+  final _surfaceKey = GlobalKey();
+  final _layoutKey = GlobalKey();
+  ({double width, double inset})? _resultBounds;
+  bool _measurementScheduled = false;
   bool _showText = false;
   SelectionTranslationController? _translation;
 
@@ -47,6 +49,7 @@ class _BubbleDetailsState extends State<BubbleDetails> {
       _translation?.dispose();
       _translation = null;
       _showText = false;
+      _resultBounds = null;
     }
   }
 
@@ -79,6 +82,28 @@ class _BubbleDetailsState extends State<BubbleDetails> {
     await controller.translate(language.displayName);
   }
 
+  void _measureSurface(bool right) {
+    if (_measurementScheduled || (!_showText && _translation == null)) return;
+    _measurementScheduled = true;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _measurementScheduled = false;
+      if (!mounted) return;
+      final surface = _surfaceKey.currentContext?.findRenderObject();
+      final layout = _layoutKey.currentContext?.findRenderObject();
+      if (surface is! RenderBox ||
+          layout is! RenderBox ||
+          !surface.hasSize ||
+          !layout.hasSize) {
+        return;
+      }
+      final left = surface.localToGlobal(Offset.zero, ancestor: layout).dx;
+      final width = surface.size.width;
+      final inset = right ? layout.size.width - left - width : left;
+      final bounds = (width: width, inset: inset.clamp(0.0, layout.size.width));
+      if (_resultBounds != bounds) setState(() => _resultBounds = bounds);
+    });
+  }
+
   @override
   Widget build(BuildContext context) {
     final right = widget.message.role == 'user';
@@ -89,32 +114,45 @@ class _BubbleDetailsState extends State<BubbleDetails> {
               if (mounted) setState(() => _showText = !_showText);
             }
           : null,
-      expanded: _showText,
+      surfaceKey: _surfaceKey,
     ));
     final labels = AppLocalizations.of(context)!;
-    final gap = context.select<SettingsProvider, double>((s) => s.bubbleGap);
+    final bounds = _resultBounds;
+    _measureSurface(right);
+    Widget result(Widget card) {
+      final measured = bounds!;
+      return Padding(
+        padding: EdgeInsets.only(
+          top: 2,
+          left: right ? 0 : measured.inset,
+          right: right ? measured.inset : 0,
+        ),
+        child: SizedBox(width: measured.width, child: card),
+      );
+    }
+
     return Column(
+      key: _layoutKey,
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: right
           ? CrossAxisAlignment.end
           : CrossAxisAlignment.start,
       children: [
-        child,
-        if (_showText) ...[
-          SizedBox(height: gap),
-          Padding(
-            padding: EdgeInsets.only(left: widget.resultInset),
-            child: BubbleResultCard(child: SelectableText(widget.text)),
-          ),
-        ],
-        if (_translation case final translation?) ...[
-          SizedBox(height: gap),
+        NotificationListener<SizeChangedLayoutNotification>(
+          onNotification: (_) {
+            _measureSurface(right);
+            return false;
+          },
+          child: SizeChangedLayoutNotifier(child: child),
+        ),
+        if (_showText && bounds != null)
+          result(BubbleResultCard(child: SelectableText(widget.text))),
+        if (_translation case final translation? when bounds != null)
           ListenableBuilder(
             listenable: translation,
             builder: (context, _) {
-              return Padding(
-                padding: EdgeInsets.only(left: widget.resultInset),
-                child: BubbleResultCard(
+              return result(
+                BubbleResultCard(
                   showAttribution:
                       translation.status == SelectionTranslationStatus.complete,
                   child: SelectableText(switch (translation.status) {
@@ -129,7 +167,6 @@ class _BubbleDetailsState extends State<BubbleDetails> {
               );
             },
           ),
-        ],
       ],
     );
   }
@@ -147,14 +184,10 @@ class BubbleResultCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(10),
-        border: Border.all(color: const Color(0xFFE9E9E9), width: .6),
-      ),
+    return ColoredBox(
+      color: const Color(0xD9FFFFFF),
       child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+        padding: const EdgeInsets.fromLTRB(8, 4, 8, 7),
         child: DefaultTextStyle.merge(
           style: const TextStyle(
             fontSize: 15.5,
@@ -165,6 +198,12 @@ class BubbleResultCard extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
+              const SizedBox(
+                width: double.infinity,
+                height: 1,
+                child: ColoredBox(color: Color(0x66818181)),
+              ),
+              const SizedBox(height: 5),
               child,
               if (showAttribution) ...[
                 const SizedBox(height: 7),
@@ -188,7 +227,7 @@ class BubbleResultCard extends StatelessWidget {
                           context,
                         )!.chatMessageWidgetTranslationAttribution,
                         style: const TextStyle(
-                          fontSize: 11,
+                          fontSize: 10,
                           color: Color(0xFF737373),
                         ),
                       ),

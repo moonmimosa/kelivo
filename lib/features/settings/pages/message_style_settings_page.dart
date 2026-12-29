@@ -1,5 +1,6 @@
 import 'package:flutter/foundation.dart' show defaultTargetPlatform;
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart' show LengthLimitingTextInputFormatter;
 import 'package:provider/provider.dart';
 import 'package:syncfusion_flutter_core/theme.dart';
 import 'package:syncfusion_flutter_sliders/sliders.dart';
@@ -10,6 +11,7 @@ import '../../../icons/reasoning_icons.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../core/services/haptics.dart';
 import '../../../shared/widgets/ios_switch.dart';
+import '../../../shared/widgets/ios_form_text_field.dart';
 import '../../../shared/widgets/ios_tactile.dart';
 import '../../../shared/widgets/ios_tile_button.dart';
 import '../../../theme/app_font_weights.dart';
@@ -19,7 +21,7 @@ import '../../../theme/custom_theme.dart';
 import '../../../theme/palettes.dart';
 import '../../../theme/theme_factory.dart';
 import '../../chat/widgets/chat_surface.dart';
-import '../../chat/widgets/thinking_paws.dart';
+import '../../chat/widgets/avatar_caption.dart';
 import '../../chat/widgets/frosted/chat_frosted_backdrop.dart';
 import '../../chat/widgets/frosted/frosted_surface.dart';
 import '../../home/pages/home_mobile_layout.dart';
@@ -85,6 +87,10 @@ Future<void> resetMessageStyleSettings(BuildContext context) async {
     settings.setChatAvatarSize(40),
     settings.setChatAvatarRadius(5),
     settings.setChatAvatarBesideMessage(false),
+    settings.setShowUserAvatar(true),
+    settings.setSquareChatAvatars(true),
+    settings.setAvatarCaption('♡', user: false),
+    settings.setAvatarCaption('♡', user: true),
   ]);
 }
 
@@ -338,6 +344,11 @@ class _MessageStyleSettingsBodyState extends State<MessageStyleSettingsBody> {
         _iosDivider(context),
         group(l10n.messageStyleSettingsPageAvatars, Lucide.User, [
           _SwitchRow(
+            label: l10n.messageStyleSettingsPageShowAvatars,
+            value: settings.showUserAvatar,
+            onChanged: settings.setShowUserAvatar,
+          ),
+          _SwitchRow(
             label: l10n.messageStyleSettingsPageAvatarBesideMessage,
             value: settings.chatAvatarBesideMessage,
             onChanged: settings.setChatAvatarBesideMessage,
@@ -362,6 +373,20 @@ class _MessageStyleSettingsBodyState extends State<MessageStyleSettingsBody> {
               (settings.chatAvatarSize / 2).ceilToDouble(),
               settings.setChatAvatarRadius,
             ),
+          if (defaultTargetPlatform == TargetPlatform.iOS) ...[
+            _AvatarCaptionField(
+              label: l10n.messageStyleSettingsPageAssistantAvatarCaption,
+              value: settings.assistantAvatarCaption,
+              onChanged: (value) =>
+                  settings.setAvatarCaption(value, user: false),
+            ),
+            _AvatarCaptionField(
+              label: l10n.messageStyleSettingsPageUserAvatarCaption,
+              value: settings.userAvatarCaption,
+              onChanged: (value) =>
+                  settings.setAvatarCaption(value, user: true),
+            ),
+          ],
         ]),
       ],
     );
@@ -814,6 +839,51 @@ class _StyleRow extends StatelessWidget {
       ),
     );
   }
+}
+
+class _AvatarCaptionField extends StatefulWidget {
+  const _AvatarCaptionField({
+    required this.label,
+    required this.value,
+    required this.onChanged,
+  });
+
+  final String label;
+  final String value;
+  final ValueChanged<String> onChanged;
+
+  @override
+  State<_AvatarCaptionField> createState() => _AvatarCaptionFieldState();
+}
+
+class _AvatarCaptionFieldState extends State<_AvatarCaptionField> {
+  late final _controller = TextEditingController(text: widget.value);
+
+  @override
+  void didUpdateWidget(covariant _AvatarCaptionField oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.value != oldWidget.value && widget.value != _controller.text) {
+      _controller.text = widget.value;
+    }
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => IosFormTextField(
+    label: widget.label,
+    controller: _controller,
+    inlineLabel: true,
+    fieldWidth: 100,
+    inputFormatters: [
+      LengthLimitingTextInputFormatter(SettingsProvider.avatarCaptionLimit),
+    ],
+    onChanged: widget.onChanged,
+  );
 }
 
 class _SwitchRow extends StatelessWidget {
@@ -1322,7 +1392,7 @@ class _PreviewScene extends StatelessWidget {
     final gap = settings.bubbleGap;
     Widget sample(bool user) {
       final size = settings.chatAvatarSize;
-      final avatar = Container(
+      final avatarImage = Container(
         width: size,
         height: size,
         decoration: BoxDecoration(
@@ -1380,21 +1450,39 @@ class _PreviewScene extends StatelessWidget {
           ),
         ),
       );
-      final paws = !user && defaultTargetPlatform == TargetPlatform.iOS
-          ? const ThinkingPaws(thinking: false)
-          : null;
+      if (!settings.showUserAvatar) {
+        return Align(
+          alignment: user ? Alignment.centerRight : Alignment.centerLeft,
+          child: bubble,
+        );
+      }
+      final avatar = defaultTargetPlatform == TargetPlatform.iOS
+          ? AvatarCaption(
+              avatar: avatarImage,
+              user: user,
+              caption: user
+                  ? settings.userAvatarCaption
+                  : settings.assistantAvatarCaption,
+            )
+          : avatarImage;
       if (settings.chatAvatarBesideMessage) {
-        return Row(
-          mainAxisAlignment: user
-              ? MainAxisAlignment.end
-              : MainAxisAlignment.start,
-          crossAxisAlignment: CrossAxisAlignment.center,
-          children: [
-            if (!user) ...[avatar, const SizedBox(width: 6)],
-            Flexible(child: bubble),
-            if (paws != null) ...[const SizedBox(width: 4), paws],
-            if (user) ...[const SizedBox(width: 6), avatar],
-          ],
+        return Padding(
+          padding: user
+              ? EdgeInsets.only(left: size + 6)
+              : EdgeInsets.only(
+                  right: settings.assistantBubbleLayoutEnabled ? size + 6 : 0,
+                ),
+          child: Row(
+            mainAxisAlignment: user
+                ? MainAxisAlignment.end
+                : MainAxisAlignment.start,
+            crossAxisAlignment: CrossAxisAlignment.center,
+            children: [
+              if (!user) ...[avatar, const SizedBox(width: 6)],
+              Flexible(child: bubble),
+              if (user) ...[const SizedBox(width: 6), avatar],
+            ],
+          ),
         );
       }
       return Column(
@@ -1402,20 +1490,7 @@ class _PreviewScene extends StatelessWidget {
             ? CrossAxisAlignment.end
             : CrossAxisAlignment.start,
         mainAxisSize: MainAxisSize.min,
-        children: [
-          avatar,
-          const SizedBox(height: 6),
-          if (paws == null)
-            bubble
-          else
-            Row(
-              children: [
-                Flexible(child: bubble),
-                const SizedBox(width: 4),
-                paws,
-              ],
-            ),
-        ],
+        children: [avatar, const SizedBox(height: 6), bubble],
       );
     }
 

@@ -288,6 +288,8 @@ class SettingsProvider extends ChangeNotifier {
       'display_chat_assistant_bubble_tail_position_v1';
   static const String _chatAvatarBesideMessageKey =
       'display_chat_avatar_beside_message_v1';
+  static const _assistantAvatarCaptionKey = 'display_assistant_avatar_caption';
+  static const _userAvatarCaptionKey = 'display_user_avatar_caption';
   static const String _chatAvatarSizeKey = 'display_chat_avatar_size_v1';
   static const String _chatAvatarRadiusKey = 'display_chat_avatar_radius_v1';
   static const String _userBubbleSplitParagraphsKey =
@@ -694,6 +696,11 @@ class SettingsProvider extends ChangeNotifier {
   double get assistantBubbleTailPosition => _assistantBubbleTailPosition;
   bool _chatAvatarBesideMessage = false;
   bool get chatAvatarBesideMessage => _chatAvatarBesideMessage;
+  static const avatarCaptionLimit = 5;
+  String _assistantAvatarCaption = '♡';
+  String _userAvatarCaption = '♡';
+  String get assistantAvatarCaption => _assistantAvatarCaption;
+  String get userAvatarCaption => _userAvatarCaption;
   double _chatAvatarSize = 40;
   double get chatAvatarSize => _chatAvatarSize;
   double _chatAvatarRadius = 5;
@@ -1305,9 +1312,7 @@ class SettingsProvider extends ChangeNotifier {
     _showTimestampYear = prefs.getBool(_displayShowTimestampYearKey) ?? false;
     _showUserMessageActions =
         prefs.getBool(_displayShowUserMessageActionsKey) ?? true;
-    _showThinkingCards =
-        prefs.getBool(_displayShowThinkingCardsKey) ??
-        (defaultTargetPlatform != TargetPlatform.iOS);
+    _showThinkingCards = prefs.getBool(_displayShowThinkingCardsKey) ?? true;
     _showToolCards = prefs.getBool(_displayShowToolCardsKey) ?? true;
     _inlineChatImages = prefs.getBool(_inlineChatImagesKey) ?? false;
     _showChatImageInfo = prefs.getBool(_showChatImageInfoKey) ?? true;
@@ -1501,6 +1506,14 @@ class SettingsProvider extends ChangeNotifier {
         );
     _chatAvatarBesideMessage =
         prefs.getBool(_chatAvatarBesideMessageKey) ?? false;
+    _assistantAvatarCaption =
+        (prefs.getString(_assistantAvatarCaptionKey) ?? '♡').characters
+            .take(avatarCaptionLimit)
+            .toString();
+    _userAvatarCaption = (prefs.getString(_userAvatarCaptionKey) ?? '♡')
+        .characters
+        .take(avatarCaptionLimit)
+        .toString();
     _chatAvatarSize = (prefs.getDouble(_chatAvatarSizeKey) ?? 40.0).clamp(
       28.0,
       56.0,
@@ -3503,6 +3516,22 @@ class SettingsProvider extends ChangeNotifier {
     _chatAvatarBesideMessage = value;
     notifyListeners();
     await _preferences.setBool(_chatAvatarBesideMessageKey, value);
+  }
+
+  Future<void> setAvatarCaption(String caption, {required bool user}) async {
+    final value = caption.characters.take(avatarCaptionLimit).toString();
+    if (user) {
+      if (_userAvatarCaption == value) return;
+      _userAvatarCaption = value;
+    } else {
+      if (_assistantAvatarCaption == value) return;
+      _assistantAvatarCaption = value;
+    }
+    notifyListeners();
+    await _preferences.setString(
+      user ? _userAvatarCaptionKey : _assistantAvatarCaptionKey,
+      value,
+    );
   }
 
   Future<void> setChatAvatarSize(double value) async {
@@ -6118,8 +6147,8 @@ Requirements:
     }
   }
 
-  // On iOS, reasoning is available on demand from the chat message.
-  bool _showThinkingCards = defaultTargetPlatform != TargetPlatform.iOS;
+  // On iOS, the avatar caption opens the thinking card on demand.
+  bool _showThinkingCards = true;
   bool get showThinkingCards => _showThinkingCards;
   Future<void> setShowThinkingCards(bool v) async {
     if (_showThinkingCards == v) return;
@@ -7871,6 +7900,8 @@ Requirements:
     copy._userBubbleTailPosition = _userBubbleTailPosition;
     copy._assistantBubbleTailPosition = _assistantBubbleTailPosition;
     copy._chatAvatarBesideMessage = _chatAvatarBesideMessage;
+    copy._assistantAvatarCaption = _assistantAvatarCaption;
+    copy._userAvatarCaption = _userAvatarCaption;
     copy._chatAvatarSize = _chatAvatarSize;
     copy._chatAvatarRadius = _chatAvatarRadius;
     copy._userBubbleSplitParagraphs = _userBubbleSplitParagraphs;

@@ -36851,10 +36851,10 @@ abstract class AppLocalizations {
   /// **'Add draft bubble'**
   String get chatInputBarStageBubble;
 
-  /// Confirmation button below the draft bubbles, sending the collected text to the assistant in a single message.
+  /// Button below the staged message bubbles. Sends those drafts together to the assistant. Keep the exact lowercase English phrase in every locale.
   ///
   /// In en, this message translates to:
-  /// **'Send to AI'**
+  /// **'all into your heart'**
   String get chatInputBarSendStagedBubbles;
 
   /// Tooltip for removing one unsent bubble from the draft list.
@@ -36862,6 +36862,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Remove draft bubble'**
   String get chatInputBarRemoveStagedBubble;
+
+  /// Message Style avatar settings. Switch that shows or hides both the user and assistant avatars in chat.
+  ///
+  /// In en, this message translates to:
+  /// **'Show Avatars'**
+  String get messageStyleSettingsPageShowAvatars;
+
+  /// Message Style avatar settings on iOS. Label of the field that sets the text shown above the assistant avatar after reasoning.
+  ///
+  /// In en, this message translates to:
+  /// **'AI Avatar Caption'**
+  String get messageStyleSettingsPageAssistantAvatarCaption;
+
+  /// Message Style avatar settings on iOS. Label of the field that sets the text shown above the user avatar.
+  ///
+  /// In en, this message translates to:
+  /// **'User Avatar Caption'**
+  String get messageStyleSettingsPageUserAvatarCaption;
+
+  /// Only action in the voice bubble long-press menu on iOS. Toggles the voice transcript. Keep the exact lowercase English phrase in every locale.
+  ///
+  /// In en, this message translates to:
+  /// **'reveal the heart'**
+  String get chatMessageWidgetRevealVoiceText;
 }
 
 class _AppLocalizationsDelegate

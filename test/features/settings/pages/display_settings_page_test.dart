@@ -1,6 +1,9 @@
 import "../../../support/business_test_harness.dart";
+import 'package:Kelivo/core/providers/assistant_provider.dart';
 import 'package:Kelivo/core/providers/settings_provider.dart';
 import 'package:Kelivo/features/settings/pages/display_settings_page.dart';
+import 'package:Kelivo/features/settings/pages/message_style_settings_page.dart';
+import 'package:Kelivo/shared/widgets/ios_switch.dart';
 import 'package:Kelivo/shared/widgets/tip_icon.dart';
 import 'package:Kelivo/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
@@ -327,28 +330,50 @@ void main() {
     },
   );
 
-  testWidgets('chat item display page persists square chat avatar setting', (
+  testWidgets('square chat avatar setting lives on the message style page', (
     tester,
   ) async {
     final settings = SettingsProvider(createBusinessTestPreferences());
     addTearDown(settings.dispose);
     await settings.loaded;
 
-    await tester.pumpWidget(
-      ChangeNotifierProvider<SettingsProvider>.value(
-        value: settings,
-        child: const MaterialApp(
-          localizationsDelegates: AppLocalizations.localizationsDelegates,
-          supportedLocales: AppLocalizations.supportedLocales,
-          home: ChatItemDisplaySettingsPage(),
+    Future<void> openPage(Widget page) async {
+      await tester.pumpWidget(
+        MultiProvider(
+          providers: [
+            ChangeNotifierProvider.value(value: settings),
+            ChangeNotifierProvider(
+              create: (_) => AssistantProvider(
+                preferences: createBusinessTestPreferences(),
+              ),
+            ),
+          ],
+          child: MaterialApp(
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
+            home: page,
+          ),
         ),
-      ),
-    );
-    await tester.pumpAndSettle();
+      );
+      await tester.pumpAndSettle();
+    }
 
-    final squareAvatars = find.text('Square Chat Avatars');
+    final squareAvatars = find.byWidgetPredicate(
+      (widget) =>
+          widget is IosSwitch && widget.semanticLabel == 'Square Chat Avatars',
+    );
+    await openPage(const ChatItemDisplaySettingsPage());
+    expect(squareAvatars, findsNothing);
+    await openPage(const MessageStyleSettingsPage());
+    final avatarGroup = find.text('Avatars');
+    await tester.ensureVisible(avatarGroup);
+    await tester.pumpAndSettle();
+    await tester.tap(avatarGroup);
+    await tester.pumpAndSettle();
     expect(squareAvatars, findsOneWidget);
     expect(settings.squareChatAvatars, isTrue);
+    await tester.ensureVisible(squareAvatars);
+    await tester.pumpAndSettle();
     await tester.tap(squareAvatars);
     await tester.pumpAndSettle();
     expect(settings.squareChatAvatars, isFalse);

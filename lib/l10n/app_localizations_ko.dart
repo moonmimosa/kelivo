@@ -20723,8 +20723,20 @@ class AppLocalizationsKo extends AppLocalizations {
   String get chatInputBarStageBubble => '임시 말풍선 추가';
 
   @override
-  String get chatInputBarSendStagedBubbles => 'AI에게 한 번에 보내기';
+  String get chatInputBarSendStagedBubbles => 'all into your heart';
 
   @override
   String get chatInputBarRemoveStagedBubble => '임시 말풍선 삭제';
+
+  @override
+  String get messageStyleSettingsPageShowAvatars => '아바타 표시';
+
+  @override
+  String get messageStyleSettingsPageAssistantAvatarCaption => 'AI 아바타 문구';
+
+  @override
+  String get messageStyleSettingsPageUserAvatarCaption => '사용자 아바타 문구';
+
+  @override
+  String get chatMessageWidgetRevealVoiceText => 'reveal the heart';
 }
