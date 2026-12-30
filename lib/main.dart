@@ -1571,7 +1571,7 @@ class MyApp extends StatelessWidget {
                   );
                   final inputScope = DesktopImeConnection.wrap(appWithOverlays);
                   final scaledInputScope = AppTextScale(
-                    scale: ctx.watch<SettingsProvider>().appFontScale,
+                    scale: ctx.watch<SettingsProvider>().chatFontScale,
                     child: inputScope,
                   );
                   // Enforce app font as a default across the tree for Texts without explicit family

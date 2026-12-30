@@ -41,6 +41,7 @@ import '../../../utils/mcp_structured_image.dart';
 import '../../../utils/sandbox_path_resolver.dart';
 import '../../../utils/platform_utils.dart';
 import '../../../shared/responsive/screen_type_helper.dart';
+import '../../../shared/markdown/chat_text_scale.dart';
 import '../../../shared/markdown/markdown_with_code_highlight.dart';
 import 'package:Kelivo/shared/widgets/app_selection_area.dart';
 import '../../../shared/widgets/export_capture_scope.dart';
@@ -121,19 +122,13 @@ _Parsed _imageExportPartsFromMessage(
   String? textOverride,
 }) {
   final images = <ImagePart>[];
-  final docs = <_DocRef>[];
+  final docs = <FilePart>[];
   for (final part in message.parts) {
     if (part is ImagePart) {
       final uri = part.uri.trim();
       if (uri.isNotEmpty) images.add(part);
     } else if (part is FilePart) {
-      docs.add(
-        _DocRef(
-          path: part.uri,
-          fileName: part.name,
-          mime: part.mime ?? 'application/octet-stream',
-        ),
-      );
+      docs.add(part);
     }
   }
   final text = (textOverride ?? message.content).trim();
@@ -146,7 +141,7 @@ Future<void> _writeExportBlocks(
   required bool includeThinking,
   required bool includeTools,
   required String thinkingLabel,
-  required String deletedImageLabel,
+  required AppLocalizations l10n,
   required String Function(int) quoteMarker,
   required bool markdown,
   UiMessageText? uiText,
@@ -206,18 +201,14 @@ Future<void> _writeExportBlocks(
         buf.writeln(body);
         buf.writeln('');
       case ImagePart() when part == ImagePart.deleted:
-        buf.writeln(deletedImageLabel);
+        buf.writeln(l10n.storageAttachmentImageDeleted);
         buf.writeln('');
       case ImagePart(:final uri):
         final trimmed = uri.trim();
         if (trimmed.isEmpty) continue;
         await writeImage(trimmed);
-      case FilePart(:final name, :final mime):
-        if (markdown) {
-          buf.writeln('- $name  `(${mime ?? 'application/octet-stream'})`');
-        } else {
-          buf.writeln('- $name (${mime ?? 'application/octet-stream'})');
-        }
+      case FilePart():
+        buf.writeln(_exportFileLabel(part, l10n, markdown: markdown));
       case ReasoningPart(:final text):
         if (!includeThinking || text.trim().isEmpty) continue;
         wroteReasoningPart = true;
@@ -289,9 +280,7 @@ Future<String> exportMessageBlocksForTesting(
     includeThinking: showThinkingAndToolCards,
     includeTools: showThinkingAndToolCards,
     thinkingLabel: 'Thinking',
-    deletedImageLabel: lookupAppLocalizations(
-      locale,
-    ).storageAttachmentImageDeleted,
+    l10n: lookupAppLocalizations(locale),
     quoteMarker: lookupAppLocalizations(locale).selectionQuoteMarker,
     markdown: markdown,
     uiText: uiText,
@@ -949,7 +938,7 @@ Future<void> exportChatMessagesMarkdown(
         includeThinking: includeThinking,
         includeTools: showThinkingAndToolCards,
         thinkingLabel: thinkingLabel,
-        deletedImageLabel: l10n.storageAttachmentImageDeleted,
+        l10n: l10n,
         quoteMarker: l10n.selectionQuoteMarker,
         uiText: captures.projections[msg.id],
         markdown: true,
@@ -1080,7 +1069,7 @@ Future<void> exportChatMessagesTxt(
         includeThinking: includeThinking,
         includeTools: showThinkingAndToolCards,
         thinkingLabel: thinkingLabel,
-        deletedImageLabel: l10n.storageAttachmentImageDeleted,
+        l10n: l10n,
         quoteMarker: l10n.selectionQuoteMarker,
         uiText: captures.projections[msg.id],
         markdown: false,
@@ -1195,6 +1184,7 @@ Future<_ExportedImageResult?> _renderAndSaveMessageImage(
   message = uiCaptures.messages.single;
   final theme = Theme.of(context);
   final cs = theme.colorScheme;
+  final settings = context.read<SettingsProvider>();
   final l10n = AppLocalizations.of(context)!;
   final chatService = context.read<ChatService>();
   final title =
@@ -1228,7 +1218,8 @@ Future<_ExportedImageResult?> _renderAndSaveMessageImage(
         message: message,
         title: title,
         cs: cs,
-        chatFontScale: 1,
+        chatFontScale: settings.chatFontScale,
+        codeFontSize: settings.codeFontSize,
         showThinkingAndToolCards: showThinkingAndToolCards,
         expandThinkingContent: expandThinkingContent,
         collapseThinkingSteps: collapseThinkingSteps,
@@ -1261,6 +1252,7 @@ Future<_ExportedImageResult?> _renderAndSaveChatImage(
   messages = uiCaptures.messages;
   final theme = Theme.of(context);
   final cs = theme.colorScheme;
+  final settings = context.read<SettingsProvider>();
   final l10n = AppLocalizations.of(context)!;
   // Pre-render all Mermaid and SVG diagrams found in selected messages
   try {
@@ -1294,7 +1286,8 @@ Future<_ExportedImageResult?> _renderAndSaveChatImage(
             ? conversation.title
             : l10n.messageExportSheetDefaultTitle,
         cs: cs,
-        chatFontScale: 1,
+        chatFontScale: settings.chatFontScale,
+        codeFontSize: settings.codeFontSize,
         messages: messages,
         timestamp: conversation.updatedAt,
         showThinkingAndToolCards: showThinkingAndToolCards,
@@ -1363,7 +1356,10 @@ Future<_ExportedImageResult> _renderWidgetDirectly(
   progress.value = const ExportImageProgress(ExportImageStage.saving);
   final dir = await getTemporaryDirectory();
   final file = File(
-    '${dir.path}/chat-export-${DateTime.now().microsecondsSinceEpoch}.png',
+    p.join(
+      dir.path,
+      'chat-export-${DateTime.now().microsecondsSinceEpoch}.png',
+    ),
   );
   await file.writeAsBytes(result.pngBytes);
   return _ExportedImageResult(file, result.preview);
@@ -2493,7 +2489,8 @@ Widget buildExportedMessageCardForTesting(
           message: message,
           title: 'Export',
           cs: Theme.of(context).colorScheme,
-          chatFontScale: 1,
+          chatFontScale: context.read<SettingsProvider>().chatFontScale,
+          codeFontSize: context.read<SettingsProvider>().codeFontSize,
           showThinkingAndToolCards: showThinkingAndToolCards,
           expandThinkingContent: expandThinkingContent,
         ),
@@ -2505,6 +2502,7 @@ class _ExportedMessageCard extends StatelessWidget {
     required this.title,
     required this.cs,
     required this.chatFontScale,
+    required this.codeFontSize,
     this.showThinkingAndToolCards = false,
     this.expandThinkingContent = false,
     this.collapseThinkingSteps,
@@ -2514,6 +2512,7 @@ class _ExportedMessageCard extends StatelessWidget {
   final String title;
   final ColorScheme cs;
   final double chatFontScale;
+  final double? codeFontSize;
   final bool showThinkingAndToolCards;
   final bool expandThinkingContent;
   final bool? collapseThinkingSteps;
@@ -2553,13 +2552,10 @@ class _ExportedMessageCard extends StatelessWidget {
         isAssistant && (assistant?.useAssistantAvatar == true);
     final useAssistName = isAssistant && (assistant?.useAssistantName == true);
 
-    return MediaQuery(
-      // Respect chat font scale for export rendering
-      data: MediaQuery.of(context).copyWith(
-        textScaler: TextScaler.linear(
-          MediaQuery.textScalerOf(context).scale(1) * chatFontScale,
-        ),
-      ),
+    return ChatTextScale(
+      media: MediaQuery.of(context),
+      chatFontScale: chatFontScale,
+      codeFontSize: codeFontSize,
       child: Container(
         margin: EdgeInsets.all(containerMargin),
         padding: EdgeInsets.all(containerPadding),
@@ -2647,6 +2643,7 @@ class _ExportedChatImage extends StatelessWidget {
     required this.conversationTitle,
     required this.cs,
     required this.chatFontScale,
+    required this.codeFontSize,
     required this.messages,
     required this.timestamp,
     this.showThinkingAndToolCards = false,
@@ -2657,6 +2654,7 @@ class _ExportedChatImage extends StatelessWidget {
   final String conversationTitle;
   final ColorScheme cs;
   final double chatFontScale;
+  final double? codeFontSize;
   final List<ChatMessage> messages;
   final DateTime timestamp;
   final bool showThinkingAndToolCards;
@@ -2672,12 +2670,10 @@ class _ExportedChatImage extends StatelessWidget {
     final double containerMargin = isDesktop ? 5.0 : 6.0;
     final double containerPadding = isDesktop ? 5.0 : 6.0;
 
-    return MediaQuery(
-      data: MediaQuery.of(context).copyWith(
-        textScaler: TextScaler.linear(
-          MediaQuery.textScalerOf(context).scale(1) * chatFontScale,
-        ),
-      ),
+    return ChatTextScale(
+      media: MediaQuery.of(context),
+      chatFontScale: chatFontScale,
+      codeFontSize: codeFontSize,
       child: ClipRect(
         child: Container(
           margin: EdgeInsets.all(containerMargin),
@@ -2794,7 +2790,10 @@ class _ExportedBubble extends StatelessWidget {
       mdText.writeln('\n$label\n');
     }
     for (final d in parsed.docs) {
-      mdText.writeln('\n- ${d.fileName}  `(${d.mime})`');
+      mdText.writeln();
+      mdText.writeln(
+        _exportFileLabel(d, AppLocalizations.of(context)!, markdown: true),
+      );
     }
     final source = mdText.toString();
     final Widget contentWidget = source.trim().isNotEmpty
@@ -2996,17 +2995,21 @@ Future<void> _runWithExportingOverlay(
 class _Parsed {
   final String text;
   final List<ImagePart> images;
-  final List<_DocRef> docs;
+  final List<FilePart> docs;
   _Parsed(this.text, this.images, this.docs);
 }
 
-/// Display-only document ref (fileName/MIME). If future code reads [path],
-/// resolve via [SandboxPathResolver.fix] first — it may be a kelivo-file URI.
-class _DocRef {
-  final String path;
-  final String fileName;
-  final String mime;
-  _DocRef({required this.path, required this.fileName, required this.mime});
+String _exportFileLabel(
+  FilePart file,
+  AppLocalizations l10n, {
+  required bool markdown,
+}) {
+  final description = file.isDeleted
+      ? l10n.storageAttachmentFileDeleted
+      : file.mime ?? 'application/octet-stream';
+  return markdown
+      ? '- ${file.name}  `($description)`'
+      : '- ${file.name} ($description)';
 }
 
 class _ExportOptionTile extends StatelessWidget {

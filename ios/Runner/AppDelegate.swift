@@ -147,6 +147,9 @@
     }
 
     workspacePlugin = WorkspacePlugin.register(messenger: messenger, presenter: nil)
+    backgroundGenerationHandler.onContinuedProcessingChanged = { [weak self] active in
+      self?.workspacePlugin?.setContinuedProcessingActive(active)
+    }
   }
 
   /// Binds native features that require the scene's live Flutter view controller.

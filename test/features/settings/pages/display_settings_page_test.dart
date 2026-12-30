@@ -5,6 +5,7 @@ import 'package:Kelivo/features/settings/pages/display_settings_page.dart';
 import 'package:Kelivo/features/settings/pages/message_style_settings_page.dart';
 import 'package:Kelivo/shared/widgets/ios_switch.dart';
 import 'package:Kelivo/shared/widgets/tip_icon.dart';
+import 'package:Kelivo/shared/widgets/text_input_dialog.dart';
 import 'package:Kelivo/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -62,7 +63,7 @@ void main() {
       final drag = await tester.startGesture(track.center);
       await drag.moveBy(const Offset(-3, 0));
       await tester.pump();
-      expect(settings.appFontScale, 0.99);
+      expect(settings.chatFontScale, 0.99);
       await drag.up();
       await tester.pumpAndSettle();
       expect(tester.getRect(slider), track);
@@ -75,20 +76,20 @@ void main() {
       );
       await tap(increase);
       await tap(increase);
-      expect(settings.appFontScale, 1.01);
+      expect(settings.chatFontScale, 1.01);
       await tap(decrease);
-      expect(settings.appFontScale, 1);
+      expect(settings.chatFontScale, 1);
 
-      await settings.setAppFontScale(0.51);
+      await settings.setChatFontScale(0.51);
       await tester.pumpAndSettle();
       await tap(decrease);
       await tap(decrease);
-      expect(settings.appFontScale, 0.5);
-      await settings.setAppFontScale(1.49);
+      expect(settings.chatFontScale, 0.5);
+      await settings.setChatFontScale(1.49);
       await tester.pumpAndSettle();
       await tap(increase);
       await tap(increase);
-      expect(settings.appFontScale, 1.5);
+      expect(settings.chatFontScale, 1.5);
       await tap(decrease);
       await tester.binding.handlePopRoute();
       await tester.pumpAndSettle();
@@ -99,6 +100,57 @@ void main() {
       TargetPlatform.iOS,
     }),
   );
+
+  testWidgets('mobile accepts precise sizes and can resume following chat', (
+    tester,
+  ) async {
+    final settings = await openChatFontSize(tester);
+    tester.view.physicalSize = const Size(320, 640);
+    tester.platformDispatcher.textScaleFactorTestValue = 2;
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+    await tester.pumpAndSettle();
+    Finder inSheet(String text) => find.descendant(
+      of: find.byType(BottomSheet),
+      matching: find.text(text),
+    );
+    Future<void> edit(String label, String text) async {
+      await tester.tap(inSheet(label));
+      await tester.pumpAndSettle();
+      final field = find.descendant(
+        of: find.byType(TextInputDialog),
+        matching: find.byType(TextField),
+      );
+      await tester.enterText(field, text);
+      await tester.tap(find.text('OK'));
+      await tester.pumpAndSettle();
+    }
+
+    await edit('100%', '93,75');
+    expect(settings.chatFontScale, .9375);
+    await tester.tap(find.byTooltip('Increase Chat Font Size'));
+    await tester.pumpAndSettle();
+    expect(inSheet('94.75%'), findsOneWidget);
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
+    expect(find.text('94.75%'), findsOneWidget);
+
+    final row = find.text('Code Font Size');
+    await tester.ensureVisible(row);
+    await tester.pumpAndSettle();
+    await tester.tap(row);
+    await tester.pumpAndSettle();
+    expect(settings.codeFontSize, isNull);
+    await edit('12.32 px', '13.6');
+    expect(settings.codeFontSize, 13.6);
+    await tester.tap(find.byTooltip('Decrease Code Font Size'));
+    await tester.pumpAndSettle();
+    expect(settings.codeFontSize, 13.5);
+    await tester.tap(inSheet('Follow chat size'));
+    await tester.pumpAndSettle();
+    expect(settings.codeFontSize, isNull);
+    expect(settings.chatFontScale, .9475);
+    expect(inSheet('12.32 px'), findsOneWidget);
+  });
 
   testWidgets('vertical swipes across the font slider leave the size alone', (
     tester,
@@ -113,7 +165,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.pump(const Duration(milliseconds: 600));
     await tester.pumpAndSettle();
-    expect(settings.appFontScale, 1);
+    expect(settings.chatFontScale, 1);
     final prefs = await SharedPreferences.getInstance();
     expect(prefs.getDouble('display_chat_font_scale_v1'), isNull);
   });
@@ -132,7 +184,7 @@ void main() {
     await drag.up();
     await tester.pump(const Duration(milliseconds: 600));
     await tester.pumpAndSettle();
-    expect(settings.appFontScale, lessThan(1));
+    expect(settings.chatFontScale, lessThan(1));
   });
 
   testWidgets('a font slider tap tolerates movement below the drag threshold', (
@@ -148,7 +200,7 @@ void main() {
     await tap.up();
     await tester.pump(const Duration(milliseconds: 600));
     await tester.pumpAndSettle();
-    expect(settings.appFontScale, lessThan(1));
+    expect(settings.chatFontScale, lessThan(1));
   });
 
   testWidgets('chat font size controls stay reachable when the sample wraps', (
@@ -158,7 +210,7 @@ void main() {
     tester.view.physicalSize = const Size(360, 640);
     tester.platformDispatcher.textScaleFactorTestValue = 2;
     addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
-    await settings.setAppFontScale(1.28);
+    await settings.setChatFontScale(1.28);
     await tester.pumpAndSettle();
     final increase = find.byTooltip('Increase Global Font Size');
     final point = tester.getCenter(increase);
@@ -171,9 +223,9 @@ void main() {
         lessThanOrEqualTo(640),
       );
     }
-    expect(settings.appFontScale, 1.30);
+    expect(settings.chatFontScale, 1.30);
 
-    await settings.setAppFontScale(1);
+    await settings.setChatFontScale(1);
     await tester.pumpAndSettle();
     final decrease = find.byTooltip('Decrease Global Font Size');
     final minus = tester.getCenter(decrease);
@@ -182,7 +234,7 @@ void main() {
     expect(tester.getCenter(decrease), minus);
     await tester.tapAt(minus);
     await tester.pumpAndSettle();
-    expect(settings.appFontScale, 0.98);
+    expect(settings.chatFontScale, 0.98);
   });
 
   testWidgets('input background opacity sheet shows light and dark controls', (

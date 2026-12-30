@@ -350,7 +350,15 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String storageSpaceDeleteUploadsConfirmMessage(int count) {
-    return '$count öğe ve bunlarla ilişkili sohbet ek kopyaları silinsin mi? Bu ekler artık sohbet geçmişinde kullanılamayacak.';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'Seçili $count ek ve sohbet kopyaları silinsin mi? Etkilenen tüm sohbetler metinlerini koruyacak ve bu ekleri silinmiş olarak işaretleyecek. Diğer özelliklerin ihtiyaç duyduğu ekler korunacak.',
+      one:
+          'Seçili $count ek ve sohbet kopyaları silinsin mi? Etkilenen tüm sohbetler metinlerini koruyacak ve bu ekleri silinmiş olarak işaretleyecek. Diğer özelliklerin ihtiyaç duyduğu ekler korunacak.',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -2697,6 +2705,12 @@ class AppLocalizationsTr extends AppLocalizations {
   String get messageMoreSheetRenderWebView => 'Web Görünümünde İşle';
 
   @override
+  String get messageMoreSheetRegenerateSpeech => 'Konuşmayı Yeniden Oluştur';
+
+  @override
+  String get ttsNoReadableText => 'Bu yanıtta sesli okunacak metin yok.';
+
+  @override
   String get messageMoreSheetNotImplemented => 'Henüz uygulanmadı';
 
   @override
@@ -2909,16 +2923,6 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get chatMessageWidgetTranslateTooltip => 'Çevir';
-
-  @override
-  String get chatMessageWidgetVoiceShowText => 'Metni göster';
-
-  @override
-  String get chatMessageWidgetVoiceTextTitle => 'Metni gizle';
-
-  @override
-  String get chatMessageWidgetTranslationAttribution =>
-      'Kar sessiz, kalbi çevirmek zor…';
 
   @override
   String get chatMessageWidgetBuiltinSearchHideNote =>
@@ -4219,6 +4223,15 @@ class AppLocalizationsTr extends AppLocalizations {
   String get modelSpecFormAudioMode => 'Ses';
 
   @override
+  String modelSpecFormRelayAudioTitle(String host) {
+    return 'Ses $host adresine gönderilsin mi?';
+  }
+
+  @override
+  String get modelSpecFormRelayAudioMessage =>
+      'Bu modeli kullandığınızda, geçerli mesajdaki ve sohbet geçmişindeki ses ekleri bu üçüncü taraf sağlayıcıya gönderilir. Bu deneysel özellik çalışmayabilir ve ek ücrete tabi olabilir. Yalnızca sağlayıcıya güveniyorsanız etkinleştirin.';
+
+  @override
   String get modelSpecFormVideoMode => 'Video';
 
   @override
@@ -4529,6 +4542,150 @@ class AppLocalizationsTr extends AppLocalizations {
       'Her eşik için farklı bir pozitif tam sayı kullanın. Temel fiyat dahil her kademe için negatif olmayan giriş ve çıkış fiyatları girin.';
 
   @override
+  String get timePricingTitle => 'Zaman bazlı fiyatlandırma';
+
+  @override
+  String get timePricingEnabled => 'Zaman bazlı fiyatlandırmayı etkinleştir';
+
+  @override
+  String timePricingCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count dönem',
+      one: '1 dönem',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get timePricingZone => 'Faturalama saat dilimi';
+
+  @override
+  String get timePricingLocal => 'Cihaz saat dilimi';
+
+  @override
+  String get timePricingBeijing => 'Pekin';
+
+  @override
+  String get timePricingSearch => 'Şehir veya saat dilimi ara';
+
+  @override
+  String get timePricingPeriods => 'Fiyatlandırma dönemleri';
+
+  @override
+  String get timePricingAdd => 'Dönem ekle';
+
+  @override
+  String get timePricingEdit => 'Dönemi düzenle';
+
+  @override
+  String get timePricingRemove => 'Dönemi sil';
+
+  @override
+  String get timePricingRemoved => 'Dönem silindi';
+
+  @override
+  String get timePricingInactive =>
+      'Tüm istekler normal fiyattan ücretlendirilir. Bunu kapatmak dönemlerinizi korur.';
+
+  @override
+  String get timePricingHint =>
+      'Her isteğin gönderildiği zaman ücretini belirler. Bu dönemlerin dışında ve hariç tutulan tarihlerde normal fiyatlar geçerlidir.';
+
+  @override
+  String get timePricingEmpty =>
+      'En az bir dönem ekleyin veya zaman bazlı fiyatlandırmayı kapatın.';
+
+  @override
+  String get timePricingExcluded => 'Hariç tutulan tarihler';
+
+  @override
+  String get timePricingExcludeHint =>
+      'Resmî tatiller gibi gün boyu normal fiyattan ücretlendirilecek tarihleri seçin.';
+
+  @override
+  String timePricingDates(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count gün',
+      one: '1 gün',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get timePricingStart => 'Başlangıç saati';
+
+  @override
+  String get timePricingEnd => 'Bitiş saati';
+
+  @override
+  String get timePricingNoZones => 'Eşleşen saat dilimi yok';
+
+  @override
+  String get timePricingNextDay => 'Ertesi gün';
+
+  @override
+  String get timePricingNightHint =>
+      'Dönemin başladığı günleri seçin. Ertesi gün sona erer.';
+
+  @override
+  String get timePricingWeekdays => 'Pzt–Cum';
+
+  @override
+  String get timePricingWeekend => 'Cmt–Paz';
+
+  @override
+  String get timePricingFactor => 'Fiyat çarpanı';
+
+  @override
+  String get timePricingFactorHint =>
+      'Normal fiyatın iki katı için 2, yarı fiyat için 0,5 kullanın.';
+
+  @override
+  String get timePricingInvalidFactor => 'Negatif olmayan bir çarpan girin.';
+
+  @override
+  String get timePricingSelectDay => 'En az bir gün seçin.';
+
+  @override
+  String get timePricingEqualTimes =>
+      'Başlangıç ve bitiş saatleri farklı olmalıdır.';
+
+  @override
+  String timePricingOverlap(String period) {
+    return '$period ile çakışıyor. Saati veya günleri değiştirin.';
+  }
+
+  @override
+  String get timePricingPreview => 'Maliyet önizlemesi';
+
+  @override
+  String get timePricingTime => 'İstek zamanı';
+
+  @override
+  String get timePricingRegular => 'Normal fiyat';
+
+  @override
+  String get timePricingMissing =>
+      'Maliyeti önizlemek için bir model fiyatı ayarlayın.';
+
+  @override
+  String timePricingSample(String input, String output) {
+    return '$input giriş · $output çıkış';
+  }
+
+  @override
+  String get timePricingInvalidTokens =>
+      'Tam sayı ve negatif olmayan token sayıları kullanın. Önbellek isabetleri girişi aşamaz.';
+
+  @override
+  String get timePricingSampleHint =>
+      'Bu önizleme modelin listelenen fiyatlarını kullanır. Hiçbir istek göndermez ve kullanım istatistiklerini etkilemez.';
+
+  @override
   String get tokenUsagePriceTier => 'Fiyatlandırma kademesi';
 
   @override
@@ -4647,6 +4804,154 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get providerDetailDisabled => 'Devre dışı';
+
+  @override
+  String get providerQuotaTitle => 'Kota ve bakiye';
+
+  @override
+  String get providerQuotaSubscription => 'Abonelik kotası';
+
+  @override
+  String get providerQuotaEnable => 'Kota ve bakiyeyi sorgula';
+
+  @override
+  String get providerQuotaEnableHint =>
+      'Model seçicide göster ve az kaldığında sohbette uyar.';
+
+  @override
+  String get providerQuotaMethod => 'Sorgulama yöntemi';
+
+  @override
+  String providerQuotaAutomatic(String provider) {
+    return 'Otomatik · $provider';
+  }
+
+  @override
+  String get providerQuotaCustom => 'Özel istek';
+
+  @override
+  String providerQuotaHost(String host) {
+    return 'API Base URL\'den tanınır. Sorgu, API anahtarını yalnızca $host adresine gönderir.';
+  }
+
+  @override
+  String get providerQuotaSameHost =>
+      'HTTPS kullanın ve alan adı API Base URL ile aynı olsun.';
+
+  @override
+  String get providerQuotaDetect => 'Bir kez algıla';
+
+  @override
+  String get providerQuotaUnknown =>
+      'Bu aktarma servisinin bakiye sorgusunu destekleyip desteklemediğini kontrol edin.';
+
+  @override
+  String get providerQuotaRelay =>
+      'Bu bakiyeyi aktarma servisi bildirir. Ayrıntılar için panelini kontrol edin.';
+
+  @override
+  String get providerQuotaNoApi => 'Desteklenen sorgu uç noktası bulunamadı.';
+
+  @override
+  String get providerQuotaVisit => 'Paneli aç';
+
+  @override
+  String get providerQuotaInvalidKey =>
+      'Geçersiz API anahtarı. Anahtarınızı kontrol edin.';
+
+  @override
+  String get providerQuotaNoSubscription =>
+      'Bu anahtarın OpenCode Go aboneliği yok.';
+
+  @override
+  String get providerQuotaOffline =>
+      'Bağlantı kurulamadı. Çevrimiçi olunca güncellenecek.';
+
+  @override
+  String get providerQuotaInvalidResponse =>
+      'Kullanım okunamadı. API yanıtı değişmiş olabilir.';
+
+  @override
+  String providerQuotaAt(String time) {
+    return '$time verileri';
+  }
+
+  @override
+  String get providerQuotaJustNow => 'Az önce güncellendi';
+
+  @override
+  String get providerQuotaUsed => 'Kullanılan';
+
+  @override
+  String get providerQuotaRemaining => 'Kalan';
+
+  @override
+  String get providerQuotaWeek => 'Haftalık';
+
+  @override
+  String get providerQuotaMonth => 'Aylık';
+
+  @override
+  String providerQuotaHours(String count) {
+    return '$count sa';
+  }
+
+  @override
+  String get providerQuotaNotStarted => 'Sayaç başlamadı';
+
+  @override
+  String providerQuotaResets(String time) {
+    return '$time sıfırlanır';
+  }
+
+  @override
+  String providerQuotaInMinutes(String minutes) {
+    return '$minutes dk sonra sıfırlanır';
+  }
+
+  @override
+  String providerQuotaInHours(String hours, String minutes) {
+    return '$hours sa $minutes dk sonra sıfırlanır';
+  }
+
+  @override
+  String get providerQuotaDue => 'Sıfırlama bekleniyor';
+
+  @override
+  String get providerQuotaExhausted => 'Tükendi';
+
+  @override
+  String providerQuotaTopUp(String amount) {
+    return 'Ödenen $amount';
+  }
+
+  @override
+  String providerQuotaGift(String amount) {
+    return 'Bonus $amount';
+  }
+
+  @override
+  String get providerQuotaSwitch => 'Model değiştir';
+
+  @override
+  String get providerQuotaContinue => 'Model değiştir ve yeniden dene';
+
+  @override
+  String providerQuotaEmpty(String provider) {
+    return '$provider kotası tükendi';
+  }
+
+  @override
+  String providerQuotaInsufficient(String provider) {
+    return '$provider bakiyesi yetersiz';
+  }
+
+  @override
+  String get providerQuotaTryLater =>
+      'Daha sonra tekrar deneyin veya başka bir model seçin.';
+
+  @override
+  String get providerQuotaRaw => 'Orijinal hata';
 
   @override
   String get providerDetailBalanceOff => 'Kapalı';
@@ -4801,6 +5106,13 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get providerDetailPageShowTooltip => 'Göster';
+
+  @override
+  String get providerDetailPageCopyApiKey => 'API anahtarını kopyala';
+
+  @override
+  String get providerDetailPageCopyApiKeyFailed =>
+      'API anahtarı kopyalanamadı. Lütfen tekrar deneyin.';
 
   @override
   String get providerDetailPageApiPathLabel => 'API Yolu';
@@ -5907,25 +6219,6 @@ class AppLocalizationsTr extends AppLocalizations {
       'Sohbet mesajlarında kullanıcı avatarını göster';
 
   @override
-  String get displaySettingsPageSquareChatAvatarsTitle =>
-      'Sohbet avatarları kare olsun';
-
-  @override
-  String get displaySettingsPageSquareChatAvatarsSubtitle =>
-      'Kapalıyken sohbet avatarları daire şeklinde görünür';
-
-  @override
-  String get bottomToolsSheetCall => 'Sesli arama';
-
-  @override
-  String get callhomeConnectNianlun =>
-      'Önce bu asistanın ayarlarından Nianlun bağlantısını kurun.';
-
-  @override
-  String get callhomeOpenFailed =>
-      'Arama uygulaması açılamadı. Ağ bağlantınızı kontrol edin.';
-
-  @override
   String get displaySettingsPageShowUserNameTimestampTitle =>
       'Kullanıcı Adı ve Zaman Damgasını Göster';
 
@@ -5935,10 +6228,6 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get displaySettingsPageShowUserNameTitle => 'Kullanıcı Adını Göster';
-
-  @override
-  String get displaySettingsPageShowTimestampYearTitle =>
-      'Mesaj saatinde yılı göster';
 
   @override
   String get displaySettingsPageShowUserTimestampTitle =>
@@ -6005,6 +6294,26 @@ class AppLocalizationsTr extends AppLocalizations {
   @override
   String get displaySettingsPageShowThinkingCardsSubtitle =>
       'Kapalıyken düşünme süreci kartları sohbette gizlenir.';
+
+  @override
+  String get displaySettingsShowThinkingTranslation =>
+      'Düşünme çevirisi düğmesini göster';
+
+  @override
+  String get displaySettingsThinkingTranslationHint =>
+      'Her düşünme adımından sonra bir çeviri düğmesi göster. Yalnızca dokunulduğunda o adım çeviri modeline gönderilir.';
+
+  @override
+  String get reasoningTranslationStart => 'Bu düşünme adımını çevir';
+
+  @override
+  String get reasoningTranslationCollapse => 'Çeviriyi gizle';
+
+  @override
+  String get reasoningTranslationExpand => 'Çeviriyi göster';
+
+  @override
+  String get reasoningTranslationRetry => 'Yeniden çevir';
 
   @override
   String get displaySettingsPageShowToolCardsTitle => 'Araç Kartlarını Göster';
@@ -6255,6 +6564,13 @@ class AppLocalizationsTr extends AppLocalizations {
   String get displaySettingsPageChatFontSizeTitle => 'Genel Yazı Boyutu';
 
   @override
+  String get displaySettingsPageCodeFontSizeTitle => 'Kod Yazı Tipi Boyutu';
+
+  @override
+  String get displaySettingsPageCodeFontSizeFollow =>
+      'Sohbet boyutunu takip et';
+
+  @override
   String get displaySettingsPageAutoScrollEnableTitle =>
       'Otomatik olarak alta takip et';
 
@@ -6350,7 +6666,14 @@ class AppLocalizationsTr extends AppLocalizations {
   String get displaySettingsPageCodeFontTitle => 'Kod Yazı Tipi';
 
   @override
+  String get displaySettingsPageTerminalFontTitle => 'Terminal Yazı Tipi';
+
+  @override
   String get fontPickerChooseLocalFile => 'Yerel Dosya Seç';
+
+  @override
+  String get fontPickerImportFailed =>
+      'Bu yazı tipi uygulanamadı. Geçerli bir TTF veya OTF dosyası seçin.';
 
   @override
   String get desktopFontLoading => 'Yazı tipleri yükleniyor…';
@@ -6962,6 +7285,14 @@ class AppLocalizationsTr extends AppLocalizations {
       'Oluşturulmuş ağ sesini TTS hizmetine yeniden istek göndermeden tekrar oynat.';
 
   @override
+  String get ttsSettingsRegenerateSpeechTitle =>
+      '“Konuşmayı Yeniden Oluştur”u Göster';
+
+  @override
+  String get ttsSettingsRegenerateSpeechDescription =>
+      'Bu eylemi asistan yanıtlarının menüsüne ekler. Konuşmayı yeniden oluşturmak TTS hizmetinden yeni ses ister ve ücretlere yol açabilir.';
+
+  @override
   String get ttsSettingsTextSelectionSection => 'Metin Seçimi';
 
   @override
@@ -7017,6 +7348,10 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get ttsFloatingReplayTooltip => 'Tekrar oynat';
+
+  @override
+  String get ttsFloatingInterrupted =>
+      'Sesli okuma durdu. Bu bölümden devam etmek için ‘Yeniden dene’ye dokunun.';
 
   @override
   String get ttsFloatingRewind15Tooltip => '15 saniye geri';
@@ -7589,6 +7924,48 @@ class AppLocalizationsTr extends AppLocalizations {
   @override
   String get assistantEditLocalToolCalendarCreateSubtitle =>
       'Onayınızla bu cihazda takvim etkinlikleri oluşturur, takvim izni gerektirir.';
+
+  @override
+  String get assistantEditLocalToolCalendarUpdateTitle => 'Etkinliği Düzenle';
+
+  @override
+  String get assistantEditLocalToolCalendarUpdateSubtitle =>
+      'Takvim erişimiyle tek seferlik etkinlikleri düzenleyin. Tam Erişim otomatik düzenlemelere izin verir.';
+
+  @override
+  String get assistantEditLocalToolCalendarDeleteTitle => 'Etkinliği Sil';
+
+  @override
+  String get assistantEditLocalToolCalendarDeleteSubtitle =>
+      'Takvim erişimiyle tek seferlik etkinlikleri silin. Her silmeyi siz onaylamalısınız.';
+
+  @override
+  String get calendarApprovalTitle => 'Başlık';
+
+  @override
+  String get calendarApprovalDescription => 'Notlar';
+
+  @override
+  String get calendarApprovalLocation => 'Konum';
+
+  @override
+  String get calendarApprovalStart => 'Başlangıç';
+
+  @override
+  String get calendarApprovalEnd => 'Bitiş';
+
+  @override
+  String get calendarApprovalAllDay => 'Tüm gün';
+
+  @override
+  String get calendarApprovalTimed => 'Belirli saatli';
+
+  @override
+  String get calendarApprovalReminders =>
+      'Hatırlatıcılar (başlangıçtan kaç dakika önce)';
+
+  @override
+  String get calendarApprovalEndExclusive => 'Bitiş tarihi hariç';
 
   @override
   String get assistantEditLocalToolLocationTitle => 'Mevcut Konum';
@@ -9406,7 +9783,11 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get worldBookEntryKeywordsHint =>
-      'Bir anahtar kelime yazın ve eklemek için + simgesine dokunun.';
+      'Anahtar sözcükleri virgülle ayırın, ardından eklemek için + veya Enter\'a basın.';
+
+  @override
+  String get worldBookEntryRegexHint =>
+      'Bir desen eklemek için + veya Enter\'a basın. Virgüller desende kalır.';
 
   @override
   String get worldBookEntryKeywordInputHint => 'Bir anahtar kelime yazın';
@@ -10153,41 +10534,6 @@ class AppLocalizationsTr extends AppLocalizations {
   @override
   String get messageStyleSettingsPageAssistantSplitParagraphs =>
       'Yapay zekâ mesajlarını boş satırlardan böl';
-
-  @override
-  String get messageStyleSettingsPageUserSplitParagraphs =>
-      'Mesajlarımı boş satırlardan böl';
-
-  @override
-  String get messageStyleSettingsPageBubbleGap => 'Balon aralığı';
-
-  @override
-  String get messageStyleSettingsPageBubbleHorizontalPadding => 'Yan boşluk';
-
-  @override
-  String get messageStyleSettingsPageBubbleVerticalPadding =>
-      'Üst ve alt boşluk';
-
-  @override
-  String get messageStyleSettingsPageBubbleTails => 'Balon kuyruklarını göster';
-
-  @override
-  String get messageStyleSettingsPageUserTailPosition =>
-      'Kullanıcı kuyruğunun konumu';
-
-  @override
-  String get messageStyleSettingsPageAssistantTailPosition =>
-      'Yapay zekâ kuyruğunun konumu';
-
-  @override
-  String get messageStyleSettingsPageAvatarBesideMessage =>
-      'Avatarlar mesajların yanında';
-
-  @override
-  String get messageStyleSettingsPageAvatarSize => 'Avatar boyutu';
-
-  @override
-  String get messageStyleSettingsPageAvatarRadius => 'Avatar köşe yarıçapı';
 
   @override
   String get messageStyleSettingsPageAssistantSplitParagraphsSubtitle =>
@@ -12878,6 +13224,13 @@ class AppLocalizationsTr extends AppLocalizations {
       'Mevcut görevleri tamamlamak için süre isteyin. Ek arka plan desteği için konumu veya sessiz sesi ayrıca etkinleştirin.';
 
   @override
+  String get backgroundContinuedProcessing => 'Arka planda devam eden işlem';
+
+  @override
+  String get backgroundContinuedProcessingDetail =>
+      'Uygulamadan ayrıldığınızda sohbetlerin ve araç çağrılarının çalışmaya devam etmesini iOS\'tan isteyin. Bunları sistem ilerleme kartından durdurabilirsiniz. Ne kadar süre çalışabileceklerine iOS karar verir.';
+
+  @override
   String get backgroundNotifications => 'Görev bildirimleri';
 
   @override
@@ -14337,6 +14690,24 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get markdownCodeLabel => 'Kod';
+
+  @override
+  String get markdownFullScreen => 'Tam ekran';
+
+  @override
+  String get markdownReaderRotate => 'Görünümü döndür';
+
+  @override
+  String get markdownReaderFitWidth => 'Genişliğe sığdır';
+
+  @override
+  String get markdownReaderZoomIn => 'Yakınlaştır';
+
+  @override
+  String get markdownReaderZoomOut => 'Uzaklaştır';
+
+  @override
+  String get markdownReaderActualSize => 'Gerçek boyut';
 
   @override
   String get markdownDetailsLabel => 'Ayrıntılar';
@@ -18257,18 +18628,28 @@ class AppLocalizationsTr extends AppLocalizations {
       'Bu görsel bu cihazdan silinsin mi? Aşağıda listelenen sohbetler mesajlarını koruyacak, ancak görsel artık görüntülenemeyecek veya gönderilemeyecek.';
 
   @override
-  String get storageAttachmentImageRetained =>
-      'Görsel korundu. Kullanımı değişti veya başka bir özellik tarafından hâlâ gerekli.';
+  String get storageAttachmentRetained =>
+      'Ek korundu. Kullanımı değişti veya başka bir özellik hâlâ ona ihtiyaç duyuyor.';
 
   @override
   String get storageAttachmentImageDeleted => 'Görsel silindi';
+
+  @override
+  String get storageAttachmentFileDeleted => 'Dosya silindi';
+
+  @override
+  String get storageAttachmentDeleting => 'Ekler siliniyor…';
+
+  @override
+  String get storageAttachmentFilesCleanupHint =>
+      'Silmek için dosyaları seçin, sohbet ekleri dahil. Kullanımdaki tüm dosyaları korumak için “Kullanılmayanları temizle”yi kullanın.';
 
   @override
   String get storageAttachmentImagesCleanupHint =>
       'Silmek için fotoğrafları seçin. Orijinal mesajı görüntülemek için fotoğrafın altındaki sohbet adına dokunun.';
 
   @override
-  String get storageImagesShowUsage => 'Kullanım ayrıntıları';
+  String get storageAttachmentShowUsage => 'Kullanım ayrıntıları';
 
   @override
   String storageImagesConfirmRemoval(int count, int chats) {
@@ -18289,19 +18670,39 @@ class AppLocalizationsTr extends AppLocalizations {
   }
 
   @override
-  String storageImagesKeptCount(int count) {
+  String storageFilesConfirmRemoval(int count, int chats) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'Seçili $count görsel korunacak.',
-      one: 'Seçili $count görsel korunacak.',
+      other: '$count yerel dosya silinsin mi?',
+      one: '$count yerel dosya silinsin mi?',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      chats,
+      locale: localeName,
+      other:
+          '$chats sohbet dosya adlarını koruyacak ve “Dosya silindi” gösterecek.',
+      one:
+          '$chats sohbet dosya adlarını koruyacak ve “Dosya silindi” gösterecek.',
+      zero: 'Bu dosyaları hiçbir sohbet kullanmıyor.',
+    );
+    return '$_temp0 $_temp1';
+  }
+
+  @override
+  String storageAttachmentKeptCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Seçili $count ek korunacak.',
+      one: 'Seçili $count ek korunacak.',
     );
     return '$_temp0';
   }
 
   @override
-  String get storageAttachmentImageCopiesPending =>
-      'Görsel silindi. Kelivo sohbet kopyalarını temizlemeyi yeniden deneyecek.';
+  String get storageAttachmentCopiesPending =>
+      'Ekler silindi. Kelivo sohbet kopyalarını temizlemeyi yeniden deneyecek.';
 
   @override
   String get storageAttachmentImageFrozen =>
@@ -19017,6 +19418,83 @@ class AppLocalizationsTr extends AppLocalizations {
       'Ne oluşturmak istediğinizi açıklayın. İlk istemi göndermek, sonuç ve sonraki düzenlemeler için bir konu başlatır.';
 
   @override
+  String get creationReferenceMedia => 'Referanslar';
+
+  @override
+  String get creationAddMedia => 'Referans ekle';
+
+  @override
+  String get creationReferenceVideo => 'Referans video';
+
+  @override
+  String get creationPickVideo => 'Video seç';
+
+  @override
+  String get creationUseVideo => 'Referans video olarak kullan';
+
+  @override
+  String get creationVideoLink => 'Video URL\'si';
+
+  @override
+  String get creationVideoLinkOrAsset => 'Video URL\'si veya varlık ID\'si';
+
+  @override
+  String get creationVideoLinkHint =>
+      'Yalnızca bu sağlayıcıya gönderilir. Yeniden denemek için bağlantıyı tekrar girin.';
+
+  @override
+  String creationVideoReenter(int index) {
+    return 'Video $index bağlantısını yeniden girin';
+  }
+
+  @override
+  String creationVideoLimit(int count, int seconds) {
+    return 'En fazla $count video · toplam $seconds sn';
+  }
+
+  @override
+  String creationVideoLocalLimit(int min, int max, int size) {
+    return 'MP4 veya MOV, klip başına $min–$max sn, her biri en fazla $size MB.';
+  }
+
+  @override
+  String get creationVideoUnsupported =>
+      'Videoyu kaldırın veya videoyu kabul eden bir modele geçin.';
+
+  @override
+  String creationVideoDurationLimit(int seconds) {
+    return 'Giriş ve çıkış videoları toplamda en fazla $seconds sn olabilir.';
+  }
+
+  @override
+  String get creationReferenceMediaDrop => 'Referans eklemek için bırakın';
+
+  @override
+  String creationKeptMedia(int count) {
+    return '$count referans korundu';
+  }
+
+  @override
+  String get creationRecentVideos => 'Son videolar';
+
+  @override
+  String get creationMediaUse => 'Referans modu';
+
+  @override
+  String get creationVideoLinkRequired =>
+      'Bu model için bir video URL\'si kullanın.';
+
+  @override
+  String get creationVideoLinkMissing => 'Video bağlantısı kaydedilmedi';
+
+  @override
+  String get creationRecentVideosEmpty => 'Son video yok';
+
+  @override
+  String get creationVideoDifferentProvider =>
+      'Video bağlantısını kaldırın veya eklediğiniz sağlayıcıya geri dönün.';
+
+  @override
   String get creationAddReference => 'Referans görsel ekle';
 
   @override
@@ -19059,7 +19537,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get creationVideoReferenceLimitHelp =>
-      'Bu video modeli için referans görsel modunu gizlemek üzere sıfıra ayarlayın.';
+      'Bu video modeli için referans görsellerini devre dışı bırakmak üzere sıfıra ayarlayın.';
 
   @override
   String creationKeptImageCount(int count) {
@@ -20583,11 +21061,21 @@ class AppLocalizationsTr extends AppLocalizations {
   }
 
   @override
+  String get tokenUsageConversationTotals => 'Sohbet toplamları';
+
+  @override
   String get tokenUsageConversationCost => 'Sohbet toplamı';
 
   @override
   String get tokenUsagePricedConversationCost =>
       'Sohbet toplamı (yalnızca fiyatlandırılmış)';
+
+  @override
+  String get tokenUsagePricedCost => 'Maliyet (yalnızca fiyatlandırılmış)';
+
+  @override
+  String get tokenUsageShowConversationTokens =>
+      'Kullanım ayrıntılarında sohbet token\'larını göster';
 
   @override
   String get tokenUsageShowConversationCost =>
@@ -21089,7 +21577,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get toolApprovalFullAccessScope =>
-      'Üst sohbet ve tüm alt görevleri için bekleyen istekleri onaylar.';
+      'Takvim silmeleri hariç, ana sohbet ve alt görevlerindeki bekleyen istekleri onaylar.';
 
   @override
   String get appControlSubagentLimit =>
@@ -21300,36 +21788,548 @@ class AppLocalizationsTr extends AppLocalizations {
   String get subagentSend => 'Talimat gönder';
 
   @override
-  String get statsPageRangePreviousMonth => 'Geçen Ay';
+  String get chatArchiveTitle => 'Arşivlenen sohbetler';
 
   @override
-  String get statsPageRangePreviousQuarter => 'Geçen Çeyrek';
+  String get chatArchiveAction => 'Arşivle';
+
+  @override
+  String chatArchiveSuccess(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count sohbet arşivlendi',
+      one: '1 sohbet arşivlendi',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get chatArchiveAutoDelete => 'Otomatik sil';
+
+  @override
+  String get chatArchiveForever => 'Sonsuza kadar sakla';
+
+  @override
+  String chatArchivePeriod(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '$days gün',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String chatArchiveAutoDeleteConfirm(int days) {
+    return 'Bu cihazda, sohbetler arşivlendikten $days gün sonra kalıcı olarak silinir. Bu, yedeklerden geri yüklenen sohbetleri de kapsar. Bu süreyi aşmış sohbetler şimdi silinecek.';
+  }
+
+  @override
+  String chatArchiveArchivedOn(String date) {
+    return '$date tarihinde arşivlendi';
+  }
+
+  @override
+  String chatArchiveDeletesOn(String date) {
+    return '$date tarihinde silinecek';
+  }
+
+  @override
+  String get chatArchiveRestore => 'Geri yükle';
+
+  @override
+  String get chatArchiveRestored => 'Sohbet geri yüklendi';
+
+  @override
+  String get chatArchiveDelete => 'Kalıcı olarak sil';
+
+  @override
+  String chatArchiveDeleteConfirm(String title) {
+    return '“$title” ve tüm mesajları kalıcı olarak silinsin mi? Bu işlem geri alınamaz.';
+  }
+
+  @override
+  String get chatArchiveEmpty => 'Arşivlenmiş sohbet yok';
+
+  @override
+  String get chatArchiveFailed =>
+      'Arşiv güncellenemedi. Lütfen tekrar deneyin.';
+
+  @override
+  String get chatArchiveBusy =>
+      'Bu sohbetleri arşivlemeden önce yanıtların tamamlanmasını bekleyin.';
+
+  @override
+  String get chatArchiveOpenHint =>
+      'Bu sohbeti açmak için Ayarlar → Arşivlenmiş sohbetler bölümünde geri yükleyin.';
+
+  @override
+  String get modelApiProtocol => 'API protokolü';
+
+  @override
+  String get modelProtocolAuto => 'Otomatik · Sağlayıcıyı takip et';
+
+  @override
+  String get modelProtocolHint =>
+      'Başka bir API seçmezseniz sağlayıcı varsayılanı kullanılır. Aynı adreste başka bir API de sunuluyorsa yalnızca bu model için farklı bir API seçebilirsiniz.';
+
+  @override
+  String get modelProtocolSupported => 'Aktarma sunucusu destekliyor';
+
+  @override
+  String get modelProtocolSupportHint =>
+      'Aktarma sunucusunun bildirdiği API\'ler anahtar grubunuza bağlı olabilir. Kullanmadan önce bağlantıyı test edin.';
+
+  @override
+  String get modelProtocolFromRelay =>
+      'Aktarma sunucusunun bildirimlerini kullan';
+
+  @override
+  String modelProtocolApplied(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count modelin API\'si aktarma bildirimlerine göre ayarlandı',
+      one: 'Bir modelin API\'si aktarma bildirimine göre ayarlandı',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String modelProtocolUpdated(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count modelin API\'si güncellendi',
+      one: 'Bir modelin API\'si güncellendi',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get modelProtocolDefaultHint =>
+      'Bu varsayılan API\'dir. Her modelin ayarlarından farklı bir API seçebilirsiniz.';
+
+  @override
+  String modelProtocolDifferent(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count model farklı bir API kullanıyor.',
+      one: 'Bir model farklı bir API kullanıyor.',
+    );
+    return 'Bu varsayılan API\'dir. $_temp0';
+  }
+
+  @override
+  String modelProtocolFailure(String protocol) {
+    return 'Bu model özel bir $protocol API\'si kullanıyor. Adresin bu API\'yi desteklediğinden emin olun.';
+  }
+
+  @override
+  String get modelProtocolReset => 'Otomatiğe geri dön';
+
+  @override
+  String get modelProtocolUrl => 'İstek URL\'si';
+
+  @override
+  String get keyGroupTitle => 'Anahtar grubu';
+
+  @override
+  String get keyGroupDefault => 'Varsayılan grup';
+
+  @override
+  String get keyGroupNew => 'Yeni grup';
+
+  @override
+  String get keyGroupSettings => 'Grup ayarları';
+
+  @override
+  String get keyGroupName => 'Grup adı';
+
+  @override
+  String get keyGroupRateHint =>
+      'Yalnızca maliyet tahminlerini etkiler. Sağlayıcı oranını kullanmak için boş bırakın.';
+
+  @override
+  String get keyGroupEnabled => 'Grubu etkinleştir';
+
+  @override
+  String get keyGroupEnabledHint =>
+      'Kapalıyken bu grubun modelleri model seçicide görünmez.';
+
+  @override
+  String get keyGroupHint =>
+      'Anahtarlar grup içinde sırayla kullanılır. Fiyatları farklı anahtarları ayrı gruplara koyun.';
+
+  @override
+  String keyGroupSummary(int models, int keys) {
+    String _temp0 = intl.Intl.pluralLogic(
+      models,
+      locale: localeName,
+      other: '$models model',
+      one: '1 model',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      keys,
+      locale: localeName,
+      other: '$keys anahtar',
+      one: '1 anahtar',
+    );
+    return '$_temp0 · $_temp1';
+  }
+
+  @override
+  String keyGroupInUse(int count) {
+    return 'Bu grubu silmeden önce anahtarları ve modelleri taşıyın veya kaldırın. Kullanan modeller: $count.';
+  }
+
+  @override
+  String keyGroupNoModel(String group) {
+    return 'Anahtarlarını test etmeden önce $group grubuna bir model ekleyin.';
+  }
+
+  @override
+  String keyGroupUnavailable(String group) {
+    return '$group grubunda kullanılabilir API anahtarı yok. Grubu ve anahtarlarını kontrol edin.';
+  }
+
+  @override
+  String get keyGroupAll => 'Tüm gruplar';
+
+  @override
+  String get keyGroupSearch => 'Model, sağlayıcı veya anahtar grubu ara';
+
+  @override
+  String keyGroupFetchFailed(String group) {
+    return '$group grubunun model listesi yüklenemedi, bu yüzden aşağıda görünmüyor.';
+  }
+
+  @override
+  String keyGroupKept(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'Daha önce eklediğiniz $count modeli kullanmaya devam edebilirsiniz.',
+      one: 'Daha önce eklediğiniz modeli kullanmaya devam edebilirsiniz.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String keyGroupSplitTitle(int count) {
+    return 'Bu anahtarlar $count gruba ayrılsın mı?';
+  }
+
+  @override
+  String keyGroupSplitHint(String group) {
+    return '$group grubundaki anahtarlar farklı model listeleri döndürdü. Bunları birlikte sırayla kullanmak hatalara yol açabilir. Mevcut modeller ilk eşleşen gruba taşınır.';
+  }
+
+  @override
+  String get keyGroupSplit => 'Anahtarları ayır';
+
+  @override
+  String get keyGroupKeep => 'Birlikte tut';
+
+  @override
+  String get periodReminderReadHealth => 'Apple Sağlık verilerini oku';
+
+  @override
+  String sideDrawerUpdateTitleWithBuild(String version, int build) {
+    return 'Yeni sürüm: $version ($build)';
+  }
+
+  @override
+  String get messageStyleSettingsPageAvatarBesideMessage =>
+      'Avatarlar mesajların yanında';
+
+  @override
+  String get periodReminderHealthFailed =>
+      'Apple Sağlık verileri okunamadı. Erişimi kontrol edin veya tarihi kendiniz seçin.';
+
+  @override
+  String get messageStyleSettingsPageBubbleGap => 'Balon aralığı';
+
+  @override
+  String get chatMessageWidgetVoiceShowText => 'Metni göster';
+
+  @override
+  String get messageStyleSettingsPageAvatarRadius => 'Avatar köşe yarıçapı';
+
+  @override
+  String get sideDrawerGlobalSearchNoResults => 'Eşleşen oturum yok';
+
+  @override
+  String get messageStyleSettingsPageShowAvatarCaptions =>
+      'Avatar yazılarını göster';
+
+  @override
+  String get chatMessageWidgetTranslationAttribution =>
+      'Kar sessiz, kalbi çevirmek zor…';
+
+  @override
+  String get messageStyleSettingsPageUserAvatarCaption =>
+      'Kullanıcı avatar yazısı';
+
+  @override
+  String get periodReminderNoEstimate =>
+      'Henüz güvenilir bir tahmin yok. Tarihi kendiniz seçebilirsiniz.';
+
+  @override
+  String get messageStyleSettingsPageUserSplitParagraphs =>
+      'Mesajlarımı boş satırlardan böl';
+
+  @override
+  String periodReminderEstimate(String date) {
+    return 'Tahmini başlangıç $date';
+  }
+
+  @override
+  String get periodReminderSharing =>
+      'Kaydedildiğinde saat ve not Nianlun’a gönderilir. Zamanı geldiğinde not, hatırlatmayı yazan modele iletilir.';
+
+  @override
+  String get nianlunWakeConversationTitle => 'Sabit uyanma sohbeti';
+
+  @override
+  String get nianlunWakeConversationMissing => 'Sohbet kullanılamıyor';
+
+  @override
+  String get periodReminderRequestFailed =>
+      'Hatırlatma güncellenemedi. Nianlun bağlantısını kontrol edip tekrar deneyin.';
+
+  @override
+  String get callhomeOpenFailed =>
+      'Arama uygulaması açılamadı. Ağ bağlantınızı kontrol edin.';
+
+  @override
+  String get chatInputBarStageBubble => 'Taslak balonu ekle';
 
   @override
   String get statsPageSummaryTitle => 'Genel Bakış';
 
   @override
-  String get statsPageTotalConversations => 'Toplam Sohbet';
+  String get sideDrawerSearchModeSwipeToGlobalHint =>
+      'Genel arama için arama çubuğunu kaydırın';
 
   @override
-  String get statsPageTotalMessages => 'Toplam Mesaj';
+  String get statsPageRangePreviousMonth => 'Geçen Ay';
 
   @override
-  String get statsPageInputTokens => 'Giriş Tokenları';
+  String get chatInputBarSendStagedBubbles => 'all into your heart';
 
   @override
-  String get statsPageOutputTokens => 'Çıkış Tokenları';
+  String tokenDetailCost(String amount) {
+    return '$amount';
+  }
 
   @override
-  String get statsPageCachedTokens => 'Önbellek Tokenları';
+  String get sideDrawerSearchHint => 'Mevcut asistanda ara';
+
+  @override
+  String tokenDetailPromptTokens(int count) {
+    return '$count token';
+  }
+
+  @override
+  String get displaySettingsPageShowUpdatesTitle => 'Güncellemeleri Göster';
 
   @override
   String get statsPageLaunchCount => 'Uygulama Başlatmaları';
 
   @override
+  String get chatMessageWidgetRevealTranslation => '• reveal ur heart';
+
+  @override
+  String get statsPageTotalMessages => 'Toplam Mesaj';
+
+  @override
+  String get periodReminderTitle => 'Adet hatırlatıcısı';
+
+  @override
+  String sideDrawerGlobalSearchResultCount(int count) {
+    return '$count sonuç';
+  }
+
+  @override
+  String get messageStyleSettingsPageTails => 'Kuyruklar';
+
+  @override
+  String get sideDrawerGlobalSearchEmptyHint => 'Başlıklarda ve mesajlarda ara';
+
+  @override
+  String tokenDetailFirstResponse(String value) {
+    return '${value}sn (ilk yanıt)';
+  }
+
+  @override
+  String get periodReminderDefaultNote =>
+      'Adetim yaklaşıyor olabilir. Önceden hazırlanmamı nazikçe hatırlat.';
+
+  @override
+  String get displaySettingsPageShowTimestampYearTitle =>
+      'Mesaj saatinde yılı göster';
+
+  @override
+  String get bottomToolsSheetCall => 'Sesli arama';
+
+  @override
+  String get chatInputBarRemoveStagedBubble => 'Taslak balonu kaldır';
+
+  @override
+  String get messageStyleSettingsPageAssistantAvatarCaption =>
+      'Yapay zekâ avatar yazısı';
+
+  @override
+  String get periodReminderRemove => 'Hatırlatmayı iptal et';
+
+  @override
+  String sideDrawerUpdateTitle(String version) {
+    return 'Yeni sürüm: $version';
+  }
+
+  @override
+  String get sideDrawerLinkCopied => 'Bağlantı kopyalandı';
+
+  @override
+  String get messageStyleSettingsPageBubbleTails => 'Balon kuyruklarını göster';
+
+  @override
+  String get nianlunWakeConversationHelp =>
+      'Nianlun, seçilen sohbeti bağlam olarak kullanır ve uyanma yanıtlarını o sohbete gönderir.';
+
+  @override
+  String tokenDetailCacheWriteTokens(int count) {
+    return '$count önbellek yazma tokenı';
+  }
+
+  @override
+  String get messageStyleSettingsPageUserTailPosition =>
+      'Kullanıcı kuyruğunun konumu';
+
+  @override
+  String get displaySettingsPageSquareChatAvatarsSubtitle =>
+      'Kapalıyken sohbet avatarları daire şeklinde görünür';
+
+  @override
+  String get nianlunWakeConversationAutomatic => 'Geçerli sohbeti kullan';
+
+  @override
+  String get statsPageOutputTokens => 'Çıkış Tokenları';
+
+  @override
+  String tokenDetailFirstOutput(String value) {
+    return '${value}sn (ilk çıktı)';
+  }
+
+  @override
+  String get localSnapshotCopyContentsUnknown =>
+      'İçerik geri yüklenene kadar bilinmiyor';
+
+  @override
+  String get periodReminderNoteRequired => 'Kısa bir hatırlatma notu yazın.';
+
+  @override
+  String get displaySettingsPageSquareChatAvatarsTitle =>
+      'Sohbet avatarları kare olsun';
+
+  @override
+  String get statsPageInputTokens => 'Giriş Tokenları';
+
+  @override
+  String get sideDrawerTopicSearchModeLabel => 'Konu modu';
+
+  @override
+  String get messageStyleSettingsPageAssistantTailPosition =>
+      'Yapay zekâ kuyruğunun konumu';
+
+  @override
+  String periodReminderRecorded(String dates) {
+    return 'Son kaydedilen başlangıç tarihleri $dates';
+  }
+
+  @override
+  String periodReminderScheduled(String date, String time) {
+    return '$date, saat $time için planlandı';
+  }
+
+  @override
+  String get statsPageUsageTrendTitle => 'Kullanım Eğilimi';
+
+  @override
+  String get chatMessageWidgetVoiceTextTitle => 'Metni gizle';
+
+  @override
+  String get chatInputBarStageBubbles => 'İletileri taslakta biriktir';
+
+  @override
+  String tokenDetailReasoningTokens(int count) {
+    return '$count token';
+  }
+
+  @override
+  String tokenDetailPromptTokensWithCache(int count, int cached) {
+    return '$count token ($cached önbellekte)';
+  }
+
+  @override
+  String get messageStyleSettingsPageShowAvatars => 'Avatarları göster';
+
+  @override
+  String get messageStyleSettingsPageBubbleHorizontalPadding => 'Yan boşluk';
+
+  @override
+  String get messageStyleSettingsPageAvatars => 'Avatarlar';
+
+  @override
+  String tokenDetailCompletionTokens(int count) {
+    return '$count token';
+  }
+
+  @override
+  String get statsPageCachedTokens => 'Önbellek Tokenları';
+
+  @override
+  String get sideDrawerSearchModeSwipeToTopicHint =>
+      'Konu araması için arama çubuğunu kaydırın';
+
+  @override
   String statsPageCost(String currency) {
     return 'Maliyet ($currency)';
   }
+
+  @override
+  String get messageStyleSettingsPageBubbleVerticalPadding =>
+      'Üst ve alt boşluk';
+
+  @override
+  String get messageStyleSettingsPageAvatarSize => 'Avatar boyutu';
+
+  @override
+  String get sidebarHideSingleAssistantHint =>
+      'Asistan satırı varsayılan olarak gösterilir';
+
+  @override
+  String get sideDrawerGlobalSearchModeLabel => 'Genel mod';
+
+  @override
+  String get statsPageTotalConversations => 'Toplam Sohbet';
+
+  @override
+  String get statsPageRangePreviousQuarter => 'Geçen Çeyrek';
+
+  @override
+  String get sideDrawerGlobalSearchHint => 'Tüm oturumlarda ara';
+
+  @override
+  String get statsPageShowAllTooltip => 'Tümünü göster';
+
+  @override
+  String get callhomeConnectNianlun =>
+      'Önce bu asistanın ayarlarından Nianlun bağlantısını kurun.';
 
   @override
   String statsPageModelsWithoutPricing(int count) {
@@ -21343,208 +22343,11 @@ class AppLocalizationsTr extends AppLocalizations {
   }
 
   @override
-  String get statsPageUsageTrendTitle => 'Kullanım Eğilimi';
-
-  @override
-  String get statsPageShowAllTooltip => 'Tümünü göster';
-
-  @override
-  String get sideDrawerSearchHint => 'Mevcut asistanda ara';
-
-  @override
-  String get sideDrawerTopicSearchModeLabel => 'Konu modu';
-
-  @override
-  String get sideDrawerGlobalSearchModeLabel => 'Genel mod';
-
-  @override
-  String get sideDrawerSearchModeSwipeToTopicHint =>
-      'Konu araması için arama çubuğunu kaydırın';
-
-  @override
-  String get sideDrawerSearchModeSwipeToGlobalHint =>
-      'Genel arama için arama çubuğunu kaydırın';
-
-  @override
-  String get sideDrawerGlobalSearchHint => 'Tüm oturumlarda ara';
-
-  @override
-  String get sideDrawerGlobalSearchEmptyHint => 'Başlıklarda ve mesajlarda ara';
-
-  @override
-  String get sideDrawerGlobalSearchNoResults => 'Eşleşen oturum yok';
-
-  @override
-  String sideDrawerGlobalSearchResultCount(int count) {
-    return '$count sonuç';
-  }
-
-  @override
-  String sideDrawerUpdateTitle(String version) {
-    return 'Yeni sürüm: $version';
-  }
-
-  @override
-  String sideDrawerUpdateTitleWithBuild(String version, int build) {
-    return 'Yeni sürüm: $version ($build)';
-  }
-
-  @override
-  String get sideDrawerLinkCopied => 'Bağlantı kopyalandı';
-
-  @override
-  String get displaySettingsPageShowUpdatesTitle => 'Güncellemeleri Göster';
-
-  @override
-  String tokenDetailPromptTokens(int count) {
-    return '$count token';
-  }
-
-  @override
-  String tokenDetailPromptTokensWithCache(int count, int cached) {
-    return '$count token ($cached önbellekte)';
-  }
-
-  @override
-  String tokenDetailCompletionTokens(int count) {
-    return '$count token';
-  }
-
-  @override
-  String tokenDetailFirstResponse(String value) {
-    return '${value}sn (ilk yanıt)';
-  }
-
-  @override
-  String tokenDetailFirstOutput(String value) {
-    return '${value}sn (ilk çıktı)';
-  }
-
-  @override
-  String tokenDetailReasoningTokens(int count) {
-    return '$count token';
-  }
-
-  @override
-  String tokenDetailCacheWriteTokens(int count) {
-    return '$count önbellek yazma tokenı';
-  }
-
-  @override
-  String tokenDetailCost(String amount) {
-    return '$amount';
-  }
-
-  @override
-  String get localSnapshotCopyContentsUnknown =>
-      'İçerik geri yüklenene kadar bilinmiyor';
-
-  @override
-  String get sidebarHideSingleAssistantHint =>
-      'Asistan satırı varsayılan olarak gösterilir';
-
-  @override
-  String get periodReminderTitle => 'Adet hatırlatıcısı';
-
-  @override
-  String get periodReminderReadHealth => 'Apple Sağlık verilerini oku';
-
-  @override
-  String get periodReminderNoEstimate =>
-      'Henüz güvenilir bir tahmin yok. Tarihi kendiniz seçebilirsiniz.';
-
-  @override
-  String periodReminderEstimate(String date) {
-    return 'Tahmini başlangıç $date';
-  }
-
-  @override
-  String periodReminderRecorded(String dates) {
-    return 'Son kaydedilen başlangıç tarihleri $dates';
-  }
-
-  @override
-  String get periodReminderDefaultNote =>
-      'Adetim yaklaşıyor olabilir. Önceden hazırlanmamı nazikçe hatırlat.';
+  String get chatMessageWidgetRevealVoiceText => 'reveal the heart';
 
   @override
   String get periodReminderNote => 'Hatırlatma notu';
 
   @override
-  String get periodReminderNoteRequired => 'Kısa bir hatırlatma notu yazın.';
-
-  @override
-  String get periodReminderSharing =>
-      'Kaydedildiğinde saat ve not Nianlun’a gönderilir. Zamanı geldiğinde not, hatırlatmayı yazan modele iletilir.';
-
-  @override
-  String periodReminderScheduled(String date, String time) {
-    return '$date, saat $time için planlandı';
-  }
-
-  @override
-  String get periodReminderRemove => 'Hatırlatmayı iptal et';
-
-  @override
-  String get periodReminderRequestFailed =>
-      'Hatırlatma güncellenemedi. Nianlun bağlantısını kontrol edip tekrar deneyin.';
-
-  @override
-  String get periodReminderHealthFailed =>
-      'Apple Sağlık verileri okunamadı. Erişimi kontrol edin veya tarihi kendiniz seçin.';
-
-  @override
   String get messageStyleSettingsPageBubbles => 'Balonlar ve aralıklar';
-
-  @override
-  String get messageStyleSettingsPageAvatars => 'Avatarlar';
-
-  @override
-  String get messageStyleSettingsPageTails => 'Kuyruklar';
-
-  @override
-  String get chatInputBarStageBubbles => 'İletileri taslakta biriktir';
-
-  @override
-  String get chatInputBarStageBubble => 'Taslak balonu ekle';
-
-  @override
-  String get chatInputBarSendStagedBubbles => 'all into your heart';
-
-  @override
-  String get chatInputBarRemoveStagedBubble => 'Taslak balonu kaldır';
-
-  @override
-  String get messageStyleSettingsPageShowAvatars => 'Avatarları göster';
-
-  @override
-  String get messageStyleSettingsPageShowAvatarCaptions =>
-      'Avatar yazılarını göster';
-
-  @override
-  String get messageStyleSettingsPageAssistantAvatarCaption =>
-      'Yapay zekâ avatar yazısı';
-
-  @override
-  String get messageStyleSettingsPageUserAvatarCaption =>
-      'Kullanıcı avatar yazısı';
-
-  @override
-  String get chatMessageWidgetRevealVoiceText => 'reveal the heart';
-
-  @override
-  String get chatMessageWidgetRevealTranslation => '• reveal ur heart';
-
-  @override
-  String get nianlunWakeConversationTitle => 'Sabit uyanma sohbeti';
-
-  @override
-  String get nianlunWakeConversationAutomatic => 'Geçerli sohbeti kullan';
-
-  @override
-  String get nianlunWakeConversationMissing => 'Sohbet kullanılamıyor';
-
-  @override
-  String get nianlunWakeConversationHelp =>
-      'Nianlun, seçilen sohbeti bağlam olarak kullanır ve uyanma yanıtlarını o sohbete gönderir.';
 }

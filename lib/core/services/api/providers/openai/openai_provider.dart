@@ -7,6 +7,7 @@ import 'responses_image_payload.dart';
 import '../../native_compaction_context.dart';
 import '../../request_history_context.dart';
 import '../../request_token_estimate.dart';
+import '../../response_incomplete_exception.dart';
 import '../../../custom_request_merger.dart';
 
 import 'dart:async';
@@ -109,6 +110,7 @@ Stream<StreamChunk> sendOpenAIStream(
     }
   }
 
+  final requestKey = apiKeyForRequest(config, modelId);
   // Kimi K3 Formula web-search: fetch tool decls, then fiber-execute calls.
   // Only names actually inserted after duplicate resolution are dispatched.
   final formulaToolNames = <String>{};
@@ -134,6 +136,7 @@ Stream<StreamChunk> sendOpenAIStream(
       builtInSearchEnabled) {
     try {
       kimiFormulaTools = await KimiFormulaSearch.fetchTools(
+        apiKey: requestKey,
         client: client,
         config: config,
       );
@@ -148,6 +151,7 @@ Stream<StreamChunk> sendOpenAIStream(
   }) async {
     if (formulaToolNames.contains(name)) {
       return KimiFormulaSearch.executeFiber(
+        apiKey: requestKey,
         client: client,
         config: config,
         name: name,
@@ -165,18 +169,18 @@ Stream<StreamChunk> sendOpenAIStream(
       ? resolveToolCall
       : null;
 
-  var request = http.Request('POST', url);
+  final baseRequest = http.Request('POST', url);
   final headers = customHeaders(
     config,
     modelId,
     baseHeaders: <String, String>{
-      'Authorization': 'Bearer ${apiKeyForRequest(config, modelId)}',
+      'Authorization': 'Bearer $requestKey',
       'Content-Type': 'application/json',
       'Accept': stream ? 'text/event-stream' : 'application/json',
     },
     assistantHeaders: extraHeaders,
   );
-  request.headers.addAll(headers);
+  baseRequest.headers.addAll(headers);
   ResponsesMediaInput? media;
   Map<String, dynamic> body;
   // Keep initial Responses request context so we can perform follow-up requests when tools are called
@@ -194,7 +198,12 @@ Stream<StreamChunk> sendOpenAIStream(
       : HistoryWireFormat.chatCompletions;
   if (config.useResponseApi == true) {
     media = ResponsesMediaInput(
-      files: ResponsesFiles(client, request.headers, config.id, conversationId),
+      files: ResponsesFiles(
+        client,
+        baseRequest.headers,
+        config.id,
+        conversationId,
+      ),
       overrides: extraBodyCfg,
       tools: tools,
     );
@@ -280,6 +289,7 @@ Stream<StreamChunk> sendOpenAIStream(
     config: config,
     spec: spec,
     reasoning: reasoning,
+    protectResponsesMedia: media?.hasMedia == true,
     transport: config.useResponseApi == true
         ? ReasoningTransport.responses
         : ReasoningTransport.chatCompletions,
@@ -318,7 +328,12 @@ Stream<StreamChunk> sendOpenAIStream(
       configuredTools: configuredBuiltInTools,
     );
   }
-  request = await prepareOpenAIRequest(request, body, config, media);
+  final (request, grokTools) = await prepareOpenAIRequest(
+    baseRequest,
+    body,
+    config,
+    media,
+  );
 
   final response = await client.send(request);
   if (response.statusCode < 200 || response.statusCode >= 300) {
@@ -333,6 +348,7 @@ Stream<StreamChunk> sendOpenAIStream(
     request.bodyBytes,
     ProviderKind.openai,
     outputBytes,
+    projection: media?.tokenProjection,
   );
 
   // Non-streaming path: parse one-shot JSON and optionally follow tool calls.
@@ -437,7 +453,18 @@ Stream<StreamChunk> sendOpenAIStream(
             for (final item in rawOutput.whereType<Map>())
               item.cast<String, dynamic>(),
         ];
-        final calls = responsesCallsFromOutput(outputItems);
+        final List<EmitToolCall> calls;
+        try {
+          calls = responsesCallsFromOutput(outputItems);
+        } on ToolCallInterruption {
+          yield* emitDelta(
+            ids: ids,
+            content: outText,
+            reasoning: reasoningText,
+            usage: usage,
+          );
+          rethrow;
+        }
         final storedOutput = await storeResponsesOutput(outputItems);
         yield responsesRecorder.record(storedOutput, calls);
         if (calls.isNotEmpty &&
@@ -516,10 +543,10 @@ Stream<StreamChunk> sendOpenAIStream(
         );
         return;
       }
-      final firstCalls = openaiCallsFromCompletionMessage(
-        (firstChoice['message'] as Map?)?.cast<String, dynamic>(),
-      );
-      if (firstCalls.isNotEmpty && effectiveOnToolCall != null) {
+      final firstCalls = openaiFirstChoiceMessage(lastObj)?['tool_calls'];
+      if (firstCalls is List &&
+          firstCalls.isNotEmpty &&
+          effectiveOnToolCall != null) {
         yield* runOpenAIChatCompletionsNonStreamToolFollowUps(
           client: client,
           config: config,
@@ -531,7 +558,6 @@ Stream<StreamChunk> sendOpenAIStream(
           requestBody: body,
           initialRequest: request,
           firstObj: lastObj,
-          initialCalls: firstCalls,
           onToolCall: effectiveOnToolCall,
           userImagePaths: userImagePaths,
           canImageInput: canImageInput,
@@ -590,17 +616,10 @@ Stream<StreamChunk> sendOpenAIStream(
   // Track potential tool calls (OpenAI Chat Completions)
   final Map<int, Map<String, dynamic>> toolAcc =
       <int, Map<String, dynamic>>{}; // index -> {id,name,args,extra_content?}
-  // Track potential tool calls (OpenAI Responses API)
-  final Map<String, Map<String, String>> toolAccResp =
-      <String, Map<String, String>>{}; // id/name -> {name,args}
-  // Responses API: track by output_index to capture call_id reliably
-  final Map<int, Map<String, String>> respToolCallsByIndex =
-      <int, Map<String, String>>{}; // index -> {call_id,name,args,series_id}
-  List<Map<String, dynamic>> lastResponseOutputItems =
-      const <Map<String, dynamic>>[];
   var streamRound = 0;
   final responsesDecoder = config.useResponseApi == true
       ? ResponsesStreamDecoder(
+          grokTools: effectiveOnToolCall == null ? null : grokTools,
           initialUsage: usage,
           sourceId: 'round-${streamRound++}',
         )
@@ -621,9 +640,12 @@ Stream<StreamChunk> sendOpenAIStream(
       parseSseEventStrings(sse, recoverAdjacentJsonDataRecords: true),
       chatDecoder,
     );
-    yield* effectiveOnToolCall == null
+    final decoded = effectiveOnToolCall == null
         ? chunks
         : chatDecoder.captureToolReplay(chunks);
+    await for (final chunk in decoded) {
+      yield chunk;
+    }
     toolAcc.addAll(chatDecoder.toolCalls);
     usage = chatDecoder.usage ?? usage;
     if (usage != null) totalTokens = usage.totalTokens;
@@ -653,14 +675,11 @@ Stream<StreamChunk> sendOpenAIStream(
       usage = decoder.usage ?? usage;
       totalTokens = usage?.totalTokens ?? totalTokens;
       approxCompletionBytes = decoder.completionSize.bytes;
-      lastResponseOutputItems = decoder.outputItems;
-      respToolCallsByIndex
-        ..clear()
-        ..addAll({
-          for (final call in decoder.takeFunctionCalls())
-            call.index: call.toIndexFields(),
-        });
-      final recordedCalls = responsesCallsFromIndexMap(respToolCallsByIndex);
+      final lastResponseOutputItems = decoder.outputItems;
+      final recordedCalls = responsesCallsFromIndexMap({
+        for (final call in decoder.takeFunctionCalls())
+          call.index: call.toIndexFields(),
+      });
       yield responsesRecorder.record(
         withResponsesFunctionCallItems(lastResponseOutputItems, recordedCalls),
         recordedCalls,
@@ -673,30 +692,9 @@ Stream<StreamChunk> sendOpenAIStream(
         );
       }
       // Responses tool calling follow-up handling
-      final bool hasRespCalls =
-          respToolCallsByIndex.isNotEmpty || toolAccResp.isNotEmpty;
       if (effectiveOnToolCall != null &&
-          hasRespCalls &&
+          recordedCalls.isNotEmpty &&
           media?.hasVideo != true) {
-        final callInfos = respToolCallsByIndex.isNotEmpty
-            ? responsesCallsFromIndexMap(respToolCallsByIndex)
-            : [
-                for (final entry
-                    in toolAccResp.entries.toList().asMap().entries)
-                  emitToolCall(
-                    id: effectiveToolCallId(entry.value.key, 'call', entry.key),
-                    name: (entry.value.value['name'] ?? '').toString(),
-                    arguments: () {
-                      try {
-                        return (jsonDecode(entry.value.value['args'] ?? '{}')
-                                as Map)
-                            .cast<String, dynamic>();
-                      } catch (_) {
-                        return <String, dynamic>{};
-                      }
-                    }(),
-                  ),
-              ];
         yield* runOpenAIResponsesToolFollowUps(
           recorder: responsesRecorder,
           client: client,
@@ -707,7 +705,7 @@ Stream<StreamChunk> sendOpenAIStream(
           spec: spec,
           initialInput: responsesInitialInput,
           firstOutputItems: lastResponseOutputItems,
-          initialCalls: callInfos,
+          initialCalls: recordedCalls,
           responsesToolsSpec: responsesToolsSpec,
           responsesInstructions: responsesInstructions,
           responsesIncludeParam: responsesIncludeParam,
@@ -753,13 +751,7 @@ Stream<StreamChunk> sendOpenAIStream(
       // EOF can follow complete output_item.done events without a terminal
       // response event. Retain those native items, but do not synthesize or
       // execute function calls whose response never completed.
-      yield responsesRecorder.record(
-        output,
-        responsesCallsFromIndexMap({
-          for (final call in responsesDecoder.takeFunctionCalls())
-            call.index: call.toIndexFields(),
-        }),
-      );
+      yield responsesRecorder.record(output, const []);
     }
   }
   if (chatDecoder != null &&

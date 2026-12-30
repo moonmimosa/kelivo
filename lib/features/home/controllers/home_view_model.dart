@@ -24,6 +24,7 @@ import '../../../core/models/conversation.dart';
 import '../../../core/services/chat/context_compression_service.dart';
 import '../../../core/providers/assistant_provider.dart';
 import '../../../core/providers/settings_provider.dart';
+import '../../../core/models/model_spec.dart' show ChatProtocol;
 import '../../../core/services/api/chat_api_service.dart';
 import '../../../core/services/chat/chat_service.dart';
 import '../../../core/services/logging/flutter_logger.dart';
@@ -161,9 +162,8 @@ class HomeViewModel extends ChangeNotifier {
     _chatService.contextCompression.estimateCandidate =
         _estimateCompressedContext;
     _chatService.contextCompression.addListener(_onCompressionChanged);
-    _removedImageSubscription = _chatService.removedImageRevisions.listen(
-      _refreshRemovedImage,
-    );
+    _removedAttachmentSubscription = _chatService.removedAttachmentRevisions
+        .listen(_refreshRemovedAttachments);
     _chatService.contextCompression.onContextChangeFinished = (id, applied) {
       if (!applied && _queuedInputs.containsKey(id)) {
         if (_pausedQueuedInputs.add(id)) {
@@ -264,7 +264,7 @@ class HomeViewModel extends ChangeNotifier {
       preview: preview,
       kind: ProviderConfig.classify(
         model.providerKey!,
-        explicitType: config.providerType,
+        explicitType: config.forModelProtocol(model.modelId!).providerType,
       ),
     );
     final estimate = await Isolate.run(job.call);
@@ -302,12 +302,12 @@ class HomeViewModel extends ChangeNotifier {
     notifyListeners();
   }
 
-  late final StreamSubscription<Set<String>> _removedImageSubscription;
+  late final StreamSubscription<Set<String>> _removedAttachmentSubscription;
   bool _disposed = false;
   Future<void>? _pendingGenerationShutdown;
   Future<void>? get pendingGenerationShutdown => _pendingGenerationShutdown;
 
-  Future<void> _refreshRemovedImage(Set<String> changed) async {
+  Future<void> _refreshRemovedAttachments(Set<String> changed) async {
     final visible = {
       for (final message in _chatController.messages)
         if (changed.contains(message.id)) message.id: message,
@@ -349,7 +349,7 @@ class HomeViewModel extends ChangeNotifier {
     _disposed = true;
     _pendingGenerationShutdown = _chatActions.detach();
     _messageBuilderService.isDelegationActive = null;
-    _removedImageSubscription.cancel();
+    _removedAttachmentSubscription.cancel();
     final compression = _chatService.contextCompression;
     compression.removeListener(_onCompressionChanged);
     if (compression.isConversationBusy == _isConversationBusy) {
@@ -370,6 +370,13 @@ class HomeViewModel extends ChangeNotifier {
 
   /// Called when an error occurs (UI should show snackbar).
   void Function(String error)? onError;
+  void Function(
+    String providerId,
+    String modelId,
+    ChatProtocol protocol,
+    String error,
+  )?
+  onProtocolError;
   void Function(
     ChatMessage message,
     String error,
@@ -1386,7 +1393,7 @@ class HomeViewModel extends ChangeNotifier {
       providerKey: providerKey,
       modelId: modelId,
     );
-    if (updated != null) {
+    if (updated != null && currentConversation?.id == convo.id) {
       _chatController.updateCurrentConversation(updated);
       notifyListeners();
     }
@@ -1495,7 +1502,8 @@ class HomeViewModel extends ChangeNotifier {
       final model = chatModel.modelId;
       if (provider == null || model == null) throw StateError('no_model');
       final config =
-          activeGeneration?.config ?? settings.getProviderConfig(provider);
+          activeGeneration?.config ??
+          settings.getProviderConfig(provider).forModelProtocol(model);
       Future<ContextAssemblyPreview> prepare(CompressionSelection selection) =>
           _messageGenerationService.previewContextAssembly(
             conversationId: conversationId,
@@ -1511,7 +1519,10 @@ class HomeViewModel extends ChangeNotifier {
       final scope = nativeCompactionScope(config);
       bool cancelled() =>
           (isCancelled?.call() ?? false) ||
-          nativeCompactionScope(settings.getProviderConfig(provider)) != scope;
+          nativeCompactionScope(
+                settings.getProviderConfig(provider).forModelProtocol(model),
+              ) !=
+              scope;
       return CompressionRequest(
         options: options,
         codex: config.oauthProvider == OAuthProvider.chatgpt,
@@ -1571,8 +1582,12 @@ class HomeViewModel extends ChangeNotifier {
     final provider = model.providerKey;
     final modelId = model.modelId;
     if (provider == null || modelId == null) throw StateError('no_model');
-    final config = settings.getProviderConfig(provider);
-    if (!config.enabled || config.disabledModels.contains(modelId)) {
+    final config = settings
+        .getProviderConfig(provider)
+        .forModelProtocol(modelId);
+    if (!config.enabled ||
+        config.disabledModels.contains(modelId) ||
+        !config.isModelGroupEnabled(modelId)) {
       throw StateError('no_model');
     }
     if (preferences.providerId != null &&
@@ -1624,7 +1639,9 @@ class HomeViewModel extends ChangeNotifier {
               chatModel.providerKey!,
               explicitType:
                   (activeGeneration?.config ??
-                          settings.getProviderConfig(chatModel.providerKey!))
+                          settings
+                              .getProviderConfig(chatModel.providerKey!)
+                              .forModelProtocol(chatModel.modelId!))
                       .providerType,
             ),
       model: '$provider / $modelId',
@@ -2155,9 +2172,10 @@ class HomeViewModel extends ChangeNotifier {
   final Map<String, Object> _suggestionRequests = {};
 
   Future<void> _clearSuggestionsFor(String conversationId) async {
-    _suggestionRequests.remove(conversationId);
+    // A completed request may already have queued its write behind a send.
+    final pending = _suggestionRequests.remove(conversationId) != null;
     final convo = _chatService.getConversation(conversationId);
-    if (convo == null || convo.chatSuggestions.isEmpty) return;
+    if (convo == null || (!pending && convo.chatSuggestions.isEmpty)) return;
     await _chatService.clearConversationSuggestions(conversationId);
     if (currentConversation?.id == conversationId) {
       _chatController.updateCurrentConversation(
