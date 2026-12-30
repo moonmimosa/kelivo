@@ -6129,5 +6129,6 @@
   "nianlunWakeConversationTitle": "固定喚醒視窗",
   "nianlunWakeConversationAutomatic": "跟隨目前的聊天",
   "nianlunWakeConversationMissing": "對話無法使用，請重新選擇",
-  "nianlunWakeConversationHelp": "年輪會使用所選對話的聊天記錄，並將喚醒回覆送到該對話。"
+  "nianlunWakeConversationHelp": "年輪會使用所選對話的聊天記錄，並將喚醒回覆送到該對話。",
+  "messageStyleSettingsPageShowAvatarCaptions": "顯示頭像掛件"
 }

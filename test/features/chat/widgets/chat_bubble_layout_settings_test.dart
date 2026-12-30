@@ -97,14 +97,14 @@ void main() {
       ]) {
         final avatar = tester.widget<AvatarCaption>(caption).avatar;
         expect(
-          tester.getTopLeft(find.byWidget(avatar)).dy,
-          tester.getTopLeft(bubble).dy,
+          tester.getCenter(find.byWidget(avatar)).dy,
+          closeTo(tester.getCenter(bubble).dy, .01),
         );
       }
       final widthsWithoutTime = bubbles
           .map((bubble) => tester.getSize(bubble).width)
           .toList();
-      expect(widthsWithoutTime.first, greaterThan(220));
+      expect(widthsWithoutTime.first, closeTo(widthsWithoutTime[1], .01));
       expect(widthsWithoutTime.skip(1), everyElement(closeTo(234, .01)));
 
       await settings.setShowModelTimestamp(true);
@@ -114,14 +114,10 @@ void main() {
         widthsWithoutTime,
       );
       final time = find.byKey(const ValueKey('bubble-time'));
-      expect(time, findsNWidgets(2));
+      expect(time, findsOneWidget);
       expect(
         tester.getRect(time.first).right,
         lessThan(tester.getRect(user).left),
-      );
-      expect(
-        tester.getRect(time.last).left,
-        greaterThan(tester.getRect(assistant.last).right),
       );
       await settings.setShowModelTimestamp(false);
       await tester.pumpAndSettle();
@@ -136,6 +132,19 @@ void main() {
       await tester.pumpAndSettle();
       expect(tester.getRect(user), userAbove);
       expect(tester.getRect(assistant.first), assistantAbove);
+      await settings.setAvatarCaptionsEnabled(false);
+      await tester.pumpAndSettle();
+      expect(find.byKey(const ValueKey('user-avatar-caption')), findsNothing);
+      expect(
+        find.byKey(const ValueKey('assistant-avatar-caption')),
+        findsNothing,
+      );
+      final reloaded = SettingsProvider(preferences);
+      addTearDown(reloaded.dispose);
+      await reloaded.loaded;
+      expect(reloaded.avatarCaptionsEnabled, isFalse);
+      expect(reloaded.userAvatarCaption, '♡');
+      expect(reloaded.assistantAvatarCaption, '♡');
       expect(tester.takeException(), isNull);
     },
     variant: TargetPlatformVariant.only(TargetPlatform.iOS),

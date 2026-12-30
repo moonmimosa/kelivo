@@ -20732,6 +20732,9 @@ class AppLocalizationsKo extends AppLocalizations {
   String get messageStyleSettingsPageShowAvatars => '아바타 표시';
 
   @override
+  String get messageStyleSettingsPageShowAvatarCaptions => '아바타 말풍선 표시';
+
+  @override
   String get messageStyleSettingsPageAssistantAvatarCaption => 'AI 아바타 문구';
 
   @override

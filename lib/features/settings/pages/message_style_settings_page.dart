@@ -91,6 +91,7 @@ Future<void> resetMessageStyleSettings(BuildContext context) async {
     settings.setSquareChatAvatars(true),
     settings.setAvatarCaption('♡', user: false),
     settings.setAvatarCaption('♡', user: true),
+    settings.setAvatarCaptionsEnabled(true),
   ]);
 }
 
@@ -353,6 +354,12 @@ class _MessageStyleSettingsBodyState extends State<MessageStyleSettingsBody> {
             value: settings.chatAvatarBesideMessage,
             onChanged: settings.setChatAvatarBesideMessage,
           ),
+          if (defaultTargetPlatform == TargetPlatform.iOS)
+            _SwitchRow(
+              label: l10n.messageStyleSettingsPageShowAvatarCaptions,
+              value: settings.avatarCaptionsEnabled,
+              onChanged: settings.setAvatarCaptionsEnabled,
+            ),
           slider(
             l10n.messageStyleSettingsPageAvatarSize,
             settings.chatAvatarSize,
@@ -1460,6 +1467,8 @@ class _PreviewScene extends StatelessWidget {
           ? AvatarCaption(
               avatar: avatarImage,
               user: user,
+              enabled: settings.avatarCaptionsEnabled,
+              maxCaptionWidth: size,
               caption: user
                   ? settings.userAvatarCaption
                   : settings.assistantAvatarCaption,

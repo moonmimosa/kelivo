@@ -35,6 +35,49 @@ void main() {
     SharedPreferences.setMockInitialValues({});
   });
 
+  testWidgets(
+    'iOS group times use user sends even when a reply has an older timestamp',
+    (tester) async {
+      final key = GlobalKey<_PrependingMessageListHarnessState>();
+      await tester.pumpWidget(_PrependingMessageListHarness(key: key));
+      await tester.pumpAndSettle();
+      final today = DateTime.now();
+      ChatMessage message(String id, String role, int minute, String text) =>
+          ChatMessage(
+            id: id,
+            role: role,
+            content: text,
+            conversationId: 'conversation-1',
+            timestamp: DateTime(today.year, today.month, today.day, 16, minute),
+          );
+      key.currentState!.replaceMessages([
+        message('previous-reply', 'assistant', 22, 'Previous reply'),
+        message('user-send', 'user', 32, 'User question'),
+        message(
+          'older-reply',
+          'assistant',
+          23,
+          'Answer stays visible\n\n<current_time>2026-08-08T16:32:00+08:00</current_time>',
+        ),
+        message('next-user-send', 'user', 33, 'Follow-up question'),
+      ]);
+      await tester.pumpAndSettle();
+      final separators = find.byKey(const ValueKey('chat-group-timestamp'));
+      expect(separators, findsOneWidget);
+      expect(
+        find.descendant(
+          of: find.byKey(const ValueKey('timeline-slot:user-send')),
+          matching: separators,
+        ),
+        findsOneWidget,
+      );
+      expect(find.textContaining('Answer stays visible'), findsOneWidget);
+      expect(find.textContaining('2026-08-08'), findsNothing);
+      expect(tester.takeException(), isNull);
+    },
+    variant: TargetPlatformVariant.only(TargetPlatform.iOS),
+  );
+
   testWidgets('chat width reflows existing rows within the list viewport', (
     tester,
   ) async {

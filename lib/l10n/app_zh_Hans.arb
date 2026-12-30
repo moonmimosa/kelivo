@@ -7525,6 +7525,7 @@
   "chatInputBarSendStagedBubbles": "all into your heart",
   "chatInputBarRemoveStagedBubble": "移除待发送气泡",
   "messageStyleSettingsPageShowAvatars": "显示头像",
+  "messageStyleSettingsPageShowAvatarCaptions": "显示头像挂件",
   "messageStyleSettingsPageAssistantAvatarCaption": "AI 头像挂件文案",
   "messageStyleSettingsPageUserAvatarCaption": "用户头像挂件文案",
   "chatMessageWidgetRevealVoiceText": "reveal the heart",

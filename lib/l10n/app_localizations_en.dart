@@ -21405,6 +21405,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get messageStyleSettingsPageShowAvatars => 'Show Avatars';
 
   @override
+  String get messageStyleSettingsPageShowAvatarCaptions =>
+      'Show Avatar Captions';
+
+  @override
   String get messageStyleSettingsPageAssistantAvatarCaption =>
       'AI Avatar Caption';
 

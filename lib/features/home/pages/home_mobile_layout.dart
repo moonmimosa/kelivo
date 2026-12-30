@@ -22,6 +22,7 @@ import '../../chat/widgets/chat_assistant_background.dart';
 import '../widgets/assistant_avatar.dart';
 import '../widgets/assistant_entry_actions.dart';
 import 'package:Kelivo/theme/app_font_weights.dart';
+import 'package:Kelivo/theme/design_tokens.dart';
 
 /// Mobile layout scaffold for the home page
 /// This widget handles only the structural layout - AppBar, drawer, body structure
@@ -165,7 +166,7 @@ class HomeMobileScaffold extends StatelessWidget {
           Padding(
             padding: const EdgeInsets.only(top: 2),
             child: InkWell(
-              borderRadius: BorderRadius.circular(6),
+              borderRadius: BorderRadius.circular(AppRadii.compact),
               onTap: onSelectModel,
               child: AnimatedTextSwap(
                 text: '$modelDisplay ($providerName)',
@@ -276,7 +277,7 @@ class HomeMobileScaffold extends StatelessWidget {
     final currentAssistantId = assistantProvider.currentAssistantId;
 
     return IosCardPress(
-      borderRadius: BorderRadius.circular(999),
+      borderRadius: BorderRadius.circular(AppRadii.capsule),
       baseColor: Colors.transparent,
       padding: const EdgeInsets.all(2),
       longPressTimeout: const Duration(milliseconds: 280),

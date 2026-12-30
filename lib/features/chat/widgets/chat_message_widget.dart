@@ -1574,6 +1574,24 @@ class ChatMessageWidget extends StatefulWidget {
 }
 
 class _ChatMessageWidgetState extends State<ChatMessageWidget> {
+  static final _currentTimeBlock = RegExp(
+    r'(?:^|\r?\n)[ \t]*<current_time>\s*(?:[A-Za-z]{3} )?'
+    r'\d{4}-\d{2}-\d{2}(?:[ T]\d{2}:\d{2}:\d{2}(?:Z|[+-]\d{2}:\d{2})?)?'
+    r'\s*</current_time>[ \t]*(?=\r?$)',
+    multiLine: true,
+  );
+  static final _unfinishedCurrentTimeBlock = RegExp(
+    r'(?:^|\r?\n)[ \t]*<current_time>[^<]*(?:</[a-z_]*)?\s*$',
+  );
+
+  ProtectedText _hideCurrentTime(ProtectedText text) {
+    if (!text.text.contains('<current_time>')) return text;
+    final visible = text.replaceAll(_currentTimeBlock, '');
+    return widget.message.isStreaming
+        ? visible.replaceAll(_unfinishedCurrentTimeBlock, '')
+        : visible;
+  }
+
   static const double _mobileMessageHorizontalInset = 28;
   static const double _avatarGap = 6;
   double get _avatarSize =>
@@ -2402,12 +2420,14 @@ class _ChatMessageWidgetState extends State<ChatMessageWidget> {
     final assistant = _assistantForMessage();
     final uiContent = UiUserMessageContent(widget.message);
     final mappedUser = applyAssistantRegexesProtected(
-      ProtectedText(
-        uiContent.text,
-        const [],
-        sourceMap: SourceTextMap.identity(
-          uiContent.text.length,
-          offset: widget.message.content.length - uiContent.text.length,
+      _hideCurrentTime(
+        ProtectedText(
+          uiContent.text,
+          const [],
+          sourceMap: SourceTextMap.identity(
+            uiContent.text.length,
+            offset: widget.message.content.length - uiContent.text.length,
+          ),
         ),
       ),
       assistant: assistant,
@@ -2423,7 +2443,9 @@ class _ChatMessageWidgetState extends State<ChatMessageWidget> {
     final showAvatar =
         !widget.embeddedTranscript && widget.showUserAvatar && _showChatAvatars;
     final beside = _beside && showAvatar;
-    final oppositeAvatarInset = beside ? _avatarSize + _avatarGap : 0.0;
+    final oppositeAvatarInset = beside
+        ? _avatarSize + _avatarGap + (widget.compactIosChat ? 8 : 0)
+        : 0.0;
     final avatarImage = showAvatar
         ? _buildUserAvatar(
             userAvatarType,
@@ -2435,6 +2457,10 @@ class _ChatMessageWidgetState extends State<ChatMessageWidget> {
     final avatar = avatarImage != null && widget.compactIosChat
         ? AvatarCaption(
             user: true,
+            enabled: context.select<SettingsProvider, bool>(
+              (s) => s.avatarCaptionsEnabled,
+            ),
+            maxCaptionWidth: _avatarSize,
             caption: context.select<SettingsProvider, String>(
               (s) => s.userAvatarCaption,
             ),
@@ -2574,7 +2600,7 @@ class _ChatMessageWidgetState extends State<ChatMessageWidget> {
             : (PlatformUtils.isDesktopTarget
                   ? 16
                   : _mobileMessageHorizontalInset),
-        vertical: widget.embeddedTranscript ? 6 : gap / 2,
+        vertical: widget.embeddedTranscript ? 6 : gap / 3,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.end,
@@ -2584,7 +2610,7 @@ class _ChatMessageWidgetState extends State<ChatMessageWidget> {
               padding: EdgeInsets.only(left: oppositeAvatarInset),
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.end,
-                crossAxisAlignment: CrossAxisAlignment.start,
+                crossAxisAlignment: CrossAxisAlignment.center,
                 children: [
                   Flexible(
                     child: Padding(
@@ -3351,7 +3377,10 @@ class _ChatMessageWidgetState extends State<ChatMessageWidget> {
                 (widget.compactIosChat &&
                     s.chatMessageBackgroundStyle ==
                         ChatMessageBackgroundStyle.defaultStyle),
-            showTime: s.showModelTimestamp && !widget.embeddedTranscript,
+            showTime:
+                s.showModelTimestamp &&
+                !widget.embeddedTranscript &&
+                (isUser || !widget.compactIosChat),
           ),
         );
     final rawSurface = buildSharedChatSurface(
@@ -4039,6 +4068,7 @@ class _ChatMessageWidgetState extends State<ChatMessageWidget> {
         parts is MessagePartSnapshot &&
         parts.arrivalOrdered &&
         (assistant?.regexRules.isEmpty ?? true) &&
+        !widget.message.content.contains('<current_time>') &&
         !_legacyInlineThinkingFor(widget).hasThinking &&
         !UiMessageSource.of(parts).hasCandidate) {
       return (_incrementalTimeline ??= IncrementalTimelineProjection()).project(
@@ -4058,7 +4088,7 @@ class _ChatMessageWidgetState extends State<ChatMessageWidget> {
       reasoningCountAtSplit: widget.reasoningCountAtSplit,
       toolCountAtSplit: widget.toolCountAtSplit,
       transformProtectedText: (text) => applyAssistantRegexesProtected(
-        text,
+        _hideCurrentTime(text),
         assistant: assistant,
         scope: AssistantRegexScope.assistant,
         target: AssistantRegexTransformTarget.visual,
@@ -4261,12 +4291,14 @@ class _ChatMessageWidgetState extends State<ChatMessageWidget> {
     final extractedThinking = parsedInlineThinking.thinkingTexts.join('\n\n');
     final contentWithoutThink = parsedInlineThinking.visibleContent;
     final mappedVisual = applyAssistantRegexesProtected(
-      ProtectedText(
-        contentWithoutThink,
-        const [],
-        sourceMap:
-            parsedInlineThinking.sourceMap ??
-            SourceTextMap.identity(widget.message.content.length),
+      _hideCurrentTime(
+        ProtectedText(
+          contentWithoutThink,
+          const [],
+          sourceMap:
+              parsedInlineThinking.sourceMap ??
+              SourceTextMap.identity(widget.message.content.length),
+        ),
       ),
       assistant: assistant,
       scope: AssistantRegexScope.assistant,
@@ -4377,8 +4409,11 @@ class _ChatMessageWidgetState extends State<ChatMessageWidget> {
                   color: cs.secondary,
                 ),
               );
-    final thinking =
+    final captionsEnabled =
         widget.compactIosChat &&
+        context.select<SettingsProvider, bool>((s) => s.avatarCaptionsEnabled);
+    final thinking =
+        captionsEnabled &&
         showThinking &&
         widget.message.isStreaming &&
         (widget.reasoningLoading ||
@@ -4388,6 +4423,8 @@ class _ChatMessageWidgetState extends State<ChatMessageWidget> {
             ));
     final avatar = avatarImage != null && widget.compactIosChat
         ? AvatarCaption(
+            enabled: captionsEnabled,
+            maxCaptionWidth: chatAvatarSize,
             avatar: avatarImage,
             caption: context.select<SettingsProvider, String>(
               (s) => s.assistantAvatarCaption,
@@ -4439,12 +4476,10 @@ class _ChatMessageWidgetState extends State<ChatMessageWidget> {
       padding: EdgeInsets.only(left: bubbleInset),
       child: child,
     );
-    Widget firstBubbleRow(Widget bubble, {bool alignTop = false}) {
+    Widget firstBubbleRow(Widget bubble) {
       if (!beside) return bubble;
       return Row(
-        crossAxisAlignment: alignTop
-            ? CrossAxisAlignment.start
-            : CrossAxisAlignment.center,
+        crossAxisAlignment: CrossAxisAlignment.center,
         children: [
           KeyedSubtree(
             key: const ValueKey('assistant-avatar-beside-bubble'),
@@ -4454,9 +4489,7 @@ class _ChatMessageWidgetState extends State<ChatMessageWidget> {
           Flexible(
             child: Padding(
               padding: EdgeInsets.only(
-                top: alignTop && avatar is AvatarCaption
-                    ? avatar.avatarTopInset
-                    : 0,
+                top: avatar is AvatarCaption ? avatar.avatarTopInset : 0,
               ),
               child: bubble,
             ),
@@ -4464,11 +4497,6 @@ class _ChatMessageWidgetState extends State<ChatMessageWidget> {
         ],
       );
     }
-
-    Widget firstBodyBubbleRow(Widget bubble) => firstBubbleRow(
-      bubble,
-      alignTop: widget.compactIosChat && hasBodyBubble,
-    );
 
     Widget buildMessageContent() {
       return Padding(
@@ -4558,7 +4586,7 @@ class _ChatMessageWidgetState extends State<ChatMessageWidget> {
                 return <Widget>[
                   Padding(
                     padding: EdgeInsets.only(right: bodyOppositeInset),
-                    child: firstBodyBubbleRow(
+                    child: firstBubbleRow(
                       _assistantBlockWidth(
                         context,
                         child: _buildAssistantBubbleContainer(
@@ -4604,7 +4632,7 @@ class _ChatMessageWidgetState extends State<ChatMessageWidget> {
                       enableAssistantMarkdown,
                       citationIndexResolver,
                       blockKey: 'body',
-                      firstBubbleRow: firstBodyBubbleRow,
+                      firstBubbleRow: firstBubbleRow,
                       bubbleInset: bubbleInset,
                       oppositeAvatarInset: bodyOppositeInset,
                     ),
@@ -4774,9 +4802,7 @@ class _ChatMessageWidgetState extends State<ChatMessageWidget> {
                         context,
                         tool,
                         showTime: isLast,
-                        bubbleRow: isFirst
-                            ? (bubble) => firstBubbleRow(bubble, alignTop: true)
-                            : null,
+                        bubbleRow: isFirst ? firstBubbleRow : null,
                         bubbleInset: bubbleInset,
                         oppositeAvatarInset: oppositeAvatarInset,
                       );
@@ -4802,9 +4828,7 @@ class _ChatMessageWidgetState extends State<ChatMessageWidget> {
                       );
                       return Padding(
                         padding: EdgeInsets.only(right: bodyOppositeInset),
-                        child: isFirst
-                            ? firstBodyBubbleRow(image)
-                            : inset(image),
+                        child: isFirst ? firstBubbleRow(image) : inset(image),
                       );
                     }
                     if (block.isText) {
@@ -4822,7 +4846,7 @@ class _ChatMessageWidgetState extends State<ChatMessageWidget> {
                             uiSource: block.uiSource,
                             sourceMap: block.sourceMap,
                             showTimeOnLastBubble: isLast,
-                            firstBubbleRow: isFirst ? firstBodyBubbleRow : null,
+                            firstBubbleRow: isFirst ? firstBubbleRow : null,
                             bubbleInset: bubbleInset,
                             oppositeAvatarInset: bodyOppositeInset,
                           ),

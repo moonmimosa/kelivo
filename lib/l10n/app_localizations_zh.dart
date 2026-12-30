@@ -20084,6 +20084,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get messageStyleSettingsPageShowAvatars => '显示头像';
 
   @override
+  String get messageStyleSettingsPageShowAvatarCaptions => '显示头像挂件';
+
+  @override
   String get messageStyleSettingsPageAssistantAvatarCaption => 'AI 头像挂件文案';
 
   @override
@@ -40186,6 +40189,9 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get messageStyleSettingsPageShowAvatars => '显示头像';
+
+  @override
+  String get messageStyleSettingsPageShowAvatarCaptions => '显示头像挂件';
 
   @override
   String get messageStyleSettingsPageAssistantAvatarCaption => 'AI 头像挂件文案';
@@ -60417,6 +60423,9 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get messageStyleSettingsPageShowAvatars => '顯示頭像';
+
+  @override
+  String get messageStyleSettingsPageShowAvatarCaptions => '顯示頭像掛件';
 
   @override
   String get messageStyleSettingsPageAssistantAvatarCaption => 'AI 頭像掛件文字';

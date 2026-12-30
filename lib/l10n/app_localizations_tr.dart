@@ -21518,6 +21518,10 @@ class AppLocalizationsTr extends AppLocalizations {
   String get messageStyleSettingsPageShowAvatars => 'Avatarları göster';
 
   @override
+  String get messageStyleSettingsPageShowAvatarCaptions =>
+      'Avatar yazılarını göster';
+
+  @override
   String get messageStyleSettingsPageAssistantAvatarCaption =>
       'Yapay zekâ avatar yazısı';
 

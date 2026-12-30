@@ -13,6 +13,7 @@ import '../../../theme/app_font_weights.dart';
 import '../../home/controllers/chat_actions.dart';
 import '../../favorites/message_favorite_actions.dart';
 import 'package:Kelivo/theme/app_semantic_colors.dart';
+import 'package:Kelivo/theme/design_tokens.dart';
 
 class ChatHistoryPage extends StatefulWidget {
   const ChatHistoryPage({super.key, this.assistantId});
@@ -184,19 +185,25 @@ class _ChatHistoryPageState extends State<ChatHistoryPage>
                               vertical: 12,
                             ),
                             border: OutlineInputBorder(
-                              borderRadius: BorderRadius.circular(50),
+                              borderRadius: BorderRadius.circular(
+                                AppRadii.capsule,
+                              ),
                               borderSide: const BorderSide(
                                 color: Colors.transparent,
                               ),
                             ),
                             enabledBorder: OutlineInputBorder(
-                              borderRadius: BorderRadius.circular(50),
+                              borderRadius: BorderRadius.circular(
+                                AppRadii.capsule,
+                              ),
                               borderSide: const BorderSide(
                                 color: Colors.transparent,
                               ),
                             ),
                             focusedBorder: OutlineInputBorder(
-                              borderRadius: BorderRadius.circular(50),
+                              borderRadius: BorderRadius.circular(
+                                AppRadii.capsule,
+                              ),
                               borderSide: BorderSide(
                                 color: cs.primary.withValues(alpha: 0.3),
                               ),
@@ -222,7 +229,7 @@ class _ChatHistoryPageState extends State<ChatHistoryPage>
                                   )
                                 : null,
                           ),
-                          style: TextStyle(fontSize: 14),
+                          style: AppTypography.body(context),
                         ),
                       ),
               ),
@@ -300,7 +307,7 @@ class _ChatHistoryPageState extends State<ChatHistoryPage>
       background: Container(
         decoration: BoxDecoration(
           color: cs.errorContainer,
-          borderRadius: BorderRadius.circular(14),
+          borderRadius: BorderRadius.circular(AppRadii.card),
         ),
         padding: const EdgeInsets.symmetric(horizontal: 16),
         alignment: Alignment.centerRight,
@@ -386,14 +393,14 @@ class _ConversationCard extends StatelessWidget {
       padding: const EdgeInsets.symmetric(vertical: 6),
       child: Material(
         color: bg,
-        borderRadius: BorderRadius.circular(14),
+        borderRadius: BorderRadius.circular(AppRadii.card),
         child: InkWell(
-          borderRadius: BorderRadius.circular(14),
+          borderRadius: BorderRadius.circular(AppRadii.card),
           onTap: onTap,
           child: Container(
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
             decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(14),
+              borderRadius: BorderRadius.circular(AppRadii.card),
               border: Border.all(color: border, width: 1),
             ),
             child: Row(
@@ -423,10 +430,9 @@ class _ConversationCard extends StatelessWidget {
                         conversation.title,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: TextStyle(
-                          fontSize: 15,
-                          fontWeight: AppFontWeights.semibold,
-                        ),
+                        style: AppTypography.sectionTitle(
+                          context,
+                        ).copyWith(fontWeight: AppFontWeights.semibold),
                       ),
                       const SizedBox(height: 4),
                       Row(
@@ -439,8 +445,7 @@ class _ConversationCard extends StatelessWidget {
                           const SizedBox(width: 6),
                           Text(
                             _format(context, conversation.updatedAt),
-                            style: TextStyle(
-                              fontSize: 12.5,
+                            style: AppTypography.label(context).copyWith(
                               color: cs.onSurface.withValues(alpha: 0.7),
                             ),
                           ),
@@ -490,7 +495,7 @@ class _PinButton extends StatelessWidget {
         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
         decoration: BoxDecoration(
           color: pinned ? cs.primary.withValues(alpha: 0.12) : cs.surface,
-          borderRadius: BorderRadius.circular(999),
+          borderRadius: BorderRadius.circular(AppRadii.capsule),
           border: Border.all(color: cs.outlineVariant.withValues(alpha: 0.18)),
         ),
         child: Row(
@@ -511,8 +516,7 @@ class _PinButton extends StatelessWidget {
               text: pinned
                   ? l10n.chatHistoryPagePinned
                   : l10n.chatHistoryPagePin,
-              style: TextStyle(
-                fontSize: 12.5,
+              style: AppTypography.label(context).copyWith(
                 fontWeight: AppFontWeights.semibold,
                 color: pinned
                     ? cs.primary

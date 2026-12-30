@@ -36869,6 +36869,12 @@ abstract class AppLocalizations {
   /// **'Show Avatars'**
   String get messageStyleSettingsPageShowAvatars;
 
+  /// Message Style avatar settings on iOS. Switch that shows or hides the small text ornaments above user and assistant avatars in chat.
+  ///
+  /// In en, this message translates to:
+  /// **'Show Avatar Captions'**
+  String get messageStyleSettingsPageShowAvatarCaptions;
+
   /// Message Style avatar settings on iOS. Label of the field that sets the text shown above the assistant avatar after reasoning.
   ///
   /// In en, this message translates to:

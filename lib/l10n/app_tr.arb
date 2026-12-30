@@ -6129,5 +6129,6 @@
   "nianlunWakeConversationTitle": "Sabit uyanma sohbeti",
   "nianlunWakeConversationAutomatic": "Geçerli sohbeti kullan",
   "nianlunWakeConversationMissing": "Sohbet kullanılamıyor",
-  "nianlunWakeConversationHelp": "Nianlun, seçilen sohbeti bağlam olarak kullanır ve uyanma yanıtlarını o sohbete gönderir."
+  "nianlunWakeConversationHelp": "Nianlun, seçilen sohbeti bağlam olarak kullanır ve uyanma yanıtlarını o sohbete gönderir.",
+  "messageStyleSettingsPageShowAvatarCaptions": "Avatar yazılarını göster"
 }

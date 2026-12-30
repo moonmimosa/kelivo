@@ -6129,5 +6129,6 @@
   "nianlunWakeConversationTitle": "Постоянный чат для пробуждений",
   "nianlunWakeConversationAutomatic": "Использовать текущий чат",
   "nianlunWakeConversationMissing": "Чат недоступен",
-  "nianlunWakeConversationHelp": "Nianlun использует выбранный чат как контекст и отправляет в него ответы после пробуждения."
+  "nianlunWakeConversationHelp": "Nianlun использует выбранный чат как контекст и отправляет в него ответы после пробуждения.",
+  "messageStyleSettingsPageShowAvatarCaptions": "Показывать подписи над аватарами"
 }

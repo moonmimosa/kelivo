@@ -793,17 +793,16 @@ class _MessageListViewState extends State<MessageListView> {
         !context.read<SettingsProvider>().showUserTimestamp) {
       return null;
     }
-    bool showTimestamp(ChatMessage message) =>
-        message.role == 'user' || message.role == 'assistant';
     final message = _effectiveRenderModels[index].message;
-    if (!showTimestamp(message)) return null;
+    if (message.role != 'user') return null;
     final time = message.timestamp.toLocal();
     for (var i = index - 1; i >= 0; i--) {
       final previous = _effectiveRenderModels[i].message;
-      if (!showTimestamp(previous)) continue;
+      if (previous.role != 'user') continue;
       final previousTime = previous.timestamp.toLocal();
-      if (DateUtils.isSameDay(time, previousTime) &&
-          time.difference(previousTime).abs() < _timestampGap) {
+      if (time.isBefore(previousTime) ||
+          (DateUtils.isSameDay(time, previousTime) &&
+              time.difference(previousTime) < _timestampGap)) {
         return null;
       }
       break;

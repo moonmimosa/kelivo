@@ -27,6 +27,7 @@ import '../../quick_phrase/pages/quick_phrases_page.dart';
 import '../../instruction_injection/pages/instruction_injection_page.dart';
 import '../../world_book/pages/world_book_page.dart';
 import '../../../shared/widgets/section_card.dart';
+import '../../../theme/design_tokens.dart';
 import 'network_proxy_page.dart';
 import 'phone_control_settings_page.dart';
 import '../../home/services/local_tools_service.dart';
@@ -585,10 +586,9 @@ class _ChatStorageSummaryState extends State<_ChatStorageSummary> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     final cs = Theme.of(context).colorScheme;
-    final style = TextStyle(
-      color: cs.onSurface.withValues(alpha: 0.6),
-      fontSize: 13,
-    );
+    final style = AppTypography.supporting(
+      context,
+    ).copyWith(color: cs.onSurface.withValues(alpha: 0.6));
 
     return FutureBuilder<StorageUsageReport>(
       future: _future,
@@ -632,11 +632,9 @@ Widget _iosNavRow(
                 Expanded(
                   child: Text(
                     label,
-                    style: TextStyle(
-                      fontSize: 15,
-                      color: c,
-                      fontWeight: AppFontWeights.medium,
-                    ),
+                    style: AppTypography.rowTitle(
+                      context,
+                    ).copyWith(color: c, fontWeight: AppFontWeights.medium),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                   ),
@@ -645,10 +643,9 @@ Widget _iosNavRow(
                   Padding(
                     padding: const EdgeInsets.only(right: 6),
                     child: DefaultTextStyle.merge(
-                      style: TextStyle(
-                        fontSize: 13,
-                        color: cs.onSurface.withValues(alpha: 0.6),
-                      ),
+                      style: AppTypography.supporting(
+                        context,
+                      ).copyWith(color: cs.onSurface.withValues(alpha: 0.6)),
                       child: detailBuilder(context),
                     ),
                   )
@@ -657,10 +654,9 @@ Widget _iosNavRow(
                     padding: const EdgeInsets.only(right: 6),
                     child: Text(
                       detailText,
-                      style: TextStyle(
-                        fontSize: 13,
-                        color: cs.onSurface.withValues(alpha: 0.6),
-                      ),
+                      style: AppTypography.supporting(
+                        context,
+                      ).copyWith(color: cs.onSurface.withValues(alpha: 0.6)),
                     ),
                   ),
                 if (interactive) Icon(Lucide.ChevronRight, size: 16, color: c),

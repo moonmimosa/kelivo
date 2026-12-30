@@ -4,6 +4,7 @@ import 'package:Kelivo/icons/lucide_adapter.dart';
 import 'package:Kelivo/shared/widgets/ios_switch.dart';
 import 'package:Kelivo/shared/widgets/ios_tactile.dart';
 import 'package:Kelivo/theme/app_font_weights.dart';
+import 'package:Kelivo/theme/design_tokens.dart';
 import 'package:Kelivo/utils/platform_utils.dart';
 
 /// Keeps the detail at the end of the row when it fits, or below the label.
@@ -103,7 +104,9 @@ class IosNavRow extends StatelessWidget {
         : labelMaxLines;
     final name = Text(
       label,
-      style: TextStyle(fontSize: 15, color: baseColor, fontWeight: labelWeight),
+      style: AppTypography.rowTitle(
+        context,
+      ).copyWith(color: baseColor, fontWeight: labelWeight),
       maxLines: nameLines,
       overflow: nameLines == null
           ? TextOverflow.visible
@@ -119,10 +122,9 @@ class IosNavRow extends StatelessWidget {
               if (subtitle != null)
                 Text(
                   subtitle!,
-                  style: TextStyle(
-                    fontSize: 13,
-                    color: cs.onSurface.withValues(alpha: 0.6),
-                  ),
+                  style: AppTypography.supporting(
+                    context,
+                  ).copyWith(color: cs.onSurface.withValues(alpha: 0.6)),
                   maxLines: subtitleMaxLines,
                   overflow: subtitleMaxLines == null
                       ? TextOverflow.visible
@@ -131,10 +133,9 @@ class IosNavRow extends StatelessWidget {
               if (caption != null)
                 Text(
                   caption!,
-                  style: TextStyle(
-                    fontSize: 12,
-                    color: cs.onSurface.withValues(alpha: 0.55),
-                  ),
+                  style: AppTypography.caption(
+                    context,
+                  ).copyWith(color: cs.onSurface.withValues(alpha: 0.55)),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                 ),
@@ -146,10 +147,9 @@ class IosNavRow extends StatelessWidget {
             padding: const EdgeInsetsDirectional.only(end: 6),
             child: Text(
               detailText!,
-              style: TextStyle(
-                fontSize: 13,
-                color: cs.onSurface.withValues(alpha: 0.6),
-              ),
+              style: AppTypography.supporting(
+                context,
+              ).copyWith(color: cs.onSurface.withValues(alpha: 0.6)),
             ),
           );
 

@@ -27692,11 +27692,15 @@
     "description": "Tooltip for removing one unsent bubble from the draft list."
   },
   "messageStyleSettingsPageShowAvatars": "Show Avatars",
+  "messageStyleSettingsPageShowAvatarCaptions": "Show Avatar Captions",
   "messageStyleSettingsPageAssistantAvatarCaption": "AI Avatar Caption",
   "messageStyleSettingsPageUserAvatarCaption": "User Avatar Caption",
   "chatMessageWidgetRevealVoiceText": "reveal the heart",
   "@messageStyleSettingsPageShowAvatars": {
     "description": "Message Style avatar settings. Switch that shows or hides both the user and assistant avatars in chat."
+  },
+  "@messageStyleSettingsPageShowAvatarCaptions": {
+    "description": "Message Style avatar settings on iOS. Switch that shows or hides the small text ornaments above user and assistant avatars in chat."
   },
   "@messageStyleSettingsPageAssistantAvatarCaption": {
     "description": "Message Style avatar settings on iOS. Label of the field that sets the text shown above the assistant avatar after reasoning."

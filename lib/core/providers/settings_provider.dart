@@ -290,6 +290,7 @@ class SettingsProvider extends ChangeNotifier {
       'display_chat_avatar_beside_message_v1';
   static const _assistantAvatarCaptionKey = 'display_assistant_avatar_caption';
   static const _userAvatarCaptionKey = 'display_user_avatar_caption';
+  static const _avatarCaptionsEnabledKey = 'display_avatar_captions_enabled_v1';
   static const String _chatAvatarSizeKey = 'display_chat_avatar_size_v1';
   static const String _chatAvatarRadiusKey = 'display_chat_avatar_radius_v1';
   static const String _userBubbleSplitParagraphsKey =
@@ -699,6 +700,8 @@ class SettingsProvider extends ChangeNotifier {
   static const avatarCaptionLimit = 5;
   String _assistantAvatarCaption = '♡';
   String _userAvatarCaption = '♡';
+  bool _avatarCaptionsEnabled = true;
+  bool get avatarCaptionsEnabled => _avatarCaptionsEnabled;
   String get assistantAvatarCaption => _assistantAvatarCaption;
   String get userAvatarCaption => _userAvatarCaption;
   double _chatAvatarSize = 40;
@@ -1514,6 +1517,7 @@ class SettingsProvider extends ChangeNotifier {
         .characters
         .take(avatarCaptionLimit)
         .toString();
+    _avatarCaptionsEnabled = prefs.getBool(_avatarCaptionsEnabledKey) ?? true;
     _chatAvatarSize = (prefs.getDouble(_chatAvatarSizeKey) ?? 40.0).clamp(
       28.0,
       56.0,
@@ -3532,6 +3536,13 @@ class SettingsProvider extends ChangeNotifier {
       user ? _userAvatarCaptionKey : _assistantAvatarCaptionKey,
       value,
     );
+  }
+
+  Future<void> setAvatarCaptionsEnabled(bool value) async {
+    if (_avatarCaptionsEnabled == value) return;
+    _avatarCaptionsEnabled = value;
+    notifyListeners();
+    await _preferences.setBool(_avatarCaptionsEnabledKey, value);
   }
 
   Future<void> setChatAvatarSize(double value) async {
@@ -7902,6 +7913,7 @@ Requirements:
     copy._chatAvatarBesideMessage = _chatAvatarBesideMessage;
     copy._assistantAvatarCaption = _assistantAvatarCaption;
     copy._userAvatarCaption = _userAvatarCaption;
+    copy._avatarCaptionsEnabled = _avatarCaptionsEnabled;
     copy._chatAvatarSize = _chatAvatarSize;
     copy._chatAvatarRadius = _chatAvatarRadius;
     copy._userBubbleSplitParagraphs = _userBubbleSplitParagraphs;

@@ -25,6 +25,10 @@ class AppOverlayColors {
 }
 
 class AppRadii {
+  static const double compact = 8;
+  static const double control = 12;
+  static const double card = 14;
+  static const double large = 18;
   static const double capsule = 28;
 }
 
@@ -34,4 +38,30 @@ class AppSpacing {
   static const double sm = 12;
   static const double md = 16;
   static const double lg = 20;
+}
+
+/// Semantic typography roles backed by the active Material 3 theme.
+class AppTypography {
+  const AppTypography._();
+
+  static TextStyle pageTitle(BuildContext context) =>
+      Theme.of(context).textTheme.titleLarge!;
+
+  static TextStyle sectionTitle(BuildContext context) =>
+      Theme.of(context).textTheme.titleMedium!;
+
+  static TextStyle rowTitle(BuildContext context) =>
+      Theme.of(context).textTheme.titleSmall!;
+
+  static TextStyle body(BuildContext context) =>
+      Theme.of(context).textTheme.bodyMedium!;
+
+  static TextStyle supporting(BuildContext context) =>
+      Theme.of(context).textTheme.bodySmall!;
+
+  static TextStyle label(BuildContext context) =>
+      Theme.of(context).textTheme.labelMedium!;
+
+  static TextStyle caption(BuildContext context) =>
+      Theme.of(context).textTheme.labelSmall!;
 }

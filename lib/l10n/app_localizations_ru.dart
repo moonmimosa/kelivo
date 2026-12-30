@@ -21829,6 +21829,10 @@ class AppLocalizationsRu extends AppLocalizations {
   String get messageStyleSettingsPageShowAvatars => 'Показывать аватары';
 
   @override
+  String get messageStyleSettingsPageShowAvatarCaptions =>
+      'Показывать подписи над аватарами';
+
+  @override
   String get messageStyleSettingsPageAssistantAvatarCaption =>
       'Подпись аватара ИИ';
 

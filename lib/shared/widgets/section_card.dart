@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:Kelivo/core/providers/settings_provider.dart';
 import 'package:Kelivo/theme/app_semantic_colors.dart';
+import 'package:Kelivo/theme/design_tokens.dart';
 
 /// Action-tile fill inside sheets. Transparent when layered sheet tiles
 /// are off so frosted/translucent sheets stay correct.
@@ -61,7 +62,8 @@ class SectionCard extends StatelessWidget {
     final colors = context.appColors;
     final cs = Theme.of(context).colorScheme;
     final emphasized = variant == SectionCardVariant.emphasized;
-    final resolvedRadius = radius ?? (emphasized ? 18.0 : 12.0);
+    final resolvedRadius =
+        radius ?? (emphasized ? AppRadii.large : AppRadii.control);
     final borderColor = emphasized ? colors.hairlineStrong : colors.hairline;
     final resolvedPadding =
         padding ??
