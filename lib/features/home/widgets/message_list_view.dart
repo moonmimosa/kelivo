@@ -834,7 +834,7 @@ class _MessageListViewState extends State<MessageListView> {
         ? DateFormat.EEEE(locale).format(timestamp)
         : material.formatShortMonthDay(timestamp);
     return Padding(
-      padding: const EdgeInsets.fromLTRB(12, 18, 12, 18),
+      padding: const EdgeInsets.fromLTRB(12, 18, 12, 14),
       child: Text(
         date.isEmpty ? time : '$date $time',
         key: const ValueKey('chat-group-timestamp'),
@@ -868,7 +868,7 @@ class _MessageListViewState extends State<MessageListView> {
         footerExtent +
         (_timestampAt(index) == null
             ? 0
-            : 36 + 14 * (_estimatedFontScale ?? 1)) +
+            : 32 + 14 * (_estimatedFontScale ?? 1)) +
         (nodes + (_taskAt(index) ? 1 : 0)) *
             (28 + widget.dividerPadding.vertical);
   }
