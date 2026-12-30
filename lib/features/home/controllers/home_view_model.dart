@@ -30,9 +30,7 @@ import '../../../core/services/chat/chat_service.dart';
 import '../../../core/services/logging/flutter_logger.dart';
 import '../../../core/services/model_spec/model_spec_resolver.dart';
 import '../../../core/services/memory/memory_pipeline.dart';
-import '../../../core/services/memory/memory_prompts.dart';
 import '../../../core/services/memory/memory_trace.dart';
-import '../../../core/utils/token_estimator.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../chat/widgets/chat_message_widget.dart' show ToolUIPart;
 import '../services/context_usage_service.dart';
@@ -1485,18 +1483,12 @@ class HomeViewModel extends ChangeNotifier {
         )).withOverrides(
           CompressionConfig.conversationValues(options.settingsOverrides),
         );
-    // The serialized time suffix has a fixed size for each format. Reserve
-    // it once per eligible copy, including both JSON-escaped newlines.
+    // Keep the compaction budget free of the retired current-time suffix.
     final referenceTime = DateTime.now();
-    final timeTagTokens = assistant?.appendCurrentTimeToUserMessage == true
-        ? estimateTokens(
-            r'\n\n' +
-                MemoryPrompts.formatCurrentTimeTag(
-                  referenceTime,
-                  useIso8601: assistant!.useIso8601TimeFormat,
-                ),
-          )
-        : 0;
+    // Current-time tags are deliberately disabled. They were appended to
+    // every eligible user copy and consumed context budget without being part
+    // of the user's message.
+    const timeTagTokens = 0;
     if (options.native) {
       final provider = chatModel.providerKey;
       final model = chatModel.modelId;

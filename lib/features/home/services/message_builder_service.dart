@@ -56,6 +56,32 @@ import 'ocr_service.dart';
 import 'assistant_tool_history.dart';
 import '../../../core/services/api/providers/openai/responses_history.dart';
 
+final _retiredCurrentTimeBlock = RegExp(
+  r'<current_time>[\s\S]*?</current_time>',
+);
+
+String _stripRetiredCurrentTime(String text) =>
+    text.replaceAll(_retiredCurrentTimeBlock, '').trimRight();
+
+void _stripRetiredCurrentTimeFromMessages(List<Map<String, dynamic>> messages) {
+  for (final message in messages) {
+    final content = message['content'];
+    if (content is String) {
+      message['content'] = _stripRetiredCurrentTime(content);
+    } else if (content is List) {
+      message['content'] = [
+        for (final part in content)
+          part is Map && part['text'] is String
+              ? {
+                  ...part,
+                  'text': _stripRetiredCurrentTime(part['text'] as String),
+                }
+              : part,
+      ];
+    }
+  }
+}
+
 void _removeGoogleToolSignatures(Map<String, dynamic> message) {
   void removeFromMetadata(Map<String, dynamic> target) {
     final metadata = target['metadata'];
@@ -750,6 +776,7 @@ class MessageBuilderService {
     if (out.isNotEmpty && recoveryArtifact != null) {
       out.last[multimodalInternalClaudeThinkingRecoveryKey] = recoveryArtifact;
     }
+    _stripRetiredCurrentTimeFromMessages(out);
     return out;
   }
 
@@ -1120,35 +1147,8 @@ class MessageBuilderService {
     return false;
   }
 
-  // Carried copies bypass ordinary prompts. Add only the time, after any
-  // profile filtering, and keep the separate Responses input in sync.
-  void _appendCarriedTime(
-    Map<String, dynamic> message,
-    DateTime timestamp,
-    Assistant assistant,
-  ) {
-    final text = message['content'] as String;
-    if (MemoryPrompts.hasTimeTag(text)) return;
-    final tag = MemoryPrompts.formatCurrentTimeTag(
-      timestamp,
-      useIso8601: assistant.useIso8601TimeFormat,
-    );
-    final suffix = '\n\n$tag';
-    final content = '$text$suffix';
-    message['content'] = content;
-    message[multimodalInternalLiteralTextKey] = content;
-    ContextSegmentTags.append(
-      message,
-      source: ContextSource.chatHistory,
-      length: suffix.length,
-    );
-    if (message[carriedWireKey] case final Map<String, dynamic> wire) {
-      message[carriedWireKey] = appendCarriedWireSuffix(wire, suffix);
-    }
-  }
-
   /// Process user messages in apiMessages: prefer frozen `promptContent`, else
-  /// assemble (docs/OCR → memory prefix → template → time) and freeze (§8).
+  /// assemble (docs/OCR → memory prefix → template) and freeze (§8).
   ///
   /// With [sandboxDataFiles], data files (see [isSandboxDataFile]) are left
   /// out of the prompt for the provider to hand to its sandbox, and a message
@@ -1324,23 +1324,8 @@ class MessageBuilderService {
     // block and stripped off their message.
     final snapshotRevisionIds = <String>{};
     final workspaceAttachmentPrompts = <int, String>{};
-    late final carriedTimes = {
-      for (final m in sourceMessages ?? const <ChatMessage>[])
-        if (m.id.startsWith(carriedPrefix) &&
-            m.timestamp != unknownCarriedTimestamp &&
-            !m.providerArtifactSnapshot.containsKey(carriedFrozenInputKey))
-          m.id: m.timestamp,
-    };
-
     for (int i = 0; i < apiMessages.length; i++) {
       if (!isPersistedUserMessage(apiMessages[i])) {
-        final message = apiMessages[i];
-        if (assistant?.appendCurrentTimeToUserMessage == true &&
-            message['role'] == 'user' &&
-            message[carriedTextOnlyKey] == true) {
-          final time = carriedTimes[message[imageContextOwnerKey]];
-          if (time != null) _appendCarriedTime(message, time, assistant!);
-        }
         continue;
       }
       final revisionId = (apiMessages[i][internalRevisionIdKey] ?? '')
@@ -1673,13 +1658,6 @@ class MessageBuilderService {
           message: processedBody,
           now: now,
         );
-        if (assistant?.appendCurrentTimeToUserMessage == true) {
-          final timeTag = MemoryPrompts.formatCurrentTimeTag(
-            now,
-            useIso8601: assistant!.useIso8601TimeFormat,
-          );
-          content = '$content\n\n$timeTag';
-        }
         apiMessages[i]['content'] = content;
       }
     }
@@ -1913,15 +1891,7 @@ class MessageBuilderService {
       message: processedUserBody,
       now: message.timestamp,
     );
-    var timeSuffix = '';
-    if (assistant?.appendCurrentTimeToUserMessage == true) {
-      final timeTag = MemoryPrompts.formatCurrentTimeTag(
-        message.timestamp,
-        useIso8601: assistant!.useIso8601TimeFormat,
-      );
-      timeSuffix = '\n\n$timeTag';
-    }
-    final finalContent = '${memory.prefix}$templated$timeSuffix';
+    final finalContent = '${memory.prefix}$templated';
 
     for (final apiMessage in apiMessages) {
       if ((apiMessage[internalRevisionIdKey] ?? '').toString() != message.id) {
@@ -2019,8 +1989,12 @@ class MessageBuilderService {
     required bool carriesMemorySnapshot,
     required SettingsProvider settings,
   }) {
-    if (!settings.legacyMemoryMode || !carriesMemorySnapshot) return payload;
-    return MemoryBlockBuilder.splitInjectedPrefix(payload)?.rest ?? payload;
+    var cleaned = _stripRetiredCurrentTime(payload);
+    if (settings.legacyMemoryMode && carriesMemorySnapshot) {
+      cleaned =
+          MemoryBlockBuilder.splitInjectedPrefix(cleaned)?.rest ?? cleaned;
+    }
+    return cleaned;
   }
 
   /// The blocks memory injection would emit right now for [assistant], plus
