@@ -205,14 +205,9 @@ class HomeMobileScaffold extends StatelessWidget {
         builder: (context) {
           return IosIconButton(
             size: 20,
-            padding: const EdgeInsets.all(8),
+            padding: const EdgeInsets.all(7),
             minSize: 40,
-            builder: (color) => SvgPicture.asset(
-              'assets/icons/list.svg',
-              width: 14,
-              height: 14,
-              colorFilter: ColorFilter.mode(color, BlendMode.srcIn),
-            ),
+            icon: Lucide.Menu,
             onTap: () {
               onDismissKeyboard();
               onToggleDrawer();
@@ -237,7 +232,7 @@ class HomeMobileScaffold extends StatelessWidget {
           minSize: 44,
           onTap: onOpenMiniMap,
           semanticLabel: AppLocalizations.of(context)!.miniMapTooltip,
-          icon: Lucide.Map,
+          icon: Lucide.ListTree,
         ),
         IosIconButton(
           size: 22,
@@ -253,8 +248,8 @@ class HomeMobileScaffold extends StatelessWidget {
               ? AppLocalizations.of(context)!.temporaryChatToggleTooltip
               : AppLocalizations.of(context)!.titleForLocale,
           icon: canToggleTemporaryConversation && !temporaryConversationEnabled
-              ? Lucide.MessageCircleDashed
-              : Lucide.MessageCirclePlus,
+              ? Lucide.MessageSquareDashed
+              : Lucide.MessageSquarePlus,
           builder:
               canToggleTemporaryConversation && temporaryConversationEnabled
               ? (color) => SvgPicture.asset(
