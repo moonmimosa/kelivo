@@ -22,6 +22,7 @@ import '../../../theme/palettes.dart';
 import '../../../theme/theme_factory.dart';
 import '../../chat/widgets/chat_surface.dart';
 import '../../chat/widgets/avatar_caption.dart';
+import '../../chat/widgets/chat_bubble_anchor.dart';
 import '../../chat/widgets/frosted/chat_frosted_backdrop.dart';
 import '../../chat/widgets/frosted/frosted_surface.dart';
 import '../../home/pages/home_mobile_layout.dart';
@@ -1417,6 +1418,12 @@ class _PreviewScene extends StatelessWidget {
       final target = user
           ? ChatBubbleStyleTarget.user
           : ChatBubbleStyleTarget.assistant;
+      final bare =
+          !user &&
+          !settings.assistantBodyBubbleVisible &&
+          style != ChatMessageBackgroundStyle.defaultStyle;
+      const fontSize = 14.0;
+      const lineHeight = 1.4;
       final bubble = maybeDim(
         active: editingTarget == target,
         child: buildSharedChatSurface(
@@ -1427,10 +1434,7 @@ class _PreviewScene extends StatelessWidget {
                   alpha: brightness == Brightness.dark ? .15 : .08,
                 )
               : cs.surfaceContainerHigh,
-          bare:
-              !user &&
-              !settings.assistantBodyBubbleVisible &&
-              style != ChatMessageBackgroundStyle.defaultStyle,
+          bare: bare,
           tailPosition: settings.bubbleTailsVisible
               ? (user
                     ? settings.userBubbleTailPosition
@@ -1448,8 +1452,8 @@ class _PreviewScene extends StatelessWidget {
             maxLines: 2,
             overflow: TextOverflow.ellipsis,
             style: TextStyle(
-              fontSize: 14,
-              height: 1.4,
+              fontSize: fontSize,
+              height: lineHeight,
               color: style == ChatMessageBackgroundStyle.defaultStyle
                   ? cs.onSurface
                   : (user ? userResolved : assistantResolved).text,
@@ -1475,6 +1479,11 @@ class _PreviewScene extends StatelessWidget {
             )
           : avatarImage;
       if (settings.chatAvatarBesideMessage) {
+        final anchoredAvatar = ChatBubbleAnchor(
+          offset:
+              size / 2 + (avatar is AvatarCaption ? avatar.avatarTopInset : 0),
+          child: avatar,
+        );
         return Padding(
           padding: user
               ? EdgeInsets.only(left: size + 6)
@@ -1485,11 +1494,21 @@ class _PreviewScene extends StatelessWidget {
             mainAxisAlignment: user
                 ? MainAxisAlignment.end
                 : MainAxisAlignment.start,
-            crossAxisAlignment: CrossAxisAlignment.center,
+            crossAxisAlignment: CrossAxisAlignment.baseline,
+            textBaseline: TextBaseline.alphabetic,
             children: [
-              if (!user) ...[avatar, const SizedBox(width: 6)],
-              Flexible(child: bubble),
-              if (user) ...[const SizedBox(width: 6), avatar],
+              if (!user) ...[anchoredAvatar, const SizedBox(width: 6)],
+              Flexible(
+                child: ChatBubbleAnchor(
+                  offset:
+                      (bare ? 0 : settings.bubbleVerticalPadding) +
+                      MediaQuery.textScalerOf(context).scale(fontSize) *
+                          lineHeight /
+                          2,
+                  child: bubble,
+                ),
+              ),
+              if (user) ...[const SizedBox(width: 6), anchoredAvatar],
             ],
           ),
         );

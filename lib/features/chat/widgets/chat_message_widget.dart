@@ -38,6 +38,7 @@ import '../../../core/models/chat_input_data.dart';
 import 'dart:collection';
 import 'bubble_details.dart';
 import 'avatar_caption.dart';
+import 'chat_bubble_anchor.dart';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart' show OverflowBoxFit, ScrollDirection;
@@ -1602,6 +1603,30 @@ class _ChatMessageWidgetState extends State<ChatMessageWidget> {
 
   static const double _mobileMessageHorizontalInset = 28;
   static const double _avatarGap = 6;
+  static const double _userLineHeight = 1.4;
+  static const double _userMarkdownLineHeight = 1.45;
+  static const double _assistantLineHeight = 1.5;
+  double get _userBodyFontSize => PlatformUtils.isDesktopTarget ? 14 : 15.5;
+  double get _assistantBodyFontSize =>
+      PlatformUtils.isDesktopTarget ? 14 : 15.7;
+  double get _bubblePaddingExtra =>
+      PlatformUtils.isDesktopTarget || widget.embeddedTranscript ? 2 : 0;
+
+  double _bubbleFirstLineCenter({
+    required double fontSize,
+    required double lineHeight,
+    bool bare = false,
+  }) {
+    final padding = bare
+        ? 0.0
+        : context.select<SettingsProvider, double>(
+                (s) => s.bubbleVerticalPadding,
+              ) +
+              _bubblePaddingExtra;
+    return padding +
+        MediaQuery.textScalerOf(context).scale(fontSize) * lineHeight / 2;
+  }
+
   double get _avatarSize =>
       context.select<SettingsProvider, double>((s) => s.chatAvatarSize);
   double get _avatarRadius => context.select<SettingsProvider, double>(
@@ -2514,6 +2539,9 @@ class _ChatMessageWidgetState extends State<ChatMessageWidget> {
         userMessageSettings.enableMarkdown,
         collapseSplitMessage ? 0 : collapseChars,
         findParagraph: part.blockMap,
+        textWidthBasis: widget.compactIosChat && beside
+            ? TextWidthBasis.parent
+            : TextWidthBasis.longestLine,
       );
       Widget bubble(BuildContext bubbleContext, {Key? surfaceKey}) =>
           _buildBubbleContainer(
@@ -2557,10 +2585,8 @@ class _ChatMessageWidgetState extends State<ChatMessageWidget> {
     if (textBubble != null && collapseSplitMessage) {
       final find = ConversationFindHighlights.of(context);
       final lineHeight =
-          MediaQuery.textScalerOf(
-            context,
-          ).scale(PlatformUtils.isDesktopTarget ? 14.0 : 15.5) *
-          1.45;
+          MediaQuery.textScalerOf(context).scale(_userBodyFontSize) *
+          _userMarkdownLineHeight;
       textBubble = CollapsibleUserText(
         key: ValueKey('user-collapse:${widget.message.id}'),
         collapsedHeight: lineHeight * _collapsedUserTextLines,
@@ -2571,6 +2597,19 @@ class _ChatMessageWidgetState extends State<ChatMessageWidget> {
                   context,
                 )?.navigationFor(widget.message.id) !=
                 null,
+        child: textBubble,
+      );
+    }
+    final alignFirstLine =
+        beside && textBubble != null && visualText.isNotEmpty;
+    if (alignFirstLine) {
+      textBubble = ChatBubbleAnchor(
+        offset: _bubbleFirstLineCenter(
+          fontSize: _userBodyFontSize,
+          lineHeight: userMessageSettings.enableMarkdown
+              ? _userMarkdownLineHeight
+              : _userLineHeight,
+        ),
         child: textBubble,
       );
     }
@@ -2592,8 +2631,11 @@ class _ChatMessageWidgetState extends State<ChatMessageWidget> {
           crossAxisAlignment: CrossAxisAlignment.end,
           mainAxisSize: MainAxisSize.min,
           children: [
-            if (beside && name != null) ...[name, const SizedBox(height: 4)],
-            if (mediaPreview != null) mediaPreview,
+            if (beside && name != null) ...[
+              IgnoreBaseline(child: name),
+              const SizedBox(height: 4),
+            ],
+            if (mediaPreview != null) IgnoreBaseline(child: mediaPreview),
             if (mediaPreview != null && textBubble != null)
               SizedBox(height: gap),
             if (textBubble != null) textBubble,
@@ -2618,12 +2660,15 @@ class _ChatMessageWidgetState extends State<ChatMessageWidget> {
               padding: EdgeInsets.only(left: oppositeAvatarInset),
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.end,
-                crossAxisAlignment: CrossAxisAlignment.center,
+                crossAxisAlignment: alignFirstLine
+                    ? CrossAxisAlignment.baseline
+                    : CrossAxisAlignment.center,
+                textBaseline: alignFirstLine ? TextBaseline.alphabetic : null,
                 children: [
                   Flexible(
                     child: Padding(
                       padding: EdgeInsets.only(
-                        top: avatar is AvatarCaption
+                        top: !alignFirstLine && avatar is AvatarCaption
                             ? avatar.avatarTopInset
                             : 0,
                       ),
@@ -2631,7 +2676,15 @@ class _ChatMessageWidgetState extends State<ChatMessageWidget> {
                     ),
                   ),
                   const SizedBox(width: _avatarGap),
-                  avatar,
+                  if (alignFirstLine)
+                    ChatBubbleAnchor(
+                      offset:
+                          _avatarSize / 2 +
+                          (avatar is AvatarCaption ? avatar.avatarTopInset : 0),
+                      child: avatar,
+                    )
+                  else
+                    avatar,
                 ],
               ),
             )
@@ -2829,13 +2882,11 @@ class _ChatMessageWidgetState extends State<ChatMessageWidget> {
     SourceTextMap sourceMap,
     bool enableUserMarkdown,
     int collapseChars, {
+    required TextWidthBasis textWidthBasis,
     SourceTextMap? findParagraph,
   }) {
-    final bool isDesktop =
-        defaultTargetPlatform == TargetPlatform.macOS ||
-        defaultTargetPlatform == TargetPlatform.windows ||
-        defaultTargetPlatform == TargetPlatform.linux;
-    final double baseUser = isDesktop ? 14.0 : 15.5;
+    final isDesktop = PlatformUtils.isDesktopTarget;
+    final baseUser = _userBodyFontSize;
     final quoteRanges = quoteSourceHighlights(
       context,
       widget.message,
@@ -2854,10 +2905,13 @@ class _ChatMessageWidgetState extends State<ChatMessageWidget> {
     Widget content;
     if (enableUserMarkdown) {
       content = DefaultTextStyle.merge(
-        style: TextStyle(fontSize: baseUser, height: 1.45),
+        style: TextStyle(fontSize: baseUser, height: _userMarkdownLineHeight),
         child: MarkdownWithCodeHighlight(
           text: visualText,
-          baseStyle: TextStyle(fontSize: baseUser, height: 1.45),
+          baseStyle: TextStyle(
+            fontSize: baseUser,
+            height: _userMarkdownLineHeight,
+          ),
           conversationId: widget.message.conversationId,
           highlightRanges: highlights,
           highlightColor: highlightColor,
@@ -2911,7 +2965,7 @@ class _ChatMessageWidgetState extends State<ChatMessageWidget> {
               ),
         style: TextStyle(
           fontSize: baseUser,
-          height: 1.4,
+          height: _userLineHeight,
           color: chatSurfacePlainTextColor(context, isUser: true),
         ),
       );
@@ -2922,7 +2976,7 @@ class _ChatMessageWidgetState extends State<ChatMessageWidget> {
       sourceMap: sourceMap,
       quotes: widget.message.quotes,
       child: DefaultTextStyle.merge(
-        textWidthBasis: TextWidthBasis.longestLine,
+        textWidthBasis: textWidthBasis,
         child: content,
       ),
     );
@@ -2938,7 +2992,8 @@ class _ChatMessageWidgetState extends State<ChatMessageWidget> {
 
     if (collapseChars > 0 && visualText.length > collapseChars) {
       final lineHeight =
-          MediaQuery.textScalerOf(context).scale(baseUser) * 1.45;
+          MediaQuery.textScalerOf(context).scale(baseUser) *
+          _userMarkdownLineHeight;
       content = CollapsibleUserText(
         key: ValueKey('user-collapse:${widget.message.id}'),
         collapsedHeight: lineHeight * _collapsedUserTextLines,
@@ -3387,10 +3442,7 @@ class _ChatMessageWidgetState extends State<ChatMessageWidget> {
                 (widget.compactIosChat &&
                     s.chatMessageBackgroundStyle ==
                         ChatMessageBackgroundStyle.defaultStyle),
-            showTime:
-                s.showModelTimestamp &&
-                !widget.embeddedTranscript &&
-                (isUser || !widget.compactIosChat),
+            showTime: s.showModelTimestamp && !widget.embeddedTranscript,
           ),
         );
     final rawSurface = buildSharedChatSurface(
@@ -3398,8 +3450,8 @@ class _ChatMessageWidgetState extends State<ChatMessageWidget> {
       borderRadius: BorderRadius.circular(compactMobileBubble ? 12 : 16),
       tailPosition: layout.tail,
       padding: EdgeInsets.symmetric(
-        horizontal: layout.x + (compactMobileBubble ? 0 : 2),
-        vertical: layout.y + (compactMobileBubble ? 0 : 2),
+        horizontal: layout.x + _bubblePaddingExtra,
+        vertical: layout.y + _bubblePaddingExtra,
       ),
       defaultColor: isUser
           ? cs.primary.withValues(alpha: isDark ? .15 : .08)
@@ -3526,11 +3578,7 @@ class _ChatMessageWidgetState extends State<ChatMessageWidget> {
     UiTextSlice? uiSource,
     SourceTextMap? sourceMap,
   }) {
-    final bool isDesktop =
-        defaultTargetPlatform == TargetPlatform.macOS ||
-        defaultTargetPlatform == TargetPlatform.windows ||
-        defaultTargetPlatform == TargetPlatform.linux;
-    final double baseAssistant = isDesktop ? 14.0 : 15.7;
+    final baseAssistant = _assistantBodyFontSize;
     final quoteRanges = quoteSourceHighlights(
       context,
       widget.message,
@@ -3565,7 +3613,10 @@ class _ChatMessageWidgetState extends State<ChatMessageWidget> {
         onCitationTap: _showMissingCitation,
         citationIndexResolver: citationIndexResolver,
         citationUrlResolver: _citationUrlResolver,
-        baseStyle: TextStyle(fontSize: baseAssistant, height: 1.5),
+        baseStyle: TextStyle(
+          fontSize: baseAssistant,
+          height: _assistantLineHeight,
+        ),
         streaming: widget.message.isStreaming,
         conversationId: widget.message.conversationId,
       );
@@ -3582,7 +3633,7 @@ class _ChatMessageWidgetState extends State<ChatMessageWidget> {
         ),
         style: TextStyle(
           fontSize: baseAssistant,
-          height: 1.5,
+          height: _assistantLineHeight,
           color: chatSurfacePlainTextColor(context),
         ),
       );
@@ -3594,7 +3645,7 @@ class _ChatMessageWidgetState extends State<ChatMessageWidget> {
           : 'assistant_${widget.message.id}_$contentKey',
     );
     final textContent = DefaultTextStyle.merge(
-      style: TextStyle(fontSize: baseAssistant, height: 1.5),
+      style: TextStyle(fontSize: baseAssistant, height: _assistantLineHeight),
       child: assistantContent,
     );
     return QuoteSourceAnchor(
@@ -4466,6 +4517,13 @@ class _ChatMessageWidgetState extends State<ChatMessageWidget> {
     final bodyOppositeInset = hasBodyBubble
         ? oppositeAvatarInset + (beside && widget.compactIosChat ? 8 : 0)
         : 0.0;
+    final bodyFirstLineCenter = beside
+        ? _bubbleFirstLineCenter(
+            fontSize: _assistantBodyFontSize,
+            lineHeight: _assistantLineHeight,
+            bare: !hasBodyBubble,
+          )
+        : 0.0;
     final name = showModelName && !widget.embeddedTranscript
         ? Text(
             widget.useAssistantName
@@ -4494,27 +4552,43 @@ class _ChatMessageWidgetState extends State<ChatMessageWidget> {
       padding: EdgeInsets.only(left: bubbleInset),
       child: child,
     );
-    Widget firstBubbleRow(Widget bubble) {
+    Widget firstBubbleRow(Widget bubble, {bool alignFirstLine = false}) {
       if (!beside) return bubble;
+      final captionInset = avatar is AvatarCaption
+          ? avatar.avatarTopInset
+          : 0.0;
+      final avatarAction = KeyedSubtree(
+        key: const ValueKey('assistant-avatar-beside-bubble'),
+        child: headerActions(avatar),
+      );
       return Row(
-        crossAxisAlignment: CrossAxisAlignment.center,
+        crossAxisAlignment: alignFirstLine
+            ? CrossAxisAlignment.baseline
+            : CrossAxisAlignment.center,
+        textBaseline: alignFirstLine ? TextBaseline.alphabetic : null,
         children: [
-          KeyedSubtree(
-            key: const ValueKey('assistant-avatar-beside-bubble'),
-            child: headerActions(avatar),
-          ),
+          if (alignFirstLine)
+            ChatBubbleAnchor(
+              offset: captionInset + chatAvatarSize / 2,
+              child: avatarAction,
+            )
+          else
+            avatarAction,
           const SizedBox(width: _avatarGap),
           Flexible(
-            child: Padding(
-              padding: EdgeInsets.only(
-                top: avatar is AvatarCaption ? avatar.avatarTopInset : 0,
-              ),
-              child: bubble,
-            ),
+            child: alignFirstLine
+                ? ChatBubbleAnchor(offset: bodyFirstLineCenter, child: bubble)
+                : Padding(
+                    padding: EdgeInsets.only(top: captionInset),
+                    child: bubble,
+                  ),
           ),
         ],
       );
     }
+
+    Widget firstTextBubbleRow(Widget bubble) =>
+        firstBubbleRow(bubble, alignFirstLine: true);
 
     Widget buildMessageContent() {
       return Padding(
@@ -4650,7 +4724,7 @@ class _ChatMessageWidgetState extends State<ChatMessageWidget> {
                       enableAssistantMarkdown,
                       citationIndexResolver,
                       blockKey: 'body',
-                      firstBubbleRow: firstBubbleRow,
+                      firstBubbleRow: firstTextBubbleRow,
                       bubbleInset: bubbleInset,
                       oppositeAvatarInset: bodyOppositeInset,
                     ),
@@ -4864,7 +4938,7 @@ class _ChatMessageWidgetState extends State<ChatMessageWidget> {
                             uiSource: block.uiSource,
                             sourceMap: block.sourceMap,
                             showTimeOnLastBubble: isLast,
-                            firstBubbleRow: isFirst ? firstBubbleRow : null,
+                            firstBubbleRow: isFirst ? firstTextBubbleRow : null,
                             bubbleInset: bubbleInset,
                             oppositeAvatarInset: bodyOppositeInset,
                           ),

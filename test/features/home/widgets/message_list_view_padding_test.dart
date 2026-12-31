@@ -71,8 +71,8 @@ void main() {
         ),
         findsOneWidget,
       );
-      expect(find.textContaining('Answer stays visible'), findsOneWidget);
-      expect(find.textContaining('2026-08-08'), findsNothing);
+      expect(renderedParagraphsWith('Answer stays visible'), hasLength(1));
+      expect(renderedParagraphsWith('2026-08-08'), isEmpty);
       expect(tester.takeException(), isNull);
     },
     variant: TargetPlatformVariant.only(TargetPlatform.iOS),
@@ -423,26 +423,23 @@ void main() {
     final processingFilesMessageId = ValueNotifier<String?>(null);
 
     try {
-      await tester.pumpWidget(
-        MaterialApp(
-          home: Scaffold(
-            body: MessageListView(
-              scrollController: scrollController,
-              listController: listController,
-              messages: const [],
-              byGroup: const {},
-              versionSelections: const {},
-              reasoning: const {},
-              reasoningSegments: const {},
-              contentSplits: const {},
-              toolParts: const {},
-              translations: const {},
-              selecting: false,
-              selectedItems: const {},
-              dividerPadding: EdgeInsets.zero,
-              processingFilesMessageId: processingFilesMessageId,
-            ),
-          ),
+      await _pumpBareListView(
+        tester,
+        MessageListView(
+          scrollController: scrollController,
+          listController: listController,
+          messages: const [],
+          byGroup: const {},
+          versionSelections: const {},
+          reasoning: const {},
+          reasoningSegments: const {},
+          contentSplits: const {},
+          toolParts: const {},
+          translations: const {},
+          selecting: false,
+          selectedItems: const {},
+          dividerPadding: EdgeInsets.zero,
+          processingFilesMessageId: processingFilesMessageId,
         ),
       );
 
@@ -470,27 +467,24 @@ void main() {
     final listController = ListController();
     final processingFilesMessageId = ValueNotifier<String?>(null);
 
-    await tester.pumpWidget(
-      MaterialApp(
-        home: Scaffold(
-          body: MessageListView(
-            scrollController: scrollController,
-            listController: listController,
-            messages: const [],
-            byGroup: const {},
-            versionSelections: const {},
-            reasoning: const {},
-            reasoningSegments: const {},
-            contentSplits: const {},
-            toolParts: const {},
-            translations: const {},
-            selecting: false,
-            selectedItems: const {},
-            dividerPadding: EdgeInsets.zero,
-            processingFilesMessageId: processingFilesMessageId,
-            bottomContentPadding: 144,
-          ),
-        ),
+    await _pumpBareListView(
+      tester,
+      MessageListView(
+        scrollController: scrollController,
+        listController: listController,
+        messages: const [],
+        byGroup: const {},
+        versionSelections: const {},
+        reasoning: const {},
+        reasoningSegments: const {},
+        contentSplits: const {},
+        toolParts: const {},
+        translations: const {},
+        selecting: false,
+        selectedItems: const {},
+        dividerPadding: EdgeInsets.zero,
+        processingFilesMessageId: processingFilesMessageId,
+        bottomContentPadding: 144,
       ),
     );
 
@@ -507,28 +501,25 @@ void main() {
     final listController = ListController();
     final processingFilesMessageId = ValueNotifier<String?>(null);
 
-    await tester.pumpWidget(
-      MaterialApp(
-        home: Scaffold(
-          body: MessageListView(
-            scrollController: scrollController,
-            listController: listController,
-            messages: const [],
-            byGroup: const {},
-            versionSelections: const {},
-            reasoning: const {},
-            reasoningSegments: const {},
-            contentSplits: const {},
-            toolParts: const {},
-            translations: const {},
-            selecting: false,
-            selectedItems: const {},
-            dividerPadding: EdgeInsets.zero,
-            processingFilesMessageId: processingFilesMessageId,
-            topContentPadding: 88,
-            bottomContentPadding: 144,
-          ),
-        ),
+    await _pumpBareListView(
+      tester,
+      MessageListView(
+        scrollController: scrollController,
+        listController: listController,
+        messages: const [],
+        byGroup: const {},
+        versionSelections: const {},
+        reasoning: const {},
+        reasoningSegments: const {},
+        contentSplits: const {},
+        toolParts: const {},
+        translations: const {},
+        selecting: false,
+        selectedItems: const {},
+        dividerPadding: EdgeInsets.zero,
+        processingFilesMessageId: processingFilesMessageId,
+        topContentPadding: 88,
+        bottomContentPadding: 144,
       ),
     );
 
@@ -546,28 +537,25 @@ void main() {
     final listController = ListController();
     final processingFilesMessageId = ValueNotifier<String?>(null);
 
-    await tester.pumpWidget(
-      MaterialApp(
-        home: Scaffold(
-          body: MessageListView(
-            scrollController: scrollController,
-            listController: listController,
-            messages: const [],
-            byGroup: const {},
-            versionSelections: const {},
-            reasoning: const {},
-            reasoningSegments: const {},
-            contentSplits: const {},
-            toolParts: const {},
-            translations: const {},
-            selecting: false,
-            selectedItems: const {},
-            dividerPadding: EdgeInsets.zero,
-            processingFilesMessageId: processingFilesMessageId,
-            isPinnedIndicatorActive: true,
-            bottomContentPadding: 144,
-          ),
-        ),
+    await _pumpBareListView(
+      tester,
+      MessageListView(
+        scrollController: scrollController,
+        listController: listController,
+        messages: const [],
+        byGroup: const {},
+        versionSelections: const {},
+        reasoning: const {},
+        reasoningSegments: const {},
+        contentSplits: const {},
+        toolParts: const {},
+        translations: const {},
+        selecting: false,
+        selectedItems: const {},
+        dividerPadding: EdgeInsets.zero,
+        processingFilesMessageId: processingFilesMessageId,
+        isPinnedIndicatorActive: true,
+        bottomContentPadding: 144,
       ),
     );
 
@@ -1917,4 +1905,34 @@ List<ChatMessage> _estimatorMessages(
         conversationId: 'conversation-1',
       ),
   ];
+}
+
+/// Pumps [listView] with the provider dependencies MessageListView reads
+/// during build. Bare MaterialApp mounts throw ProviderNotFoundException
+/// since the list selects SettingsProvider while laying out.
+Future<void> _pumpBareListView(WidgetTester tester, Widget listView) async {
+  await tester.pumpWidget(
+    MultiProvider(
+      providers: [
+        ChangeNotifierProvider(
+          create: (_) => SettingsProvider(createBusinessTestPreferences()),
+        ),
+        ChangeNotifierProvider(
+          create: (_) =>
+              AssistantProvider(preferences: createBusinessTestPreferences()),
+        ),
+        ChangeNotifierProvider(
+          create: (_) =>
+              TtsProvider(preferences: createBusinessTestPreferences()),
+        ),
+        ChangeNotifierProvider(
+          create: (_) =>
+              UserProvider(preferences: createBusinessTestPreferences()),
+        ),
+        ChangeNotifierProvider(create: (_) => AskUserInteractionService()),
+        ChangeNotifierProvider(create: (_) => ToolApprovalService()),
+      ],
+      child: MaterialApp(home: Scaffold(body: listView)),
+    ),
+  );
 }

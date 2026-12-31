@@ -54,7 +54,7 @@ class AvatarCaption extends StatelessWidget {
         Positioned(
           left: 0,
           right: 0,
-          top: 0,
+          top: 2,
           child: Align(
             alignment: Alignment.topCenter,
             child: Semantics(
@@ -68,50 +68,37 @@ class AvatarCaption extends StatelessWidget {
                 onTap: onTap,
                 behavior: HitTestBehavior.opaque,
                 child: CustomPaint(
-                  painter: _AvatarCaptionTailPainter(
-                    color: const Color(0xFAFFFFFF),
-                  ),
+                  painter: const _AvatarCaptionPainter(),
                   child: ConstrainedBox(
                     constraints: BoxConstraints(maxWidth: maxCaptionWidth - 6),
-                    child: DecoratedBox(
-                      decoration: BoxDecoration(
-                        color: const Color(0xFAFFFFFF),
-                        borderRadius: BorderRadius.circular(7),
-                        boxShadow: const [
-                          BoxShadow(
-                            color: Color(0x16000000),
-                            blurRadius: 4,
-                            offset: Offset(0, 1),
-                          ),
-                        ],
+                    child: Padding(
+                      padding: const EdgeInsets.fromLTRB(
+                        3,
+                        2,
+                        3,
+                        2 + _AvatarCaptionPainter.tailHeight,
                       ),
-                      child: Padding(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 3,
-                          vertical: 2,
-                        ),
-                        child: SizedBox(
-                          height: 12,
-                          child: Center(
-                            widthFactor: 1,
-                            child: thinking
-                                ? const _ThinkingDots()
-                                : FittedBox(
-                                    fit: BoxFit.scaleDown,
-                                    child: ExcludeSemantics(
-                                      child: Text(
-                                        label,
-                                        maxLines: 1,
-                                        style: const TextStyle(
-                                          color: Color(0xFF64626A),
-                                          fontSize: 9,
-                                          height: 1.15,
-                                          fontWeight: FontWeight.w600,
-                                        ),
+                      child: SizedBox(
+                        height: 12,
+                        child: Center(
+                          widthFactor: 1,
+                          child: thinking
+                              ? const _ThinkingDots()
+                              : FittedBox(
+                                  fit: BoxFit.scaleDown,
+                                  child: ExcludeSemantics(
+                                    child: Text(
+                                      label,
+                                      maxLines: 1,
+                                      style: const TextStyle(
+                                        color: Color(0xFF64626A),
+                                        fontSize: 9,
+                                        height: 1.15,
+                                        fontWeight: FontWeight.w600,
                                       ),
                                     ),
                                   ),
-                          ),
+                                ),
                         ),
                       ),
                     ),
@@ -126,26 +113,37 @@ class AvatarCaption extends StatelessWidget {
   }
 }
 
-class _AvatarCaptionTailPainter extends CustomPainter {
-  const _AvatarCaptionTailPainter({required this.color});
+class _AvatarCaptionPainter extends CustomPainter {
+  const _AvatarCaptionPainter();
 
-  final Color color;
+  static const tailHeight = 5.0;
 
   @override
   void paint(Canvas canvas, Size size) {
-    final paint = Paint()..color = color;
+    final bottom = size.height - tailHeight;
+    final left = size.width * .26;
+    final right = left + (size.width * .4).clamp(0, 7);
+    final body = Path()
+      ..addRRect(
+        RRect.fromRectAndRadius(
+          Rect.fromLTWH(0, 0, size.width, bottom),
+          const Radius.circular(7),
+        ),
+      );
     final tail = Path()
-      ..moveTo(5, size.height - 5)
-      ..lineTo(5, size.height)
-      ..lineTo(11, size.height + 4)
-      ..lineTo(10, size.height - 2)
+      ..moveTo(left, bottom - 3)
+      ..lineTo(right, bottom - 3)
+      ..quadraticBezierTo(right, bottom + 1, left, size.height)
+      ..quadraticBezierTo(left - 1, size.height, left - .6, size.height - 1)
+      ..quadraticBezierTo(left + 1, bottom + 1, left, bottom - 3)
       ..close();
-    canvas.drawPath(tail, paint);
+    final outline = Path.combine(PathOperation.union, body, tail);
+    canvas.drawShadow(outline, const Color(0x26000000), 2, true);
+    canvas.drawPath(outline, Paint()..color = const Color(0xFAFFFFFF));
   }
 
   @override
-  bool shouldRepaint(_AvatarCaptionTailPainter oldDelegate) =>
-      color != oldDelegate.color;
+  bool shouldRepaint(_AvatarCaptionPainter oldDelegate) => false;
 }
 
 class _ThinkingDots extends StatelessWidget {

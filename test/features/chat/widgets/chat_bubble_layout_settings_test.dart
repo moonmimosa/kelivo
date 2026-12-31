@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart' show RenderParagraph;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:provider/provider.dart';
 import 'package:Kelivo/core/models/chat_message.dart';
@@ -13,7 +14,7 @@ import '../../../support/business_test_harness.dart';
 
 void main() {
   testWidgets(
-    'iOS side avatars align with bubbles and keep timestamps out of their width',
+    'iOS side avatars align with the first line and preserve bubble width',
     (tester) async {
       tester.view.physicalSize = const Size(390, 844);
       tester.view.devicePixelRatio = 1;
@@ -28,7 +29,6 @@ void main() {
       await settings.setShowAssistantBodyBubble(true);
       await settings.setAssistantBubbleSplitParagraphs(true);
       await settings.setShowModelTimestamp(false);
-      await settings.setShowUserName(false);
       await settings.setEnableAssistantMarkdown(false);
       await settings.setEnableUserMarkdown(false);
       final paragraph =
@@ -96,16 +96,42 @@ void main() {
         (find.widgetWithText(AvatarCaption, '♡').last, assistant.first),
       ]) {
         final avatar = tester.widget<AvatarCaption>(caption).avatar;
+        final avatarRect = tester.getRect(find.byWidget(avatar));
+        final badge = find.descendant(
+          of: caption,
+          matching: find.byWidgetPredicate(
+            (widget) => widget is CustomPaint && widget.painter != null,
+          ),
+        );
+        final badgeRect = tester.getRect(badge);
+        expect(avatarRect.top - badgeRect.top, closeTo(15, .01));
         expect(
-          tester.getCenter(find.byWidget(avatar)).dy,
-          closeTo(tester.getCenter(bubble).dy, .01),
+          (Canvas canvas) => tester
+              .widget<CustomPaint>(badge)
+              .painter!
+              .paint(canvas, badgeRect.size),
+          paints..path(
+            includes: [Offset(badgeRect.width * .34, 19)],
+            excludes: [Offset(badgeRect.width * .8, 19)],
+          ),
+        );
+        final text = find.descendant(
+          of: bubble,
+          matching: find.byType(RichText),
+        );
+        final lineHeight = tester
+            .renderObject<RenderParagraph>(text)
+            .preferredLineHeight;
+        expect(tester.getSize(text).height, greaterThan(2 * lineHeight));
+        expect(
+          avatarRect.center.dy,
+          closeTo(tester.getTopLeft(text).dy + lineHeight / 2, 1),
         );
       }
       final widthsWithoutTime = bubbles
           .map((bubble) => tester.getSize(bubble).width)
           .toList();
-      expect(widthsWithoutTime.first, closeTo(widthsWithoutTime[1], .01));
-      expect(widthsWithoutTime.skip(1), everyElement(closeTo(234, .01)));
+      expect(widthsWithoutTime, everyElement(closeTo(234, .01)));
 
       await settings.setShowModelTimestamp(true);
       await tester.pumpAndSettle();
@@ -114,12 +140,22 @@ void main() {
         widthsWithoutTime,
       );
       final time = find.byKey(const ValueKey('bubble-time'));
-      expect(time, findsOneWidget);
+      expect(time, findsNWidgets(2));
       expect(
         tester.getRect(time.first).right,
         lessThan(tester.getRect(user).left),
       );
+      expect(
+        find.descendant(of: assistant.last, matching: time),
+        findsOneWidget,
+      );
       await settings.setShowModelTimestamp(false);
+      await tester.pumpAndSettle();
+
+      await settings.setEnableUserMarkdown(true);
+      await tester.pumpAndSettle();
+      expect(tester.getSize(user).width, closeTo(widthsWithoutTime[1], .01));
+      await settings.setEnableUserMarkdown(false);
       await tester.pumpAndSettle();
 
       await settings.setShowAssistantBodyBubble(false);

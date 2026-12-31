@@ -793,6 +793,7 @@ class _MessageListViewState extends State<MessageListView> {
   bool get _useCompactIosChat => defaultTargetPlatform == TargetPlatform.iOS;
 
   static const _timestampGap = Duration(minutes: 5);
+  static const _groupTimestampPadding = EdgeInsets.fromLTRB(12, 18, 12, 10);
 
   DateTime? _timestampAt(int index) {
     if (!_useCompactIosChat ||
@@ -834,7 +835,7 @@ class _MessageListViewState extends State<MessageListView> {
         ? DateFormat.EEEE(locale).format(timestamp)
         : material.formatShortMonthDay(timestamp);
     return Padding(
-      padding: const EdgeInsets.fromLTRB(12, 18, 12, 14),
+      padding: _groupTimestampPadding,
       child: Text(
         date.isEmpty ? time : '$date $time',
         key: const ValueKey('chat-group-timestamp'),
@@ -868,7 +869,8 @@ class _MessageListViewState extends State<MessageListView> {
         footerExtent +
         (_timestampAt(index) == null
             ? 0
-            : 32 + 14 * (_estimatedFontScale ?? 1)) +
+            : _groupTimestampPadding.vertical +
+                  14 * (_estimatedFontScale ?? 1)) +
         (nodes + (_taskAt(index) ? 1 : 0)) *
             (28 + widget.dividerPadding.vertical);
   }

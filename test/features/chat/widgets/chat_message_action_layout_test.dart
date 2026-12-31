@@ -152,7 +152,7 @@ void main() {
       expect(find.text('Reasoning available from the avatar'), findsNothing);
       final voice = find.byKey(const ValueKey('assistant-voice-playback'));
       expect(voice, findsOneWidget);
-      expect(find.byKey(const ValueKey('bubble-time')), findsNothing);
+      expect(find.byKey(const ValueKey('bubble-time')), findsOneWidget);
       expect(find.byType(TokenDisplayWidget), findsNothing);
       expect(
         find.byKey(const ValueKey('assistant-thinking-paws')),
