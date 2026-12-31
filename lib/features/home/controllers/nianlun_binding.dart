@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:convert';
 
+import 'package:collection/collection.dart';
 import 'package:flutter/widgets.dart';
 import 'package:http/http.dart' as http;
 import 'package:provider/provider.dart';
@@ -18,6 +19,7 @@ import '../../../core/providers/user_provider.dart';
 import '../../../core/services/chat/chat_service.dart';
 import '../services/message_builder_service.dart';
 import '../../../core/services/chat/prompt_transformer.dart';
+import '../../../core/services/nianlun/callhome_client.dart';
 import '../../../core/services/nianlun/nianlun_client.dart';
 import '../../../core/services/subagent/delegation.dart'
     show SubagentConversation;
@@ -25,6 +27,8 @@ import '../../chat/utils/thinking_tag_parser.dart';
 import 'chat_actions.dart';
 import 'chat_controller.dart';
 import 'home_view_model.dart';
+import '../../call/call_session.dart';
+import '../../call/pages/call_page.dart';
 
 /// 把年轮接进聊天页：
 /// - 同步助手的固定唤醒会话或当前会话（人格 + 最近对话）。
@@ -76,6 +80,7 @@ class NianlunBinding {
     _onWakeConversationChanged();
     _timer = Timer.periodic(pollInterval, (_) => unawaited(_syncThenPoll()));
     unawaited(_syncThenPoll());
+    _startIncomingPolling();
   }
 
   void onAppResumed() {
@@ -99,6 +104,8 @@ class NianlunBinding {
     _assistantProvider?.removeListener(_onWakeConversationChanged);
     _timer?.cancel();
     _timer = null;
+    _incomingTimer?.cancel();
+    _incomingTimer = null;
   }
 
   Future<void> _enqueueSync(Future<void> Function() operation) {
@@ -602,6 +609,76 @@ class NianlunBinding {
     } catch (e) {
       debugPrint('[nianlun] create conversation failed: $e');
       return null;
+    }
+  }
+
+  // ---------------------------------------------------------------------------
+  // 来电检测：AI 在年轮那边发起来电时，全屏弹出通话页。
+  // 前台 15 秒一查；锁屏/后台通知要等后续接 APNs，这里先把 App 内体验做通。
+  // ---------------------------------------------------------------------------
+
+  Timer? _incomingTimer;
+  bool _checkingIncoming = false;
+  bool _incomingShown = false;
+  final Set<String> _dismissedCallIds = <String>{};
+
+  void _startIncomingPolling() {
+    _incomingTimer?.cancel();
+    _incomingTimer = Timer.periodic(const Duration(seconds: 15), (_) {
+      unawaited(_checkIncomingCalls());
+    });
+    unawaited(_checkIncomingCalls());
+  }
+
+  Future<void> _checkIncomingCalls() async {
+    if (_disposed ||
+        _checkingIncoming ||
+        !context.mounted ||
+        CallSession.activeSession != null ||
+        _incomingShown) {
+      return;
+    }
+    final assistant = context
+        .read<AssistantProvider>()
+        .assistants
+        .where((a) => a.nianlunEnabled && a.nianlunWindowId.isNotEmpty)
+        .firstOrNull;
+    if (assistant == null) return;
+    _checkingIncoming = true;
+    try {
+      final client = CallhomeClient(
+        baseUrl: assistant.nianlunBaseUrl,
+        toolToken: assistant.nianlunToken,
+      );
+      await client.ensureDeviceToken(assistant.nianlunWindowId);
+      final status = await client.status();
+      final call = status.activeCall;
+      if (call == null || !call.isPending || _dismissedCallIds.contains(call.id)) {
+        return;
+      }
+      final latest = context.read<AssistantProvider>().getById(assistant.id);
+      if (latest == null || !latest.nianlunEnabled) return;
+      _incomingShown = true;
+      final session = latest.createCallSession(
+        incomingCallId: call.id,
+        incomingReason: call.reason,
+      );
+      // 用户拒接或页面关闭后不再弹这一通。
+      unawaited(
+        CallPage.incoming(context, latest, callId: call.id, reason: call.reason)
+            .whenComplete(() {
+          _incomingShown = false;
+          _dismissedCallIds.add(call.id);
+          if (session.phase == CallPhase.active) {
+            unawaited(session.hangup());
+          }
+        }),
+      );
+    } catch (e) {
+      // 来电检测失败只打日志，绝不影响聊天。
+      debugPrint('[nianlun] incoming call check failed: $e');
+    } finally {
+      _checkingIncoming = false;
     }
   }
 }

@@ -107,6 +107,7 @@ dependencies:
   syncfusion_flutter_sliders: ^31.2.5
   syncfusion_flutter_pdf: ^31.2.5
   audioplayers: ^6.5.1
+  audio_session: ^0.2.2
   record: ^7.1.1
   # Keep this release for compatibility with our macOS 12 deployment target.
   # Newer native binaries can require macOS 13.4/15.5 (see overrides below).

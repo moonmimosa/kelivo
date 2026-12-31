@@ -12,6 +12,7 @@ class AvatarCaption extends StatelessWidget {
     this.maxCaptionWidth = 40,
     this.user = false,
     this.thinking = false,
+    this.alwaysShow = false,
     this.onTap,
   });
 
@@ -21,10 +22,12 @@ class AvatarCaption extends StatelessWidget {
   final double maxCaptionWidth;
   final bool user;
   final bool thinking;
+  final bool alwaysShow;
   final VoidCallback? onTap;
 
   double get avatarTopInset =>
-      enabled && (thinking || caption.trim().isNotEmpty || onTap != null)
+      enabled &&
+          (alwaysShow || thinking || caption.trim().isNotEmpty || onTap != null)
       ? 17
       : 0;
 
@@ -68,7 +71,7 @@ class AvatarCaption extends StatelessWidget {
                 onTap: onTap,
                 behavior: HitTestBehavior.opaque,
                 child: CustomPaint(
-                  painter: const _AvatarCaptionPainter(),
+                  painter: _AvatarCaptionPainter(tailOnRight: user),
                   child: ConstrainedBox(
                     constraints: BoxConstraints(maxWidth: maxCaptionWidth - 6),
                     child: Padding(
@@ -114,15 +117,22 @@ class AvatarCaption extends StatelessWidget {
 }
 
 class _AvatarCaptionPainter extends CustomPainter {
-  const _AvatarCaptionPainter();
+  const _AvatarCaptionPainter({this.tailOnRight = false});
 
-  static const tailHeight = 5.0;
+  static const tailHeight = 6.0;
+
+  /// The speech-bubble notch sits near the leading edge of the label and
+  /// leans toward the avatar below, mirroring to the right for user bubbles.
+  static const _tailBaseInner = 5.0;
+  static const _tailBaseOuter = 14.0;
+  static const _tailTip = 2.5;
+
+  final bool tailOnRight;
 
   @override
   void paint(Canvas canvas, Size size) {
     final bottom = size.height - tailHeight;
-    final left = size.width * .26;
-    final right = left + (size.width * .4).clamp(0, 7);
+    double m(double x) => tailOnRight ? size.width - x : x;
     final body = Path()
       ..addRRect(
         RRect.fromRectAndRadius(
@@ -131,11 +141,19 @@ class _AvatarCaptionPainter extends CustomPainter {
         ),
       );
     final tail = Path()
-      ..moveTo(left, bottom - 3)
-      ..lineTo(right, bottom - 3)
-      ..quadraticBezierTo(right, bottom + 1, left, size.height)
-      ..quadraticBezierTo(left - 1, size.height, left - .6, size.height - 1)
-      ..quadraticBezierTo(left + 1, bottom + 1, left, bottom - 3)
+      ..moveTo(m(_tailBaseOuter), bottom)
+      ..quadraticBezierTo(
+        m((_tailBaseOuter + _tailTip) / 2),
+        bottom + 3,
+        m(_tailTip),
+        size.height,
+      )
+      ..quadraticBezierTo(
+        m(_tailTip + 2),
+        bottom + 2,
+        m(_tailBaseInner),
+        bottom,
+      )
       ..close();
     final outline = Path.combine(PathOperation.union, body, tail);
     canvas.drawShadow(outline, const Color(0x26000000), 2, true);
@@ -143,7 +161,8 @@ class _AvatarCaptionPainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(_AvatarCaptionPainter oldDelegate) => false;
+  bool shouldRepaint(_AvatarCaptionPainter oldDelegate) =>
+      tailOnRight != oldDelegate.tailOnRight;
 }
 
 class _ThinkingDots extends StatelessWidget {

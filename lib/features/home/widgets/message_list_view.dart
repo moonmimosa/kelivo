@@ -11,6 +11,7 @@ import '../../browser/models/browser_tool_presentation.dart';
 import 'dart:async';
 import 'dart:convert';
 import 'dart:math' as math;
+import 'dart:ui' show ImageFilter;
 
 import 'package:flutter/gestures.dart';
 import 'package:flutter/foundation.dart';
@@ -818,6 +819,16 @@ class _MessageListViewState extends State<MessageListView> {
     return time;
   }
 
+  /// True when both instants fall into the same Monday-based calendar week.
+  bool _isSameLocalWeek(DateTime a, DateTime b) {
+    DateTime startOfWeek(DateTime d) {
+      final date = DateTime(d.year, d.month, d.day);
+      return date.subtract(Duration(days: date.weekday - 1));
+    }
+
+    return startOfWeek(a) == startOfWeek(b);
+  }
+
   Widget _groupTimestamp(BuildContext context, DateTime timestamp) {
     final material = MaterialLocalizations.of(context);
     final time = material.formatTimeOfDay(
@@ -831,18 +842,38 @@ class _MessageListViewState extends State<MessageListView> {
         ? ''
         : showYear || now.year != timestamp.year
         ? material.formatShortDate(timestamp)
-        : now.difference(timestamp).abs() < const Duration(days: 7)
-        ? DateFormat.EEEE(locale).format(timestamp)
+        : _isSameLocalWeek(now, timestamp)
+        ? DateFormat.E(locale).format(timestamp)
         : material.formatShortMonthDay(timestamp);
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     return Padding(
       padding: _groupTimestampPadding,
-      child: Text(
-        date.isEmpty ? time : '$date $time',
-        key: const ValueKey('chat-group-timestamp'),
-        textAlign: TextAlign.center,
-        style: TextStyle(
-          fontSize: 11,
-          color: Theme.of(context).colorScheme.onSurfaceVariant,
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(999),
+        child: BackdropFilter(
+          filter: ImageFilter.blur(sigmaX: 14, sigmaY: 14),
+          child: DecoratedBox(
+            decoration: BoxDecoration(
+              color: isDark
+                  ? Colors.white.withValues(alpha: .10)
+                  : Colors.white.withValues(alpha: .55),
+              borderRadius: BorderRadius.circular(999),
+            ),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+              child: Text(
+                date.isEmpty ? time : '$date $time',
+                key: const ValueKey('chat-group-timestamp'),
+                textAlign: TextAlign.center,
+                style: TextStyle(
+                  fontSize: 12.5,
+                  height: 1.2,
+                  fontWeight: FontWeight.w500,
+                  color: Theme.of(context).colorScheme.onSurfaceVariant,
+                ),
+              ),
+            ),
+          ),
         ),
       ),
     );
@@ -870,7 +901,7 @@ class _MessageListViewState extends State<MessageListView> {
         (_timestampAt(index) == null
             ? 0
             : _groupTimestampPadding.vertical +
-                  14 * (_estimatedFontScale ?? 1)) +
+                  24 * (_estimatedFontScale ?? 1)) +
         (nodes + (_taskAt(index) ? 1 : 0)) *
             (28 + widget.dividerPadding.vertical);
   }

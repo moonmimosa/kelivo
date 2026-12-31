@@ -4493,6 +4493,7 @@ class _ChatMessageWidgetState extends State<ChatMessageWidget> {
     final avatar = avatarImage != null && widget.compactIosChat
         ? AvatarCaption(
             enabled: captionsEnabled,
+            alwaysShow: true,
             maxCaptionWidth: chatAvatarSize,
             avatar: avatarImage,
             caption: context.select<SettingsProvider, String>(

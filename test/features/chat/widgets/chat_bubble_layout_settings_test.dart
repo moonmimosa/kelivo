@@ -105,14 +105,22 @@ void main() {
         );
         final badgeRect = tester.getRect(badge);
         expect(avatarRect.top - badgeRect.top, closeTo(15, .01));
+        // The notch sits near the leading edge: right side for user
+        // pendants, left side for assistant pendants.
+        final tailOnRight = tester.widget<AvatarCaption>(caption).user;
         expect(
           (Canvas canvas) => tester
               .widget<CustomPaint>(badge)
               .painter!
               .paint(canvas, badgeRect.size),
           paints..path(
-            includes: [Offset(badgeRect.width * .34, 19)],
-            excludes: [Offset(badgeRect.width * .8, 19)],
+            includes: [Offset(tailOnRight ? badgeRect.width - 8 : 6, 19)],
+            excludes: [
+              Offset(
+                tailOnRight ? badgeRect.width * .2 : badgeRect.width * .8,
+                19,
+              ),
+            ],
           ),
         );
         final text = find.descendant(

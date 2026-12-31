@@ -45,7 +45,6 @@ import 'package:flutter/services.dart'
     show MissingPluginException, Clipboard, ClipboardData;
 import '../../../shared/widgets/desktop_file_drop_target.dart';
 import 'package:provider/provider.dart';
-import 'package:url_launcher/url_launcher.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../main.dart';
 import '../../../shared/widgets/interactive_drawer.dart';
@@ -111,7 +110,8 @@ import '../widgets/chat_selection_app_bar.dart';
 import '../widgets/chat_selection_action_bar.dart';
 import '../widgets/user_message_edit_overlay.dart';
 import '../utils/model_display_helper.dart';
-import '../utils/callhome_entry_uri.dart';
+import '../../call/call_session.dart';
+import '../../call/pages/call_page.dart';
 import '../utils/chat_layout_constants.dart';
 import '../controllers/home_page_controller.dart';
 import '../controllers/scroll_controller.dart' as scroll_ctrl;
@@ -2146,13 +2146,9 @@ class _HomePageState extends State<HomePage>
         await _openContextUsagePopover();
       },
       onSend: (text) async {
-        final result = await _controller.sendMessage(text);
-        if (!mounted) return result;
-        if (PlatformUtils.isMobile &&
-            result == ChatInputSubmissionResult.sent) {
-          _controller.dismissKeyboard();
-        }
-        return result;
+        // Keep the keyboard open after sending so consecutive messages do not
+        // require reopening it; it collapses only when the user dismisses it.
+        return _controller.sendMessage(text);
       },
       onStop: _controller.cancelStreaming,
       hasQueuedInput: _controller.currentQueuedInput != null,
@@ -2705,10 +2701,7 @@ class _HomePageState extends State<HomePage>
                 onPhoneCall: () async {
                   await Navigator.of(ctx).maybePop();
                   if (!mounted || !pageContext.mounted) return;
-                  final callhomeUri = assistant == null
-                      ? null
-                      : callhomeEntryUri(assistant);
-                  if (callhomeUri == null) {
+                  if (assistant == null || !assistant.nianlunEnabled) {
                     showAppSnackBar(
                       pageContext,
                       message: AppLocalizations.of(
@@ -2718,19 +2711,8 @@ class _HomePageState extends State<HomePage>
                     );
                     return;
                   }
-                  final opened = await launchUrl(
-                    callhomeUri,
-                    mode: LaunchMode.externalApplication,
-                  );
-                  if (!opened && pageContext.mounted) {
-                    showAppSnackBar(
-                      pageContext,
-                      message: AppLocalizations.of(
-                        pageContext,
-                      )!.callhomeOpenFailed,
-                      type: NotificationType.warning,
-                    );
-                  }
+                  if (CallSession.activeSession != null) return;
+                  await CallPage.dial(pageContext, assistant);
                 },
                 onClear: () async {
                   await Navigator.of(ctx).maybePop();
