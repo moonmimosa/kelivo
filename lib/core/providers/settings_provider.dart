@@ -3568,7 +3568,7 @@ class SettingsProvider extends ChangeNotifier {
   }
 
   Future<void> setBubbleGap(double value) async {
-    final next = value.clamp(2, 16).toDouble();
+    final next = value.clamp(2, 24).toDouble();
     if (_bubbleGap == next) return;
     _bubbleGap = next;
     notifyListeners();
