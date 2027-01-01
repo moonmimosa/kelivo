@@ -299,7 +299,7 @@ class _MessageStyleSettingsBodyState extends State<MessageStyleSettingsBody> {
             l10n.messageStyleSettingsPageBubbleGap,
             settings.bubbleGap,
             2,
-            16,
+            24,
             settings.setBubbleGap,
           ),
           slider(

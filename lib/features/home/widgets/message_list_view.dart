@@ -794,7 +794,7 @@ class _MessageListViewState extends State<MessageListView> {
   bool get _useCompactIosChat => defaultTargetPlatform == TargetPlatform.iOS;
 
   static const _timestampGap = Duration(minutes: 5);
-  static const _groupTimestampPadding = EdgeInsets.fromLTRB(12, 18, 12, 10);
+  static const _groupTimestampPadding = EdgeInsets.fromLTRB(12, 28, 12, 18);
 
   DateTime? _timestampAt(int index) {
     if (!_useCompactIosChat ||

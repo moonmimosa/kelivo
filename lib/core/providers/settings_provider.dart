@@ -1526,7 +1526,7 @@ class SettingsProvider extends ChangeNotifier {
         prefs.getBool(_displayAssistantBubbleFitContentKey) ?? false;
     _assistantBubbleSplitParagraphs =
         prefs.getBool(_displayAssistantBubbleSplitParagraphsKey) ?? false;
-    _bubbleGap = (prefs.getDouble(_bubbleGapKey) ?? 8.0).clamp(2.0, 16.0);
+    _bubbleGap = (prefs.getDouble(_bubbleGapKey) ?? 8.0).clamp(2.0, 24.0);
     _bubbleHorizontalPadding =
         (prefs.getDouble(_bubbleHorizontalPaddingKey) ?? 10.0).clamp(4.0, 24.0);
     _bubbleVerticalPadding =
