@@ -3568,6 +3568,7 @@ class SettingsProvider extends ChangeNotifier {
   }
 
   Future<void> setBubbleGap(double value) async {
+    // Keep in sync with the slider range in message_style_settings_page.dart.
     final next = value.clamp(2, 24).toDouble();
     if (_bubbleGap == next) return;
     _bubbleGap = next;
