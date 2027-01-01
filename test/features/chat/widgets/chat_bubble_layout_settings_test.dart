@@ -105,9 +105,9 @@ void main() {
         );
         final badgeRect = tester.getRect(badge);
         expect(avatarRect.top - badgeRect.top, closeTo(15, .01));
-        // The notch sits near the leading edge: right side for user
-        // pendants, left side for assistant pendants.
-        final tailOnRight = tester.widget<AvatarCaption>(caption).user;
+        // The tail sweeps toward the avatar: right side for assistant
+        // pendants (like a comic bubble), left side for user pendants.
+        final tailOnRight = !tester.widget<AvatarCaption>(caption).user;
         expect(
           (Canvas canvas) => tester
               .widget<CustomPaint>(badge)
@@ -116,10 +116,7 @@ void main() {
           paints..path(
             includes: [Offset(tailOnRight ? badgeRect.width - 8 : 6, 19)],
             excludes: [
-              Offset(
-                tailOnRight ? badgeRect.width * .2 : badgeRect.width * .8,
-                19,
-              ),
+              Offset(tailOnRight ? 2 : badgeRect.width - 2, 19),
             ],
           ),
         );

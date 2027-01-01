@@ -70,38 +70,43 @@ class AvatarCaption extends StatelessWidget {
                 ),
                 onTap: onTap,
                 behavior: HitTestBehavior.opaque,
-                child: CustomPaint(
-                  painter: _AvatarCaptionPainter(tailOnRight: user),
-                  child: ConstrainedBox(
-                    constraints: BoxConstraints(maxWidth: maxCaptionWidth - 6),
-                    child: Padding(
-                      padding: const EdgeInsets.fromLTRB(
-                        3,
-                        2,
-                        3,
-                        2 + _AvatarCaptionPainter.tailHeight,
+                child: Transform.translate(
+                  offset: Offset(user ? 3.5 : -3.5, 0),
+                  child: CustomPaint(
+                    painter: _AvatarCaptionPainter(tailOnRight: !user),
+                    child: ConstrainedBox(
+                      constraints: BoxConstraints(
+                        maxWidth: maxCaptionWidth - 4,
                       ),
-                      child: SizedBox(
-                        height: 12,
-                        child: Center(
-                          widthFactor: 1,
-                          child: thinking
-                              ? const _ThinkingDots()
-                              : FittedBox(
-                                  fit: BoxFit.scaleDown,
-                                  child: ExcludeSemantics(
-                                    child: Text(
-                                      label,
-                                      maxLines: 1,
-                                      style: const TextStyle(
-                                        color: Color(0xFF64626A),
-                                        fontSize: 9,
-                                        height: 1.15,
-                                        fontWeight: FontWeight.w600,
+                      child: Padding(
+                        padding: const EdgeInsets.fromLTRB(
+                          4,
+                          2,
+                          4,
+                          2 + _AvatarCaptionPainter.tailHeight,
+                        ),
+                        child: SizedBox(
+                          height: 12,
+                          child: Center(
+                            widthFactor: 1,
+                            child: thinking
+                                ? const _ThinkingDots()
+                                : FittedBox(
+                                    fit: BoxFit.scaleDown,
+                                    child: ExcludeSemantics(
+                                      child: Text(
+                                        label,
+                                        maxLines: 1,
+                                        style: const TextStyle(
+                                          color: Color(0xFF17161A),
+                                          fontSize: 10,
+                                          height: 1.15,
+                                          fontWeight: FontWeight.w800,
+                                        ),
                                       ),
                                     ),
                                   ),
-                                ),
+                          ),
                         ),
                       ),
                     ),
@@ -119,13 +124,17 @@ class AvatarCaption extends StatelessWidget {
 class _AvatarCaptionPainter extends CustomPainter {
   const _AvatarCaptionPainter({this.tailOnRight = false});
 
-  static const tailHeight = 6.0;
+  static const tailHeight = 7.0;
 
-  /// The speech-bubble notch sits near the leading edge of the label and
-  /// leans toward the avatar below, mirroring to the right for user bubbles.
-  static const _tailBaseInner = 5.0;
-  static const _tailBaseOuter = 14.0;
-  static const _tailTip = 2.5;
+  /// Comic-style speech bubble: white fill, bold dark outline, with a
+  /// pointed tail sweeping toward the avatar below. Mirrored for user
+  /// pendants, which lean the other way over their avatar.
+  static const _tailBaseInner = 6.0;
+  static const _tailBaseOuter = 15.0;
+  static const _tailTip = 1.0;
+
+  static const _outlineColor = Color(0xFF17161A);
+  static const _fillColor = Color(0xFFFFFFFF);
 
   final bool tailOnRight;
 
@@ -137,27 +146,35 @@ class _AvatarCaptionPainter extends CustomPainter {
       ..addRRect(
         RRect.fromRectAndRadius(
           Rect.fromLTWH(0, 0, size.width, bottom),
-          const Radius.circular(7),
+          const Radius.circular(8.5),
         ),
       );
     final tail = Path()
-      ..moveTo(m(_tailBaseOuter), bottom)
+      ..moveTo(m(_tailBaseOuter), bottom - 1)
       ..quadraticBezierTo(
-        m((_tailBaseOuter + _tailTip) / 2),
+        m(_tailBaseOuter - 2),
         bottom + 3,
         m(_tailTip),
         size.height,
       )
       ..quadraticBezierTo(
-        m(_tailTip + 2),
-        bottom + 2,
+        m(_tailTip + 2.5),
+        bottom + 2.5,
         m(_tailBaseInner),
-        bottom,
+        bottom - 1,
       )
       ..close();
     final outline = Path.combine(PathOperation.union, body, tail);
-    canvas.drawShadow(outline, const Color(0x26000000), 2, true);
-    canvas.drawPath(outline, Paint()..color = const Color(0xFAFFFFFF));
+    canvas.drawPath(outline, Paint()..color = _fillColor);
+    canvas.drawPath(
+      outline,
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 2
+        ..strokeJoin = StrokeJoin.round
+        ..strokeCap = StrokeCap.round
+        ..color = _outlineColor,
+    );
   }
 
   @override
