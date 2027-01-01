@@ -966,10 +966,16 @@ class _ChatInputBarState extends State<ChatInputBar>
       controller.resetHistory();
       return;
     }
+    // Recreating the editor subtree resets Flutter's undo history, but it
+    // also detaches the focused TextField and closes the keyboard. Mobile
+    // send must keep the keyboard open, so only desktop pays for the reset.
+    if (!PlatformUtils.isDesktopTarget) {
+      return;
+    }
     // Flutter's undo history lives in the editor subtree.
     _longEditorKey = GlobalKey<LongMessageEditorState>();
     final focus = widget.focusNode;
-    if (!PlatformUtils.isDesktopTarget || focus == null || _composerLocked) {
+    if (focus == null || _composerLocked) {
       return;
     }
 
